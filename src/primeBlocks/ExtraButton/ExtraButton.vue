@@ -159,9 +159,10 @@ const primeSeverity = computed(() => {
 }
 
 /* Design conflict DTC-BUTTON-007: Figma uses the light disabled surface
-   for filled and text Warning in the dark theme. */
+   for filled and text Warning and filled Success in the dark theme. */
+.theme-prime-dark .extra-button.p-button-warn:disabled:not(.p-button-link),
 .theme-prime-dark
-  .extra-button.p-button-warn:disabled:not(.p-button-loading, .p-button-link) {
+  .extra-button.p-button-success:disabled:not(.p-button-text, .p-button-link) {
   background: #e2e2e4;
   border-color: transparent;
 }
