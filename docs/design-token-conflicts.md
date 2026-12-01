@@ -28,30 +28,59 @@ yarn check:token-conflicts --remove-verified DTC-BUTTON-001
 
 ## Пути для автоматической проверки
 
+Проверка кандидата `tokens (7).json` (SHA-256 `c3c50a5b221b3543b7a560533ad88b5298e4bc50499fe531faba1dab8a2c9070`). В отдельной сборке Storybook цвета из DTC-BUTTON-001, 003, 004, 005 и 006 совпали без локальных адаптаций. DTC-BUTTON-002 остаётся открытой: тёмный Text даёт `#2b2e33` на hover и `#404348` на active при почти прозрачном фоне в макете. DTC-BUTTON-007 также остаётся открытой: общий disabled-фон тёмной темы по-прежнему разрешается в `#404348`. Кандидат ещё не подключён в ветке. Проверка CSS-переменных обнаружила удалённые ссылки у Toast, Dialog, ConfirmDialog и Drawer.
+
 <!-- token-conflicts:start -->
 | ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
 | --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.text.primary.color` | `{color.fg.inverse.default}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.color` | `{color.fg.inverse.default}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.hoverColor` | `{color.fg.inverse.hover}` | `{color.fg.hover}` | `#56595f` | `#cecfd2` |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.activeColor` | `{color.fg.inverse.muted}` | `{color.fg.muted}` | `#85888e` | `#a2a5a9` |
 | DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#f0f0f1` | `rgba(0, 0, 0, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.activeBackground` | `{color.bg.neutral.medium.default}` | `{color.bg.neutral.translucent.faint}` | `#e2e2e4` | `rgba(0, 0, 0, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.hoverBackground` | `{color.bg.neutral.strong.selected}` | `{color.bg.neutral.translucent.faint}` | `#f0f0f1` | `rgba(255, 255, 255, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.activeBackground` | `{color.bg.neutral.strong.hover}` | `{color.bg.neutral.translucent.faint}` | `#e2e2e4` | `rgba(255, 255, 255, 0.0001)` |
+| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#e2e2e4` | `rgba(0, 0, 0, 0.0001)` |
+| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#2b2e33` | `rgba(255, 255, 255, 0.0001)` |
+| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#404348` | `rgba(255, 255, 255, 0.0001)` |
+<!-- token-conflicts:end -->
+
+### Закрыто: DTC-BUTTON-003
+
+| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
+| --- | --- | --- | --- | --- | --- |
 | DTC-BUTTON-003 | `components.button.colorScheme.dark.root.primary.hoverBackground` | `{color.bg.status.success.strong.hover}` | `{color.bg.brand.strong.hover}` | `#1dc831` | `#77f48a` |
 | DTC-BUTTON-003 | `components.button.colorScheme.dark.root.primary.activeBackground` | `{color.bg.status.success.strong.default}` | `{color.bg.brand.strong.active}` | `#168322` | `#aafbb7` |
+
+### Закрыто: DTC-BUTTON-004
+
+| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
+| --- | --- | --- | --- | --- | --- |
 | DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.background` | `{color.bg.surface.canvas.default}` | `{color.bg.neutral.strong.default}` | `#2b2e33` | `#f0f0f1` |
 | DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.color` | `{color.fg.default}` | `{color.fg.inverse.default}` | `#ffffff` | `#2b2e33` |
 | DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.hoverBackground` | `{color.bg.surface.canvas.hover}` | `{color.bg.neutral.strong.hover}` | `#404348` | `#e2e2e4` |
 | DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.hoverColor` | `{color.fg.on.fill.hover}` | `{color.fg.inverse.hover}` | `#ffffff` | `#56595f` |
 | DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.activeBackground` | `{color.bg.surface.canvas.active}` | `{color.bg.neutral.strong.active}` | `#56595f` | `#cecfd2` |
 | DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.activeColor` | `{color.fg.on.fill.active}` | `{color.fg.inverse.active}` | `#ffffff` | `#181a1f` |
+
+### Закрыто: DTC-BUTTON-005
+
+| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
+| --- | --- | --- | --- | --- | --- |
 | DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.background` | `{color.bg.neutral.strong.hover}` | `{color.bg.surface.canvas.hover}` | `#e2e2e4` | `#404348` |
 | DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.hoverBackground` | `{color.bg.neutral.strong.active}` | `{color.bg.surface.canvas.active}` | `#cecfd2` | `#56595f` |
 | DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.color` | `{color.fg.inverse.default}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
 | DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.hoverColor` | `{color.fg.on.brand.hover}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
 | DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.activeColor` | `{color.fg.on.brand.active}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
+
+### Закрыто: DTC-BUTTON-006
+
+| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
+| --- | --- | --- | --- | --- | --- |
 | DTC-BUTTON-006 | `components.button.colorScheme.dark.root.success.background` | `{color.bg.brand.strong.active}` | `{color.bg.status.success.strong.default}` | `#aafbb7` | `#168322` |
 | DTC-BUTTON-006 | `components.button.colorScheme.dark.root.success.hoverBackground` | `{color.bg.brand.strong.hover}` | `{color.bg.status.success.strong.hover}` | `#77f48a` | `#1dc831` |
-<!-- token-conflicts:end -->
+
+Экспорт `tokens (8).json`, SHA-256 `c0afbabaa3a1c01d5ed2a5be9a25aba1e8d3c650ef0869bcf5818ec846bfdf13`. DTC-BUTTON-001 закрыта после сверки актуального цвета Link hover в Figma и рендера в Storybook. DTC-BUTTON-002 и DTC-BUTTON-007 сохраняются.
+
+### Закрыто: DTC-BUTTON-001
+
+| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
+| --- | --- | --- | --- | --- | --- |
+| DTC-BUTTON-001 | `components.button.colorScheme.dark.text.primary.color` | `{color.fg.default}` | `{color.fg.default}` | `#ffffff` | `#ffffff` |
+| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.color` | `{color.fg.default}` | `{color.fg.default}` | `#ffffff` | `#ffffff` |
+| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.hoverColor` | `{color.fg.hover}` | `{color.fg.hover}` | `#a2a5a9` | `#a2a5a9` |
+| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.activeColor` | `{color.fg.muted}` | `{color.fg.muted}` | `#a2a5a9` | `#a2a5a9` |

@@ -134,30 +134,11 @@ const primeSeverity = computed(() => {
 .extra-button.p-button:is(.p-button-text, .p-button-link):not(
     [data-p-severity]
   ):focus-visible {
-  box-shadow: 0 0 0 var(--p-button-ext-focus-ring-width)
+  box-shadow: 0 0 0 var(--p-dimension-border-width-100)
       var(--p-button-ext-focus-ring-border-color),
-    0 0 0 var(--p-button-ext-focus-ring-ring-width)
+    0 0 0 var(--p-button-focus-ring-width)
       var(--p-button-ext-focus-ring-neutral-color);
 }
-
-/* Design conflict DTC-BUTTON-001: Figma dark text/link bind to fg/default,
-   while the exported button aliases resolve to inverse foregrounds. */
-.theme-prime-dark .extra-button.p-button-text:not([data-p-severity], :disabled),
-.theme-prime-dark
-  .extra-button.p-button-link:not([data-p-severity], :disabled) {
-  color: var(--p-color-fg-default);
-}
-
-.theme-prime-dark
-  .extra-button.p-button-link:not([data-p-severity], :disabled):hover {
-  color: var(--p-color-fg-hover);
-}
-
-.theme-prime-dark
-  .extra-button.p-button-link:not([data-p-severity], :disabled):active {
-  color: var(--p-color-fg-muted);
-}
-/* End design conflict DTC-BUTTON-001 */
 
 /* Design conflict DTC-BUTTON-002: base text hover/active use the transparent
    extText surface in Figma instead of the exported hover/active fills. */
@@ -176,87 +157,6 @@ const primeSeverity = computed(() => {
 .extra-button.p-button-link:not([data-p-severity], :disabled):focus-visible {
   background: var(--p-button-ext-link-focus-background);
 }
-
-/* Design conflict DTC-BUTTON-003: dark primary uses the brand hover/active
-   surface in Figma. Its exported component aliases reference success. */
-.theme-prime-dark
-  .extra-button.p-button:not(
-    [data-p-severity],
-    .p-button-text,
-    .p-button-link,
-    :disabled
-  ):hover {
-  background: var(--p-color-bg-brand-strong-hover);
-}
-
-.theme-prime-dark
-  .extra-button.p-button:not(
-    [data-p-severity],
-    .p-button-text,
-    .p-button-link,
-    :disabled
-  ):active {
-  background: var(--p-color-bg-brand-strong-active);
-}
-/* End design conflict DTC-BUTTON-003 */
-
-/* Design conflict DTC-BUTTON-004: dark secondary uses neutral strong surfaces
-   and inverse text in Figma. The export uses canvas surfaces and regular text. */
-.theme-prime-dark .extra-button.p-button-secondary:not(:disabled) {
-  background: var(--p-color-bg-neutral-strong-default);
-  color: var(--p-color-fg-inverse-default);
-}
-
-.theme-prime-dark .extra-button.p-button-secondary:not(:disabled):hover {
-  background: var(--p-color-bg-neutral-strong-hover);
-  color: var(--p-color-fg-inverse-hover);
-}
-
-.theme-prime-dark .extra-button.p-button-secondary:not(:disabled):active {
-  background: var(--p-color-bg-neutral-strong-active);
-  color: var(--p-color-fg-inverse-active);
-}
-/* End design conflict DTC-BUTTON-004 */
-
-/* Design conflict DTC-BUTTON-005: dark tertiary uses canvas default-state
-   surfaces and fg/default in Figma instead of neutral strong/inverse aliases. */
-.theme-prime-dark .extra-button.p-button-contrast:not(:disabled) {
-  background: var(--p-color-bg-surface-canvas-hover);
-  color: var(--p-color-fg-default);
-}
-
-.theme-prime-dark .extra-button.p-button-contrast:not(:disabled):hover {
-  background: var(--p-color-bg-surface-canvas-active);
-}
-
-.theme-prime-dark .extra-button.p-button-contrast:not(:disabled):active {
-  background: var(--p-button-contrast-active-background);
-}
-/* End design conflict DTC-BUTTON-005 */
-
-/* Design conflict DTC-BUTTON-006: dark filled success uses status surfaces. */
-.theme-prime-dark
-  .extra-button.p-button-success:not(
-    .p-button-text,
-    .p-button-link,
-    .p-button-loading,
-    :disabled,
-    :active
-  ) {
-  background: var(--p-color-bg-status-success-strong-default);
-}
-
-.theme-prime-dark
-  .extra-button.p-button-success:not(
-    .p-button-text,
-    .p-button-link,
-    .p-button-loading,
-    :disabled,
-    :active
-  ):hover {
-  background: var(--p-color-bg-status-success-strong-hover);
-}
-/* End design conflict DTC-BUTTON-006 */
 
 /* Design conflict DTC-BUTTON-007: Figma uses the light disabled surface
    for filled and text Warning in the dark theme. */
@@ -332,19 +232,11 @@ const primeSeverity = computed(() => {
   border-radius: var(--p-button-ext-xlg-border-radius);
 }
 
-/* Отступы и размер шрифта для lg кнопки */
-.extra-button.p-button-lg.p-button:not(.p-button-icon-only):not(
-    .p-button-link
-  ) {
-  min-height: var(--p-button-ext-lg-height);
-}
-
 /* Отступы и размер шрифта для xlg кнопки */
 .extra-button.extra-button--xlg.p-button:not(.p-button-icon-only):not(
     .p-button-link
   ) {
   padding: var(--p-button-ext-xlg-padding-y) var(--p-button-ext-xlg-padding-x);
-  min-height: var(--p-button-ext-xlg-height);
 }
 
 .extra-button.p-button-link.extra-button--xlg.p-button-icon-only {
