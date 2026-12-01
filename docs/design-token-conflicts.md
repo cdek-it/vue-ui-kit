@@ -15,7 +15,6 @@ yarn check:token-conflicts --remove-verified DTC-BUTTON-001
 Открытые записи от 27.11.2026 для `ExtraButton`, экспорт `ed13cfdff7bc09a44c012c584a05f82939015430`. Слои показывают размер `base`, адаптации проверены на четырёх размерах. Адаптации находятся в `ExtraButton.vue` и снимаются после совпадения экспорта и браузерной проверки.
 
 - **DTC-BUTTON-001**. Тёмные [text](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=25889-11936) и [link](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=25889-11938). Компонентные переменные Figma из ветки `light` в режиме коллекции `theme/dark` дают `color/fg/default → colors/alpha/white/1000 → #ffffff`. Текущие алиасы дают `inverse.default → zinc.900 → #2b2e33`. Link также использует обычные `fg.hover` и `fg.muted` при наведении и нажатии. Обёртка применяет эти semantic-цвета локально.
-- **DTC-BUTTON-002**. [Text hover/active](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=25889-12456), обе темы. `button/extend/extText/background → color/bg/neutral/translucent/faint` даёт практически прозрачный фон. В экспорте `components.button.colorScheme.{light,dark}.text.primary.{hoverBackground,activeBackground}` дают видимую заливку. Обёртка использует `--p-button-ext-text-background`.
 - **DTC-BUTTON-003**. Тёмный [primary hover](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=25889-12450) и [active](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=25889-12250). В режиме `theme/dark` Figma использует `brand.strong.hover → green.400 → #77f48a` и `brand.strong.active → green.300 → #aafbb7`. Обёртка использует эти semantic-токены вместо экспортных ссылок на success.
 - **DTC-BUTTON-004**. Тёмный [secondary](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=25889-11934), default, focus, hover и active. В режиме `theme/dark` Figma использует фон `neutral.strong.*` и текст `fg.inverse.*`. Обёртка применяет эти ссылки вместо экспортных `surface.canvas.*` и `fg.default/fg.on.fill.*`.
 - **DTC-BUTTON-005**. Тёмный [tertiary](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=25889-11932), default, focus, hover и active. В режиме `theme/dark` Figma использует фон `surface.canvas.hover` в покое и `surface.canvas.active` при наведении, текст `fg.default → white.1000 → #ffffff`. Обёртка применяет эти ссылки вместо экспортных `neutral.strong.*` и тёмных foreground-ссылок.
@@ -28,15 +27,11 @@ yarn check:token-conflicts --remove-verified DTC-BUTTON-001
 
 ## Пути для автоматической проверки
 
-Проверка кандидата `tokens (7).json` (SHA-256 `c3c50a5b221b3543b7a560533ad88b5298e4bc50499fe531faba1dab8a2c9070`). В отдельной сборке Storybook цвета из DTC-BUTTON-001, 003, 004, 005 и 006 совпали без локальных адаптаций. DTC-BUTTON-002 остаётся открытой: тёмный Text даёт `#2b2e33` на hover и `#404348` на active при почти прозрачном фоне в макете. DTC-BUTTON-007 также остаётся открытой: общий disabled-фон тёмной темы по-прежнему разрешается в `#404348`. Кандидат ещё не подключён в ветке. Проверка CSS-переменных обнаружила удалённые ссылки у Toast, Dialog, ConfirmDialog и Drawer.
+Проверка кандидата `tokens (7).json` (SHA-256 `c3c50a5b221b3543b7a560533ad88b5298e4bc50499fe531faba1dab8a2c9070`). В отдельной сборке Storybook цвета из DTC-BUTTON-001, 003, 004, 005 и 006 совпали без локальных адаптаций. DTC-BUTTON-007 остаётся открытой: общий disabled-фон тёмной темы по-прежнему разрешается в `#404348`. Кандидат ещё не подключён в ветке. Проверка CSS-переменных обнаружила удалённые ссылки у Toast, Dialog, ConfirmDialog и Drawer.
 
 <!-- token-conflicts:start -->
 | ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
 | --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#f0f0f1` | `rgba(0, 0, 0, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#e2e2e4` | `rgba(0, 0, 0, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#2b2e33` | `rgba(255, 255, 255, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#404348` | `rgba(255, 255, 255, 0.0001)` |
 <!-- token-conflicts:end -->
 
 ### Закрыто: DTC-BUTTON-003
@@ -74,7 +69,9 @@ yarn check:token-conflicts --remove-verified DTC-BUTTON-001
 | DTC-BUTTON-006 | `components.button.colorScheme.dark.root.success.background` | `{color.bg.brand.strong.active}` | `{color.bg.status.success.strong.default}` | `#aafbb7` | `#168322` |
 | DTC-BUTTON-006 | `components.button.colorScheme.dark.root.success.hoverBackground` | `{color.bg.brand.strong.hover}` | `{color.bg.status.success.strong.hover}` | `#77f48a` | `#1dc831` |
 
-Экспорт `tokens (8).json`, SHA-256 `c0afbabaa3a1c01d5ed2a5be9a25aba1e8d3c650ef0869bcf5818ec846bfdf13`. DTC-BUTTON-001 закрыта после сверки актуального цвета Link hover в Figma и рендера в Storybook. DTC-BUTTON-002 и DTC-BUTTON-007 сохраняются.
+Экспорт `tokens (8).json`, SHA-256 `c0afbabaa3a1c01d5ed2a5be9a25aba1e8d3c650ef0869bcf5818ec846bfdf13`. DTC-BUTTON-001 закрыта после сверки актуального цвета Link hover в Figma и рендера в Storybook. DTC-BUTTON-007 сохраняется.
+
+DTC-BUTTON-002 закрыта 01.12.2026 на том же экспорте: четыре пути `components.button.colorScheme.{light,dark}.text.primary.{hoverBackground,activeBackground}` перепривязаны в `tokens.json` к `{color.bg.neutral.translucent.faint}`, локальный блок в `ExtraButton.vue` снят скриптом, рендер Text и Link совпал в обеих темах. Правку алиасов нужно продублировать в источнике экспорта Figma: если следующий экспорт вернёт прежние ссылки на `neutral.weak.*`, расхождение вернётся. Из таблицы автопроверки пути перенесены в историю, поэтому при новом экспорте эти четыре пути сверять вручную — скрипт их больше не проверяет.
 
 ### Закрыто: DTC-BUTTON-001
 
@@ -84,3 +81,12 @@ yarn check:token-conflicts --remove-verified DTC-BUTTON-001
 | DTC-BUTTON-001 | `components.button.colorScheme.dark.link.color` | `{color.fg.default}` | `{color.fg.default}` | `#ffffff` | `#ffffff` |
 | DTC-BUTTON-001 | `components.button.colorScheme.dark.link.hoverColor` | `{color.fg.hover}` | `{color.fg.hover}` | `#a2a5a9` | `#a2a5a9` |
 | DTC-BUTTON-001 | `components.button.colorScheme.dark.link.activeColor` | `{color.fg.muted}` | `{color.fg.muted}` | `#a2a5a9` | `#a2a5a9` |
+
+### Закрыто: DTC-BUTTON-002
+
+| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
+| --- | --- | --- | --- | --- | --- |
+| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#f0f0f1` | `rgba(0, 0, 0, 0.0001)` |
+| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#e2e2e4` | `rgba(0, 0, 0, 0.0001)` |
+| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#2b2e33` | `rgba(255, 255, 255, 0.0001)` |
+| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#404348` | `rgba(255, 255, 255, 0.0001)` |

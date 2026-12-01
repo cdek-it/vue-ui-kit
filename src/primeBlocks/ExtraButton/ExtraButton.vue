@@ -140,16 +140,6 @@ const primeSeverity = computed(() => {
       var(--p-button-ext-focus-ring-neutral-color);
 }
 
-/* Design conflict DTC-BUTTON-002: base text hover/active use the transparent
-   extText surface in Figma instead of the exported hover/active fills. */
-.extra-button.p-button-text:not([data-p-severity], :disabled):is(
-    :hover,
-    :active
-  ) {
-  background: var(--p-button-ext-text-background);
-}
-/* End design conflict DTC-BUTTON-002 */
-
 .extra-button.p-button-text:not([data-p-severity], :disabled):focus-visible {
   background: var(--p-button-ext-text-focus-background);
 }
