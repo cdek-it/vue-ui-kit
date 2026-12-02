@@ -1,0 +1,26 @@
+import { Meta, Canvas, Title, Description, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './ExtraTag.stories';
+
+<Meta of={Stories} />
+
+<Title />
+<Description />
+
+```ts
+import { ExtraTag } from '@cdek-it/vue-ui-kit';
+```
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Severity
+
+<Canvas of={Stories.Severity} />
+
+## Icon
+
+<Canvas of={Stories.Icon} />
+
+## Rounded
+
+<Canvas of={Stories.Rounded} />
