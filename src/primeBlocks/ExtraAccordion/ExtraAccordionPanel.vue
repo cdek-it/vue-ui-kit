@@ -47,7 +47,26 @@ onBeforeUnmount(() => unregister?.());
 </template>
 
 <style scoped>
+.extra-accordion-panel {
+  /* Design conflict DTC-ACCORDION-001: the separator is 1px in Figma. */
+  border-block-end-width: 0;
+  box-shadow: inset 0 calc(-1 * var(--p-dimension-border-width-100)) 0
+    var(--p-accordion-panel-border-color);
+}
+
+.extra-accordion-panel[data-p-disabled='true'] {
+  /* Design conflict DTC-ACCORDION-001: Figma uses 50% panel opacity. */
+  opacity: var(--p-effects-opacity-50);
+}
+
+.extra-accordion-panel :deep(.p-accordioncontent-content) {
+  /* The Figma panel has a 35px content slot and 14px bottom padding. */
+  box-sizing: border-box;
+  min-block-size: 3.0625rem;
+}
+
 .extra-accordion-panel__header {
+  box-sizing: border-box;
   /* Figma reserves 35px of content height in addition to the vertical padding. */
   min-block-size: 3.9375rem;
   font-family: var(--p-fonts-font-family-base);

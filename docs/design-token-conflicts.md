@@ -25,6 +25,10 @@ npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 
 1 декабря адаптация расширена по фактической заливке тёмных слоёв [Warning loading](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24646-66119), [Warning text loading](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24646-66468), [Success disabled](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24646-66752) и [Success loading](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24646-66758). Для этих слоёв `form/disabledBackground` также разрешается в Auto/light.
 
+## ExtraAccordion
+
+- **DTC-ACCORDION-001**, открыт 02.12.2026. SHA-256 экспорта `dde3baf262697b3253fb1ee116afa0da1f19731b279bdce68f3f75a9f9b40952`. На [светлой секции](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=26170-69963) и [тёмной секции](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=26170-69964) разделитель между панелями занимает 1 px, а визуальная непрозрачность отключённой панели составляет 50%. В Storybook `components.accordion.panel.borderWidth` → `semantic.dimension.borderWidth.300` → `sizing.2x` даёт 4 px, а класс PrimeVue `p-disabled` применяет 60%. Обёртка рисует разделитель через `dimension.borderWidth.100` и использует `effects.opacity.50` для отключённой панели. Цепочки привязок Figma для толщины и непрозрачности ещё не подтверждены. После обновления темы повторить сверку закрытой и раскрытой панели в обеих темах и снять адаптацию, если рендер совпадает без неё.
+
 ## Пути для автоматической проверки
 
 Проверка кандидата `tokens (7).json` (SHA-256 `c3c50a5b221b3543b7a560533ad88b5298e4bc50499fe531faba1dab8a2c9070`). В отдельной сборке Storybook цвета из DTC-BUTTON-001, 003, 004, 005 и 006 совпали без локальных адаптаций. DTC-BUTTON-007 остаётся открытой: общий disabled-фон тёмной темы по-прежнему разрешается в `#404348`. Кандидат ещё не подключён в ветке. Проверка CSS-переменных обнаружила удалённые ссылки у Toast, Dialog, ConfirmDialog и Drawer.
