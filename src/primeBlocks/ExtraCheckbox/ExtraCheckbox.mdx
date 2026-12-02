@@ -1,0 +1,66 @@
+import { Meta, Canvas, Title, Description, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './ExtraCheckbox.stories';
+
+<Meta of={Stories} />
+
+<Title />
+<Description />
+
+```ts
+import { ExtraCheckbox } from '@cdek-it/vue-ui-kit';
+```
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Checked
+
+<Canvas of={Stories.Checked} />
+
+## Indeterminate
+
+Неопределённое состояние для «выбрать все», когда отмечена только часть вариантов.
+
+<Canvas of={Stories.Indeterminate} />
+
+## Invalid
+
+Состояние ошибки: кольцо danger вместо обводки, `aria-invalid` у нативного input.
+
+<Canvas of={Stories.Invalid} />
+
+## Disabled
+
+<Canvas of={Stories.Disabled} />
+
+## Caption
+
+Пояснение под подписью с иконкой предупреждения — как в макете.
+
+<Canvas of={Stories.Caption} />
+
+## Group
+
+Группа значений: `v-model` хранит массив выбранных `value`.
+
+<Canvas of={Stories.Group} />
+
+## Слоты
+
+```vue
+<ExtraCheckbox v-model="value" label="Согласие">
+  <template #caption>Своё пояснение вместо пропа caption</template>
+  <template #icon>…</template>
+</ExtraCheckbox>
+```
+
+- `#default` — содержимое подписи вместо пропа `label`;
+- `#caption` — содержимое пояснения вместо пропа `caption`;
+- `#icon` — иконка внутри бокса (параметры PrimeVue: `checked`, `indeterminate`).
+
+## Отличия от PrimeVue
+
+`ExtraCheckbox` рендерит бокс, подпись и пояснение по макету кита (зазор 12, подпись 14/20,
+пояснение 14/14 с иконкой 14). Состояния `focus` и `danger` в макете заданы кольцом без
+обводки — это зафиксировано в `DTC-CHECKBOX-001`. `size` из PrimeVue не пробрасывается:
+вариантов размера в макете нет.
