@@ -1,5 +1,6 @@
 import ExtraBadge from './ExtraBadge/ExtraBadge.vue';
 import ExtraTag from './ExtraTag/ExtraTag.vue';
+import ExtraProgressSpinner from './ExtraProgressSpinner/ExtraProgressSpinner.vue';
 import ExtraButton from './ExtraButton/ExtraButton.vue';
 import ExtraInputText from './ExtraInputText/ExtraInputText.vue';
 import ExtraTextarea from './ExtraTextarea/ExtraTextarea.vue';
@@ -13,6 +14,7 @@ import ExtraToast from './ExtraToast/ExtraToast.vue';
 export {
   ExtraBadge,
   ExtraTag,
+  ExtraProgressSpinner,
   ExtraButton,
   ExtraInputText,
   ExtraTextarea,
@@ -32,3 +34,4 @@ export type { ExtraButtonProps } from './ExtraButton/types';
 
 export type { ExtraBadgeProps } from './ExtraBadge/types';
 export type { ExtraTagProps } from './ExtraTag/types';
+export type { ExtraProgressSpinnerProps } from './ExtraProgressSpinner/types';
