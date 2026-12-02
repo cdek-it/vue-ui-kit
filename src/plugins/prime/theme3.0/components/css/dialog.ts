@@ -58,7 +58,7 @@ const css = ({ dt }: { dt: (token: string) => string }) => `
 
 /* Размер XLG (extra large) */
 .p-dialog.p-component.p-dialog-xlg {
-  width: ${dt('dimension.size.2200')};
+  width: ${dt('sizing.315x')};
 }
 `;
 

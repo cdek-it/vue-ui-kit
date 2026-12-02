@@ -89,7 +89,7 @@ const emit = defineEmits<{
   width: var(--p-toast-width);
 }
 :global(.p-toast.extra-toast--xlg) {
-  width: var(--p-dimension-size-2200);
+  width: var(--p-sizing-315x);
 }
 // Teleported Toast does not retain the wrapper scoped context. Limit all
 // viewport/scroll deltas to its own extra-toast root; keep Prime transitions.
@@ -170,7 +170,7 @@ const emit = defineEmits<{
   line-height: var(--p-fonts-line-height-400);
 }
 :global(.extra-toast .p-toast-detail) {
-  line-height: var(--p-fonts-line-height-350);
+  line-height: var(--p-fonts-line-height-300);
 }
 :global(.extra-toast .p-toast-message-icon) {
   color: var(--extra-toast-accent-color);

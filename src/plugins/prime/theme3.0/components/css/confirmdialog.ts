@@ -22,7 +22,7 @@ export default ({ dt }: { dt: (token: string) => string }) => `
 }
 
 .p-confirmdialog-xlg.p-dialog {
-  width: ${dt('dimension.size.2200')};
+  width: ${dt('sizing.315x')};
 }
 
 /* Цвета иконок по severity */

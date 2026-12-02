@@ -35,17 +35,17 @@ const css = ({ dt }: { dt: (token: string) => string }) => `
 
 .p-drawer-left .p-drawer.p-component.p-drawer-sm,
 .p-drawer-right .p-drawer.p-component.p-drawer-sm {
-  width: ${dt('drawer.extend.overlayWidth.sm')};
+  width: ${dt('dimension.size.1700')};
 }
 
 .p-drawer-left .p-drawer.p-component.p-drawer-lg,
 .p-drawer-right .p-drawer.p-component.p-drawer-lg {
-  width: ${dt('drawer.extend.overlayWidth.lg')};
+  width: ${dt('drawer.extend.width')};
 }
 
 .p-drawer-left .p-drawer.p-component.p-drawer-xlg,
 .p-drawer-right .p-drawer.p-component.p-drawer-xlg {
-  width: ${dt('drawer.extend.overlayWidth.xlg')};
+  width: ${dt('sizing.315x')};
 }
 
 /* Горизонтальные drawer (сверху/снизу) - базовые размеры и отступы от краев экрана */
