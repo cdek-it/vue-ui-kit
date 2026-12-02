@@ -1,3 +1,4 @@
+import ExtraBadge from './ExtraBadge/ExtraBadge.vue';
 import ExtraButton from './ExtraButton/ExtraButton.vue';
 import ExtraInputText from './ExtraInputText/ExtraInputText.vue';
 import ExtraTextarea from './ExtraTextarea/ExtraTextarea.vue';
@@ -9,6 +10,7 @@ import ExtraToggleButton from './ExtraToggleButton/ExtraToggleButton.vue';
 import ExtraToast from './ExtraToast/ExtraToast.vue';
 
 export {
+  ExtraBadge,
   ExtraButton,
   ExtraInputText,
   ExtraTextarea,
@@ -25,3 +27,5 @@ export {
 } from './ExtraToast/useExtraToast';
 
 export type { ExtraButtonProps } from './ExtraButton/types';
+
+export type { ExtraBadgeProps } from './ExtraBadge/types';

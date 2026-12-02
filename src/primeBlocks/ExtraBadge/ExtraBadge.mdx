@@ -1,0 +1,28 @@
+import { Meta, Canvas, Title, Description, Controls } from '@storybook/addon-docs/blocks';
+import * as BadgeStories from './ExtraBadge.stories';
+
+<Meta of={BadgeStories} />
+
+<Title />
+<Description />
+
+```ts
+import { ExtraBadge } from '@cdek-it/vue-ui-kit';
+```
+
+<Canvas of={BadgeStories.Default} />
+<Controls of={BadgeStories.Default} />
+
+В публичном API цвет предупреждения называется `warning`. Свойство `dot` включает точку и скрывает значение.
+
+## Размеры
+
+<Canvas of={BadgeStories.Sizes} />
+
+## Статусы
+
+<Canvas of={BadgeStories.Severity} />
+
+## Точка
+
+<Canvas of={BadgeStories.Dot} />
