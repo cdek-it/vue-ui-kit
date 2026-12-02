@@ -11,5 +11,5 @@ npm version --no-git-tag-version $NEW_VERSION
 
 # Build and publish prefixed version
 echo "Start building and publishing prefixed version"
-VITE_STYLE_PREFIX=$STYLE_PREFIX yarn build
+VITE_STYLE_PREFIX=$STYLE_PREFIX npm run build
 npm publish

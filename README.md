@@ -7,7 +7,7 @@
 ## Prerequisits
 
 - Node v20.x
-- yarn v1.22.x
+- npm 10.x
 
 ## Recommended IDE Setup
 
@@ -28,13 +28,13 @@ VsCode settings for auto-formatting:
 
 ## Commands
 
-- Установка пакетов `yarn`
-- Генерация библиотеки `yarn build`
-- Запуск линтера `yarn lint`
-- Запуск тестов `yarn test`, с ui `yarn test:ui`
-- Проверка типов `yarn type-check`
-- Storybook `yarn storybook`
-- Генерация типовых файлов для компонента `yarn gen:component ComponentName`
+- Установка пакетов `npm ci`
+- Генерация библиотеки `npm run build`
+- Запуск линтера `npm run lint`
+- Запуск тестов `npm run test`, с ui `npm run test:ui`
+- Проверка типов `npm run type-check`
+- Storybook `npm run storybook`
+- Генерация типовых файлов для компонента `npm run gen:component -- ComponentName`
 
 ## Manual Publishing
 
@@ -45,7 +45,7 @@ Settings > Repository > Deploy tokens
 Далее запустить команды:
 
 ```bash
-yarn build
+npm run build
 npm publish
 ```
 

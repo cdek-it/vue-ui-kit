@@ -16,15 +16,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - name: Run install
-        uses: borales/actions-yarn@v4
-        with:
-          cmd: install
+        run: npm ci
 
       - name: Check Design Token Conflicts
-        run: yarn check:token-conflicts
+        run: npm run check:token-conflicts
 
       - name: Build Storybook + Check Style Tokens
-        run: yarn check:style-tokens
+        run: npm run check:style-tokens
 

@@ -138,7 +138,7 @@ for (const [id, paths] of entries) {
     process.stderr.write(
       id +
         ' — все цвета совпали с Figma. Слои для проверки: docs/design-token-conflicts.md.\n' +
-        'После проверки рендера: yarn check:token-conflicts --remove-verified ' +
+        'После проверки рендера: npm run check:token-conflicts -- --remove-verified ' +
         id +
         '\n'
     );

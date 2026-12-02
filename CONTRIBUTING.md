@@ -19,7 +19,7 @@
 ### Требования к системе
 
 - **Node.js** v20.x+
-- **Yarn** v1.22.x+
+- **npm** 10.x
 - **Git** для работы с репозиторием
 
 ### Настройка окружения
@@ -33,7 +33,7 @@
 
 3. **Установите зависимости:**
    ```bash
-   yarn install
+   npm ci
    ```
 
 4. **Настройте IDE** (рекомендуется VSCode):
@@ -52,16 +52,16 @@
 
 ```bash
 # Запуск линтера
-yarn lint
+npm run lint
 
 # Запуск тестов
-yarn test
+npm run test
 
 # Проверка типов
-yarn type-check
+npm run type-check
 
 # Запуск Storybook
-yarn storybook
+npm run storybook
 ```
 
 ## MCP (Figma)
@@ -94,7 +94,7 @@ Force push и удаление `main` запрещены всем, включа�
 В остальных ветках force push разрешён только `Skosov`; обычный push и удаление
 доступны по текущим правам пользователя.
 
-После `yarn install` Husky подключает `.husky/pre-push`. При отправке изменений,
+После `npm ci` Husky подключает `.husky/pre-push`. При отправке изменений,
 переписывающих историю ветки, hook выводит эту политику перед ответом GitHub.
 Проверяется фактическая история коммитов, поэтому сообщение работает и для
 `--force-with-lease`, и для refspec с `+`. Создание веток, удаление, теги и
@@ -105,7 +105,7 @@ Hook показывает подсказку и не определяет GitHub
 Если старого удалённого коммита нет локально (например, в shallow clone),
 hook сообщает, что не смог проверить историю, и напоминает правила.
 Для существующего клона с установленными зависимостями hooks можно подключить
-командой `yarn prepare`. При `HUSKY=0` или `git push --no-verify` подсказка
+командой `npm run prepare`. При `HUSKY=0` или `git push --no-verify` подсказка
 пропускается, но серверный запрет сохраняется.
 
 ### Именование веток
@@ -206,7 +206,7 @@ refactor(BaseSelect): optimize performance
 Используйте генератор для создания базовой структуры:
 
 ```bash
-yarn gen:component ComponentName
+npm run gen:component -- ComponentName
 ```
 
 Это создаст:
@@ -432,13 +432,13 @@ describe('BaseButton', () => {
 
 ```bash
 # Запуск всех тестов
-yarn test
+npm run test
 
 # Запуск тестов с UI
-yarn test:ui
+npm run test:ui
 
 # Запуск тестов в CI режиме
-yarn test:cli
+npm run test:cli
 ```
 
 ## Документация
@@ -563,7 +563,7 @@ interface Props {
 - Все тесты проходят
 - Линтер не выдает ошибок
 - TypeScript проверка проходит успешно
-- Для style-правок в `Extra*` пройдена проверка `yarn -s check:style-tokens`
+- Для style-правок в `Extra*` пройдена проверка `npm run check:style-tokens`
 - Добавлены/обновлены тесты
 - Обновлена документация
 - Storybook истории созданы/обновлены

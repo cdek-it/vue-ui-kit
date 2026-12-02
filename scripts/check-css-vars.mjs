@@ -139,7 +139,7 @@ async function main() {
     await fs.access(BUILD_DIR);
   } catch {
     throw new Error(
-      'Build artifacts not found. Run `yarn -s build-storybook` before `yarn -s check:css-vars`.'
+      'Build artifacts not found. Run `npm run build-storybook` before `npm run check:css-vars`.'
     );
   }
 

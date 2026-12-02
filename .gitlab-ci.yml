@@ -10,22 +10,17 @@ stages:
   image: ${DOCKER_IMAGE}
 
   cache:
-    key: vue-ui-kit-vendor
+    key:
+      files:
+        - package-lock.json
     paths:
-      - node_modules/
+      - .npm/
 
   tags:
     - docker
 
-yarn:
-  stage: .pre
-  extends: .common
-
-  script:
-    - yarn install
-
-  cache:
-    policy: push
+  before_script:
+    - npm ci --cache .npm --prefer-offline
 
 lint:
   stage: lint
@@ -33,10 +28,7 @@ lint:
   except:
     - main
   script:
-    - yarn run lint:cli
-
-  cache:
-    policy: pull
+    - npm run lint:cli
 
 test:
   stage: lint
@@ -44,10 +36,7 @@ test:
   except:
     - main
   script:
-    - yarn run test:cli
-
-  cache:
-    policy: pull
+    - npm run test:cli
 
 type-check:
   stage: lint
@@ -55,10 +44,7 @@ type-check:
   except:
     - main
   script:
-    - yarn run type-check
-
-  cache:
-    policy: pull
+    - npm run type-check
 
 publish:
   stage: publish
@@ -70,9 +56,6 @@ publish:
 
   script:
     - sh scripts/release.sh
-
-  cache:
-    policy: pull
 
 publish-with-prefix:
   stage: publish
@@ -87,14 +70,11 @@ publish-with-prefix:
     - echo "$STYLE_PREFIX" | md5sum
     - sh scripts/release-prefixed.sh
 
-  cache:
-    policy: pull
-
 pages:
   stage: storybook
   extends: .common
   script:
-    - yarn build-storybook -o public
+    - npm run build-storybook -- -o public
   artifacts:
     paths:
       - public
@@ -102,7 +82,3 @@ pages:
     - main
     - /^release\/.*/
   when: manual
-
-  cache:
-    paths:
-      - public/
