@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { inject, onBeforeUnmount, useId, watch } from 'vue';
+import AccordionPanel from 'primevue/accordionpanel';
+import AccordionHeader from 'primevue/accordionheader';
+import AccordionContent from 'primevue/accordioncontent';
+import { accordionContext } from './accordionContext';
+import type { ExtraAccordionPanelProps } from './types';
+
+const props = defineProps<ExtraAccordionPanelProps>();
+const emit = defineEmits<{ 'update:expanded': [expanded: boolean] }>();
+defineSlots<{
+  header(): unknown;
+  content(): unknown;
+}>();
+
+const id = useId();
+const accordion = inject(accordionContext);
+const unregister = accordion?.register(id, (expanded) =>
+  emit('update:expanded', expanded)
+);
+watch(
+  () => props.expanded,
+  (expanded) => accordion?.setExpanded(id, Boolean(expanded)),
+  {
+    immediate: true,
+  }
+);
+onBeforeUnmount(() => unregister?.());
+</script>
+
+<template>
+  <AccordionPanel
+    class="extra-accordion-panel"
+    :value="id"
+    :disabled="disabled"
+  >
+    <AccordionHeader class="extra-accordion-panel__header">
+      <span class="extra-accordion-panel__label">
+        <i v-if="icon" :class="icon" aria-hidden="true" />
+        <slot name="header" />
+      </span>
+    </AccordionHeader>
+    <AccordionContent>
+      <slot name="content" />
+    </AccordionContent>
+  </AccordionPanel>
+</template>
+
+<style scoped>
+.extra-accordion-panel__header {
+  /* Figma reserves 35px of content height in addition to the vertical padding. */
+  min-block-size: 3.9375rem;
+  font-family: var(--p-fonts-font-family-base);
+  font-size: var(--p-fonts-font-size-300);
+}
+
+.extra-accordion-panel__header :deep(.p-accordionheader-toggle-icon) {
+  width: var(--p-accordion-ext-header-icon-size);
+  height: var(--p-accordion-ext-header-icon-size);
+}
+
+.extra-accordion-panel__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-accordion-ext-header-gap);
+}
+
+.extra-accordion-panel__label > i {
+  font-size: var(--p-accordion-ext-header-icon-size);
+}
+</style>
