@@ -26,20 +26,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - run: corepack enable
+          cache: npm
 
       - name: Run install
-        uses: borales/actions-yarn@v4
-        with:
-          cmd: install
+        run: npm ci
 
       - name: Configure GitHub Pages ⚙️
         uses: actions/configure-pages@v5
 
       - name: Build Storybook 🛠️
         run: |
-          yarn build-storybook
+          npm run build-storybook
         env:
           VITE_PUBLIC_PATH: "/${{ github.event.repository.name }}/"
           VITE_ROUTER_HISTORY_MODE: hash

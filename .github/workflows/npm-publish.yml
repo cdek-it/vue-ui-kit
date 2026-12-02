@@ -28,16 +28,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
           registry-url: https://registry.npmjs.org/
-      - run: corepack enable
       - name: Run install
-        uses: borales/actions-yarn@v4
-        with:
-          cmd: install
+        run: npm ci
       - name: Run build
-        uses: borales/actions-yarn@v4
-        with:
-          cmd: build
+        run: npm run build
       - name: Update npm
         run: npm install -g npm@latest
       - name: Publish to npm
@@ -58,18 +54,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
           registry-url: https://registry.npmjs.org/
-      - run: corepack enable
       - name: Run install
-        uses: borales/actions-yarn@v4
-        with:
-          cmd: install
+        run: npm ci
       - name: Set green version suffix
         run: npm version "$(node -p "require('./package.json').version")-green" --no-git-tag-version --allow-same-version
       - name: Run build
-        uses: borales/actions-yarn@v4
-        with:
-          cmd: build
+        run: npm run build
         env:
           VITE_STYLE_PREFIX: green
       - name: Update npm
