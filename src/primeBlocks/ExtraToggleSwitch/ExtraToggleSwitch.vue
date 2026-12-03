@@ -115,7 +115,9 @@ function onChange(originalEvent: Event) {
 /* Design conflict DTC-TOGGLESWITCH-001: Prime's outline style and shadow
    leave keyboard focus invisible with the exported tokens. */
 .extra-toggle-switch
-  :deep(.p-toggleswitch-input:focus-visible + .p-toggleswitch-slider) {
+  :deep(
+    .p-toggleswitch .p-toggleswitch-input:focus-visible + .p-toggleswitch-slider
+  ) {
   outline: var(--p-toggleswitch-focus-ring-width) solid
     var(--p-color-border-neutral-strong);
 }
