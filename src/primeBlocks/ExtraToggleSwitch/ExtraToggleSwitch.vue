@@ -105,6 +105,7 @@ function onChange(originalEvent: Event) {
 
 .extra-toggle-switch__caption {
   line-height: var(--p-fonts-line-height-300);
+  letter-spacing: var(--p-fonts-letter-spacing-200);
   color: var(--p-color-fg-muted);
   font-size: var(--p-fonts-font-size-200);
 }
@@ -112,13 +113,29 @@ function onChange(originalEvent: Event) {
 .extra-toggle-switch__required {
   color: var(--p-color-fg-status-danger-default);
 }
-/* Design conflict DTC-TOGGLESWITCH-001: Prime's outline style and shadow
-   leave keyboard focus invisible with the exported tokens. */
+/* Design conflict DTC-TOGGLESWITCH-001: the focused box has a neutral
+   border and ring in Figma, while the exported focus ring is disabled. */
 .extra-toggle-switch
   :deep(
     .p-toggleswitch .p-toggleswitch-input:focus-visible + .p-toggleswitch-slider
   ) {
-  outline: var(--p-toggleswitch-focus-ring-width) solid
-    var(--p-color-border-neutral-strong);
+  box-shadow: 0 0 0 var(--p-toggleswitch-focus-ring-width)
+    var(--p-color-border-neutral-focus);
+}
+
+.extra-toggle-switch
+  :deep(
+    .p-toggleswitch:not(.p-invalid)
+      .p-toggleswitch-input:focus-visible
+      + .p-toggleswitch-slider
+  ) {
+  border-color: var(--p-color-border-neutral-strong);
+}
+
+/* The danger variant keeps its own ring, including when focused. */
+.extra-toggle-switch
+  :deep(.p-toggleswitch.p-invalid:not(.p-disabled) > .p-toggleswitch-slider) {
+  box-shadow: 0 0 0 var(--p-toggleswitch-focus-ring-width)
+    var(--p-color-border-status-danger-focus);
 }
 </style>
