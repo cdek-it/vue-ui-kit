@@ -88,6 +88,33 @@ export const Default = { args: storyArgs.Default };
 export const Group = {
   args: storyArgs.Group,
   argTypes: { modelValue: { control: 'object' } },
+  // Группа чекбоксов — это несколько <ExtraCheckbox>, связанных одним общим
+  // массивом :model-value. Чтобы показать ещё как минимум один инстанс,
+  // нужно разместить второй <ExtraCheckbox> с тем же :model-value и своим
+  // уникальным value (и label).
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+    return {
+      components: { ExtraCheckbox },
+      setup: () => ({
+        args,
+        listeners: {
+          'onUpdate:modelValue': (modelValue) => updateArgs({ modelValue }),
+        },
+      }),
+      template: `
+        <div style="display: flex; flex-direction: column; gap: var(--p-dimension-space-300);">
+          <ExtraCheckbox v-bind="{ ...args, ...listeners }" />
+          <ExtraCheckbox
+            :model-value="args.modelValue"
+            value="Sushi"
+            label="Sushi"
+            @update:model-value="listeners['onUpdate:modelValue']"
+          />
+        </div>
+      `,
+    };
+  },
 };
 export const Indeterminate = { args: storyArgs.Indeterminate };
 export const Disabled = { args: storyArgs.Disabled };
