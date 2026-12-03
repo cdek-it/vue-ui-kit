@@ -1,3 +1,4 @@
+import ExtraCheckbox from './ExtraCheckbox/ExtraCheckbox.vue';
 import ExtraBadge from './ExtraBadge/ExtraBadge.vue';
 import ExtraTag from './ExtraTag/ExtraTag.vue';
 import ExtraProgressSpinner from './ExtraProgressSpinner/ExtraProgressSpinner.vue';
@@ -35,3 +36,9 @@ export type { ExtraButtonProps } from './ExtraButton/types';
 export type { ExtraBadgeProps } from './ExtraBadge/types';
 export type { ExtraTagProps } from './ExtraTag/types';
 export type { ExtraProgressSpinnerProps } from './ExtraProgressSpinner/types';
+
+export { ExtraCheckbox };
+export type {
+  ExtraCheckboxProps,
+  ExtraCheckboxChangeEvent,
+} from './ExtraCheckbox/types';
