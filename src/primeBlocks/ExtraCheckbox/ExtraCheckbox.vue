@@ -180,13 +180,27 @@ function onChange(originalEvent: Event) {
   border-color: var(--p-checkbox-checked-hover-border-color);
 }
 
-/* Design conflict DTC-CHECKBOX-001: danger has a translucent ring in Figma.
-   Prime also draws an opaque border, which is absent in the rendered design. */
+/* Design conflict DTC-CHECKBOX-001: unchecked danger has a 1px border from
+   invalidBorderColor and a translucent ring; checked and indeterminate have
+   no border. Prime applies invalidBorderColor to every invalid state, so the
+   ring is drawn here for all states and the border is suppressed only for the
+   filled ones. */
 .extra-checkbox
   :deep(.p-checkbox.p-invalid:not(.p-disabled) > .p-checkbox-box) {
-  border-color: transparent;
   box-shadow: 0 0 0 var(--p-checkbox-focus-ring-width)
     var(--p-color-border-status-danger-focus);
+}
+
+.extra-checkbox
+  :deep(
+    .p-checkbox.p-invalid.p-checkbox-checked:not(.p-disabled) > .p-checkbox-box
+  ),
+.extra-checkbox
+  :deep(
+    .p-checkbox.p-invalid[data-p-indeterminate]:not(.p-disabled)
+      > .p-checkbox-box
+  ) {
+  border-color: transparent;
 }
 
 .extra-checkbox
