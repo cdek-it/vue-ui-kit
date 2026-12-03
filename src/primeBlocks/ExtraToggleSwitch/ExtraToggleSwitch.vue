@@ -1,18 +1,33 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { computed, ref, useId } from 'vue';
 import ToggleSwitch from 'primevue/toggleswitch';
+import { getValidators } from '@/components/form/services/Validators';
 import type {
   ExtraToggleSwitchProps,
   ExtraToggleSwitchChangeEvent,
 } from './types';
 
-defineProps<ExtraToggleSwitchProps>();
+const props = defineProps<ExtraToggleSwitchProps>();
 const model = defineModel<boolean>({ default: false });
 const emit = defineEmits<{
   change: [event: ExtraToggleSwitchChangeEvent];
 }>();
 const inputId = useId();
 const captionId = `${inputId}-caption`;
+const validateRequired = getValidators().parseRules('required').required;
+const validationRequested = ref(false);
+
+const isInvalid = computed(() => {
+  if (props.invalid) {
+    return true;
+  }
+  if (!validationRequested.value || !props.required || props.disabled) {
+    return false;
+  }
+
+  const checked = model.value;
+  return validateRequired(checked ? 'on' : '') !== true;
+});
 
 function onChange(originalEvent: Event) {
   if (originalEvent.target instanceof HTMLInputElement) {
@@ -30,10 +45,11 @@ function onChange(originalEvent: Event) {
       v-model="model"
       :input-id="inputId"
       :disabled="disabled"
-      :invalid="invalid"
+      :invalid="isInvalid"
       :pt="{
         input: {
           required: required || undefined,
+          onInvalid: () => (validationRequested = true),
           'aria-required': required || undefined,
           'aria-describedby': caption ? captionId : undefined,
         },
@@ -95,5 +111,12 @@ function onChange(originalEvent: Event) {
 
 .extra-toggle-switch__required {
   color: var(--p-color-fg-status-danger-default);
+}
+/* Design conflict DTC-TOGGLESWITCH-001: Prime's outline style and shadow
+   leave keyboard focus invisible with the exported tokens. */
+.extra-toggle-switch
+  :deep(.p-toggleswitch-input:focus-visible + .p-toggleswitch-slider) {
+  outline: var(--p-toggleswitch-focus-ring-width) solid
+    var(--p-color-border-neutral-strong);
 }
 </style>

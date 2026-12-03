@@ -105,3 +105,10 @@ DTC-BUTTON-002 закрыта 01.12.2026 на том же экспорте: че
 
 - Закрыто 03.12.2026. Коммит `710757c` обновил `components.checkbox.root.focusBorderColor` и `components.checkbox.root.checkedFocusBorderColor`. Оба ссылаются на `color.border.neutral.bold.default`, как в макете (#2b2e33 / #f0f0f1). Зелёное кольцо сохраняется.
 - [Светлый слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13526), [тёмный слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76387). Экспорт SHA-256 `8f250d34e46ae91be2e44153c0cda8b1c8b17ebeecfe993a24867cb7d2567f53`. CSS-адаптация рамки фокуса не требуется.
+
+### DTC-TOGGLESWITCH-001 — видимость фокуса
+
+- 2026-12-03, открыто. ExtraToggleSwitch, `focus-visible`, включённое и выключенное состояние, базовый размер, обе темы. Экспорт `ef60af96921903ac1ff6fa235a12c683851dd216`.
+- В Figma виден контур вокруг переключателя в [светлой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=19-13669) и [тёмной](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=13479-20004) темах. Цепочка переменных обводки пока не подтверждена.
+- `components.toggleswitch.root.focusRing.style` = `none`, `components.toggleswitch.root.focusRing.shadow` → `{effects.focusRing.none}`. При Tab Chrome вычисляет `outline-style: none` и `box-shadow: none`. [Локальные замеры](/tmp/extratoggleswitch-focus.log).
+- Обёртка рисует видимый контур средствами CSS, используя ширину кольца компонента и нейтральную цветовую переменную. Снять адаптацию, когда тема сама отрисует согласованный видимый контур. Проверить обе темы и оба состояния до удаления.
