@@ -1,0 +1,30 @@
+import { Meta, Canvas, Title, Description, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './ExtraAccordion.stories';
+
+<Meta of={Stories} />
+
+<Title />
+<Description />
+
+```ts
+import { ExtraAccordion, ExtraAccordionPanel } from '@cdek-it/vue-ui-kit';
+```
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+Панели передаются дочерними компонентами. Используйте слоты `header` и `content` для заголовка и тела. События `open` и `close` сообщают об открытии и закрытии панели пользователем.
+
+## Multiple
+
+<Canvas of={Stories.Multiple} />
+
+## Disabled
+
+<Canvas of={Stories.Disabled} />
+
+## Controlled
+
+Для синхронизации с внешним состоянием используйте `v-model:expanded` на панели.
+
+<Canvas of={Stories.Controlled} />
