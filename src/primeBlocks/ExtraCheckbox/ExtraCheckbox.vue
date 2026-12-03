@@ -122,14 +122,15 @@ function onChange(originalEvent: Event) {
   align-items: flex-start;
   gap: var(--p-dimension-space-50);
   line-height: var(--p-fonts-line-height-200);
+  letter-spacing: var(--p-fonts-letter-spacing-200);
   color: var(--p-color-fg-muted);
   font-size: var(--p-fonts-font-size-100);
 }
 
 .extra-checkbox__caption-icon {
   flex: none;
-  inline-size: var(--p-dimension-size-350);
-  block-size: var(--p-dimension-size-350);
+  inline-size: var(--p-dimension-size-400);
+  block-size: var(--p-dimension-size-400);
 }
 
 .extra-checkbox__required {
@@ -177,5 +178,19 @@ function onChange(originalEvent: Event) {
       + .p-checkbox-box
   ) {
   border-color: var(--p-checkbox-checked-hover-border-color);
+}
+
+/* The danger variant in Figma has a ring even before keyboard focus. */
+.extra-checkbox
+  :deep(.p-checkbox.p-invalid:not(.p-disabled) > .p-checkbox-box) {
+  box-shadow: 0 0 0 var(--p-checkbox-focus-ring-width)
+    var(--p-color-border-status-danger-focus);
+}
+
+.extra-checkbox
+  :deep(
+    .p-checkbox[data-p-indeterminate]:not(.p-disabled):hover .p-checkbox-icon
+  ) {
+  color: var(--p-checkbox-icon-checked-hover-color);
 }
 </style>
