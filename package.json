@@ -25,20 +25,30 @@
   },
   "scripts": {
     "build": "run-p type-check build-only",
+    "pretest": "npm run gen:prime-exports",
     "test": "vitest --environment jsdom --root src/",
+    "pretest:cli": "npm run gen:prime-exports",
     "test:cli": "vitest run --environment jsdom --root src/",
+    "pretest:ui": "npm run gen:prime-exports",
     "test:ui": "vitest --environment jsdom --root src/ --ui",
+    "prebuild-only": "npm run gen:prime-exports",
     "build-only": "vite build",
+    "pretype-check": "npm run gen:prime-exports",
     "type-check": "vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
+    "prelint": "npm run gen:prime-exports",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
+    "prelint:cli": "npm run gen:prime-exports",
     "lint:cli": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore --max-warnings 0",
+    "prestorybook": "npm run gen:prime-exports",
     "storybook": "storybook dev -p 6006",
+    "prebuild-storybook": "npm run gen:prime-exports",
     "build-storybook": "STORYBOOK_BASE_HREF=vue-ui-kit storybook build",
     "check:css-vars": "node ./scripts/check-css-vars.mjs",
     "check:token-conflicts": "node ./scripts/check-token-conflicts.mjs",
     "check:style-tokens": "npm run build-storybook && npm run check:css-vars",
     "gen:component": "bash ./scripts/generate-component.sh",
-    "prepare": "husky install"
+    "gen:prime-exports": "node ./scripts/generate-prime-exports.mjs",
+    "prepare": "npm run gen:prime-exports && husky install"
   },
   "lint-staged": {
     "*.{js,ts,vue}": "eslint --fix"

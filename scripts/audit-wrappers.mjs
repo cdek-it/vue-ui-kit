@@ -22,7 +22,7 @@ const wrapperNames = [
       new URL('../src/primeBlocks/index.ts', import.meta.url),
       'utf8'
     )
-  ).matchAll(/import (Extra\w+) from/g),
+  ).matchAll(/export \* from '\.\/(Extra\w+)';/g),
 ].map((match) => match[1].toLowerCase());
 const stories = Object.values(index.entries).filter(
   (story) =>
