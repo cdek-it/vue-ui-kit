@@ -135,6 +135,7 @@ function onChange(originalEvent: Event) {
 /* The danger variant keeps its own ring, including when focused. */
 .extra-toggle-switch
   :deep(.p-toggleswitch.p-invalid:not(.p-disabled) > .p-toggleswitch-slider) {
+  border-color: var(--p-toggleswitch-invalid-border-color);
   box-shadow: 0 0 0 var(--p-toggleswitch-focus-ring-width)
     var(--p-color-border-status-danger-focus);
 }
