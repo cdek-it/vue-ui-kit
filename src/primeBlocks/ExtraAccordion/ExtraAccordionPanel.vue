@@ -70,7 +70,8 @@ onBeforeUnmount(() => unregister?.());
   /* Figma reserves 35px of content height in addition to the vertical padding. */
   min-block-size: 3.9375rem;
   font-family: var(--p-fonts-font-family-base);
-  font-size: var(--p-fonts-font-size-300);
+  font-size: var(--p-fonts-font-size-400);
+  line-height: var(--p-fonts-line-height-300);
 }
 
 .extra-accordion-panel__header :deep(.p-accordionheader-toggle-icon) {
