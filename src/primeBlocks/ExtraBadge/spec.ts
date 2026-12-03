@@ -5,7 +5,7 @@ export const extraBadgeSpec: ExtraStorySpec = {
   description: 'Используется для отображения статусов, уведомлений и меток.',
   importName: 'ExtraBadge',
   figmaUrl:
-    'https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24043-13668',
+    'https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-?node-id=21-1193',
   designTokensPrefix: '--p-badge',
 };
 

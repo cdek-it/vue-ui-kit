@@ -58,30 +58,91 @@ export default {
 export const Default = { args: badgeStoryArgs.default };
 
 export const Sizes = {
-  args: badgeStoryArgs.sizes,
+  render: () => ({
+    components: { ExtraBadge },
+    template: `
+      <div style="display: flex; align-items: center; gap: 0.5rem">
+        <ExtraBadge value="Badge" />
+        <ExtraBadge value="Badge" size="large" />
+        <ExtraBadge value="Badge" size="xlarge" />
+      </div>
+    `,
+  }),
   parameters: {
     docs: {
       description: { story: 'Доступные размеры бейджа: base, large и xlarge.' },
+      source: {
+        code: `<template>
+  <div style="display: flex; align-items: center; gap: 0.5rem">
+    <ExtraBadge value="Badge" />
+    <ExtraBadge value="Badge" size="large" />
+    <ExtraBadge value="Badge" size="xlarge" />
+  </div>
+</template>`,
+      },
     },
   },
 };
 
 export const Severity = {
-  args: badgeStoryArgs.severity,
+  render: () => ({
+    components: { ExtraBadge },
+    template: `
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap">
+        <ExtraBadge value="Badge" />
+        <ExtraBadge value="Badge" severity="info" />
+        <ExtraBadge value="Badge" severity="success" />
+        <ExtraBadge value="Badge" severity="warning" />
+        <ExtraBadge value="Badge" severity="danger" />
+      </div>
+    `,
+  }),
   parameters: {
     docs: {
       description: {
         story: 'Цветовые варианты бейджа для обозначения различных состояний.',
+      },
+      source: {
+        code: `<template>
+  <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap">
+    <ExtraBadge value="Badge" />
+    <ExtraBadge value="Badge" severity="info" />
+    <ExtraBadge value="Badge" severity="success" />
+    <ExtraBadge value="Badge" severity="warning" />
+    <ExtraBadge value="Badge" severity="danger" />
+  </div>
+</template>`,
       },
     },
   },
 };
 
 export const Dot = {
-  args: badgeStoryArgs.dot,
+  render: () => ({
+    components: { ExtraBadge },
+    template: `
+      <div style="display: flex; align-items: center; gap: 0.5rem">
+        <ExtraBadge dot severity="danger" />
+        <ExtraBadge dot severity="danger" size="large" />
+        <ExtraBadge dot severity="danger" size="xlarge" />
+      </div>
+    `,
+  }),
   parameters: {
     docs: {
-      description: { story: 'Бейдж без значения отображается в виде точки.' },
+      description: {
+        story:
+          'Бейдж без значения отображается в виде точки. Доступны размеры base, large и xlarge.',
+      },
+      source: {
+        code: `<template>
+  <div style="display: flex; align-items: center; gap: 0.5rem">
+    <ExtraBadge dot severity="danger" />
+    <ExtraBadge dot severity="danger" size="large" />
+    <ExtraBadge dot severity="danger" size="xlarge" />
+  </div>
+</template>`,
+      },
     },
   },
 };
