@@ -116,8 +116,7 @@ function onChange(originalEvent: Event) {
 .extra-toggle-switch__required {
   color: var(--p-color-fg-status-danger-default);
 }
-/* Design conflict DTC-TOGGLESWITCH-001: the focused box has a neutral
-   border and ring in Figma, while the exported focus ring is disabled. */
+/* Design conflict DTC-TOGGLESWITCH-001: В экспорте кольцо фокуса отключено. */
 .extra-toggle-switch
   :deep(
     .p-toggleswitch .p-toggleswitch-input:focus-visible + .p-toggleswitch-slider
@@ -125,7 +124,9 @@ function onChange(originalEvent: Event) {
   box-shadow: 0 0 0 var(--p-toggleswitch-focus-ring-width)
     var(--p-color-border-neutral-focus);
 }
+/* End design conflict DTC-TOGGLESWITCH-001 */
 
+/* PrimeVue использует общую рамку трека. В фокусе задаём цвет из Figma. */
 .extra-toggle-switch
   :deep(
     .p-toggleswitch:not(.p-invalid)

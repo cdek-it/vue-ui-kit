@@ -107,14 +107,7 @@ if (removeId) {
 
   const rows = table.split('\n');
   const kept = rows.filter((row) => !row.startsWith('| ' + removeId + ' |'));
-  const archived = rows.filter((row) => row.startsWith('| ' + removeId + ' |'));
-  const updatedRegistry =
-    registry.replace(table, () => kept.join('\n')).trimEnd() +
-    '\n\n### Закрыто: ' +
-    removeId +
-    '\n\n' +
-    rows.slice(1, 3).concat(archived).join('\n') +
-    '\n';
+  const updatedRegistry = registry.replace(table, () => kept.join('\n'));
 
   writeFileSync(
     new URL(file, import.meta.url),
@@ -128,7 +121,7 @@ if (removeId) {
     'utf8'
   );
   process.stdout.write(
-    removeId + ' — адаптация удалена, пути перенесены в историю.\n'
+    removeId + ' — адаптация и проверенные строки удалены.\n'
   );
   process.exit(0);
 }
