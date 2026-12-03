@@ -39,7 +39,10 @@ function onChange(originalEvent: Event) {
 <template>
   <div
     class="extra-toggle-switch"
-    :class="{ 'extra-toggle-switch--left': labelPosition === 'left' }"
+    :class="{
+      'extra-toggle-switch--left': labelPosition === 'left',
+      'extra-toggle-switch--invalid': isInvalid,
+    }"
   >
     <ToggleSwitch
       v-model="model"
@@ -133,7 +136,7 @@ function onChange(originalEvent: Event) {
 }
 
 /* The danger variant keeps its own ring, including when focused. */
-.extra-toggle-switch
+.extra-toggle-switch.extra-toggle-switch--invalid
   :deep(.p-toggleswitch.p-invalid:not(.p-disabled) > .p-toggleswitch-slider) {
   border-color: var(--p-toggleswitch-invalid-border-color);
   box-shadow: 0 0 0 var(--p-toggleswitch-focus-ring-width)
