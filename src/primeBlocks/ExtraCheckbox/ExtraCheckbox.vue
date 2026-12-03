@@ -180,10 +180,11 @@ function onChange(originalEvent: Event) {
   border-color: var(--p-checkbox-checked-hover-border-color);
 }
 
-/* The danger variant in Figma has a ring even before keyboard focus. */
+/* Design conflict DTC-CHECKBOX-001: danger has a translucent ring in Figma.
+   Prime also draws an opaque border, which is absent in the rendered design. */
 .extra-checkbox
   :deep(.p-checkbox.p-invalid:not(.p-disabled) > .p-checkbox-box) {
-  border-color: var(--p-checkbox-invalid-border-color);
+  border-color: transparent;
   box-shadow: 0 0 0 var(--p-checkbox-focus-ring-width)
     var(--p-color-border-status-danger-focus);
 }

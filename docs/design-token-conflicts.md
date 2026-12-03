@@ -90,3 +90,10 @@ DTC-BUTTON-002 закрыта 01.12.2026 на том же экспорте: че
 | DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#e2e2e4` | `rgba(0, 0, 0, 0.0001)` |
 | DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#2b2e33` | `rgba(255, 255, 255, 0.0001)` |
 | DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#404348` | `rgba(255, 255, 255, 0.0001)` |
+
+### DTC-CHECKBOX-001 — обводка состояния danger
+
+- Открыто 03.12.2026. Checkbox базового размера, `invalid`, состояния unchecked, checked и indeterminate, обе темы. Хеш объекта экспорта `ef60af96921903ac1ff6fa235a12c683851dd216`.
+- На слоях [light](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13518) и [dark](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76389) виден полупрозрачный контур 2 px. MCP возвращает для узлов `color/border/status/danger/focus` = `#e8524433` и `color/border/status/danger/strong` = `#db3424` / `#f47f77`. Наличие второй переменной в списке узла не подтверждает, что сплошная граница видна. В снимках по центру всех четырёх граней сразу за ореолом идёт заливка. [Локальный снимок Figma](/tmp/checkbox-fig-16-13518.png).
+- В теме `components.checkbox.root.invalidBorderColor` → `color.border.status.danger.strong` рисует через PrimeVue дополнительную сплошную красную границу 1 px. [Локальный снимок до исправления](/tmp/ds-matrix-shots/extracheckbox-invalid-modelValue-false-Light.png).
+- В обёртке граница прозрачная, кольцо использует `--p-color-border-status-danger-focus`. Снять адаптацию, когда после обновления темы рендер без неё совпадёт с макетом в обеих темах.
