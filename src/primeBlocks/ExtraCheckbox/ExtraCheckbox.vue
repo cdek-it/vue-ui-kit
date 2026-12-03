@@ -183,6 +183,7 @@ function onChange(originalEvent: Event) {
 /* The danger variant in Figma has a ring even before keyboard focus. */
 .extra-checkbox
   :deep(.p-checkbox.p-invalid:not(.p-disabled) > .p-checkbox-box) {
+  border-color: var(--p-checkbox-invalid-border-color);
   box-shadow: 0 0 0 var(--p-checkbox-focus-ring-width)
     var(--p-color-border-status-danger-focus);
 }
