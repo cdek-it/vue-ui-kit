@@ -180,27 +180,12 @@ function onChange(originalEvent: Event) {
   border-color: var(--p-checkbox-checked-hover-border-color);
 }
 
-/* Design conflict DTC-CHECKBOX-001: unchecked danger has a 1px border from
-   invalidBorderColor and a translucent ring; checked and indeterminate have
-   no border. Prime applies invalidBorderColor to every invalid state, so the
-   ring is drawn here for all states and the border is suppressed only for the
-   filled ones. */
+/* Prime provides the invalid border; the danger variant also has a ring. */
 .extra-checkbox
   :deep(.p-checkbox.p-invalid:not(.p-disabled) > .p-checkbox-box) {
+  border-color: var(--p-checkbox-invalid-border-color);
   box-shadow: 0 0 0 var(--p-checkbox-focus-ring-width)
     var(--p-color-border-status-danger-focus);
-}
-
-.extra-checkbox
-  :deep(
-    .p-checkbox.p-invalid.p-checkbox-checked:not(.p-disabled) > .p-checkbox-box
-  ),
-.extra-checkbox
-  :deep(
-    .p-checkbox.p-invalid[data-p-indeterminate]:not(.p-disabled)
-      > .p-checkbox-box
-  ) {
-  border-color: transparent;
 }
 
 .extra-checkbox

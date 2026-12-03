@@ -97,8 +97,11 @@ DTC-BUTTON-002 закрыта 01.12.2026 на том же экспорте: че
 
 ### DTC-CHECKBOX-001 — обводка состояния danger
 
-- Открыто 03.12.2026. Checkbox базового размера, `invalid`, состояния unchecked, checked и indeterminate, обе темы. Хеш объекта экспорта `ef60af96921903ac1ff6fa235a12c683851dd216`. Повторная сверка экспорта SHA-256 `02facfc7aa9b80982e58357287f89a107f86a6b1a65e188683962e8d15feea09` подтвердила, что цепочка и значения `invalidBorderColor` прежние.
-- На слоях [light](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13518) и [dark](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76389) у unchecked `box` есть stroke 1 px, привязанный к `checkbox/root/invalidBorderColor` → `color/border/status/danger/strong` = `#db3424` / `#f47f77`, и полупрозрачный ореол 2 px из `color/border/status/danger/focus` = `#e8524433`. У checked и indeterminate stroke отсутствует: заливка `#2b2e33` и тот же ореол.
-- `components.checkbox.root.invalidBorderColor` соответствует Figma и остаётся `{color.border.status.danger.strong}`; менять его в экспорте не нужно.
-- PrimeVue применяет `invalidBorderColor` ко всем invalid-состояниям, поэтому у checked и indeterminate лишнюю рамку подавляем в обёртке. Ореол, которого нет в Prime, рисуется через `--p-color-border-status-danger-focus`. Адаптацию можно снять только при появлении state-specific токена/правила в Prime.
-- Проверено: unchecked — рамка 1 px + ореол; checked и indeterminate — прозрачная рамка + ореол; обе темы.
+- 03.12.2026. По актуальному макету сплошная рамка 1 px видна у unchecked, checked и indeterminate в обеих темах. [Светлый checked](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13513), [тёмный checked](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76399).
+- `components.checkbox.root.invalidBorderColor` → `color.border.status.danger.strong` даёт #db3424 в светлой теме и #f47f77 в тёмной. Экспорт SHA-256 `357b6e276c1ccc2876e3ef0309be390a62044daa1e359ee1b46b2bc494b791fd`.
+- Закрыто по рамке. Скрытие рамки у checked и indeterminate удалено. Обёртка сохраняет кольцо 2 px через `color.border.status.danger.focus` (#e8524433), поскольку PrimeVue не применяет такое кольцо в danger. Убрать эту дельту, если установленный PrimeVue начнёт рисовать такое же кольцо.
+
+### DTC-CHECKBOX-002 — рамка клавиатурного фокуса
+
+- Закрыто 03.12.2026. Коммит `710757c` обновил `components.checkbox.root.focusBorderColor` и `components.checkbox.root.checkedFocusBorderColor`. Оба ссылаются на `color.border.neutral.bold.default`, как в макете (#2b2e33 / #f0f0f1). Зелёное кольцо сохраняется.
+- [Светлый слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13526), [тёмный слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76387). Экспорт SHA-256 `8f250d34e46ae91be2e44153c0cda8b1c8b17ebeecfe993a24867cb7d2567f53`. CSS-адаптация рамки фокуса не требуется.
