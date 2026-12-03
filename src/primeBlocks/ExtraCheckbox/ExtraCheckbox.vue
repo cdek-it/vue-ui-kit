@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { IconInfoCircle } from '@tabler/icons-vue';
 import Checkbox from 'primevue/checkbox';
+import { getValidators } from '@/components/form/services/Validators';
 import type { ExtraCheckboxProps, ExtraCheckboxChangeEvent } from './types';
 
 const props = defineProps<ExtraCheckboxProps>();
@@ -18,6 +19,22 @@ const emit = defineEmits<{
 }>();
 const inputId = useId();
 const captionId = `${inputId}-caption`;
+const validateRequired = getValidators().parseRules('required').required;
+const validationRequested = ref(false);
+
+const isInvalid = computed(() => {
+  if (props.invalid) {
+    return true;
+  }
+  if (!validationRequested.value || !props.required || props.disabled) {
+    return false;
+  }
+
+  const checked = Array.isArray(checkboxValue.value)
+    ? props.value !== undefined && checkboxValue.value.includes(props.value)
+    : checkboxValue.value && !props.indeterminate;
+  return validateRequired(checked ? 'on' : '') !== true;
+});
 
 function onChange(originalEvent: Event) {
   if (originalEvent.target instanceof HTMLInputElement) {
@@ -36,9 +53,10 @@ function onChange(originalEvent: Event) {
       @update:model-value="model = $event"
       :input-id="inputId"
       :disabled="disabled"
-      :invalid="invalid"
+      :invalid="isInvalid"
       :pt="{
         input: {
+          onInvalid: () => (validationRequested = true),
           'aria-required': required || undefined,
           'aria-describedby': caption ? captionId : undefined,
         },
