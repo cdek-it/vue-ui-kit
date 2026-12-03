@@ -93,7 +93,7 @@ DTC-BUTTON-002 закрыта 01.12.2026 на том же экспорте: че
 
 ### DTC-CHECKBOX-001 — обводка состояния danger
 
-- Открыто 03.12.2026. Checkbox базового размера, `invalid`, состояния unchecked, checked и indeterminate, обе темы. Хеш объекта экспорта `ef60af96921903ac1ff6fa235a12c683851dd216`.
+- Открыто 03.12.2026. Checkbox базового размера, `invalid`, состояния unchecked, checked и indeterminate, обе темы. Хеш объекта экспорта `ef60af96921903ac1ff6fa235a12c683851dd216`. Повторная сверка экспорта SHA-256 `02facfc7aa9b80982e58357287f89a107f86a6b1a65e188683962e8d15feea09` подтвердила, что цепочка и значения `invalidBorderColor` прежние.
 - На слоях [light](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13518) и [dark](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76389) виден полупрозрачный контур 2 px. MCP возвращает для узлов `color/border/status/danger/focus` = `#e8524433` и `color/border/status/danger/strong` = `#db3424` / `#f47f77`. Наличие второй переменной в списке узла не подтверждает, что сплошная граница видна. В снимках по центру всех четырёх граней сразу за ореолом идёт заливка. [Локальный снимок Figma](/tmp/checkbox-fig-16-13518.png).
 - В теме `components.checkbox.root.invalidBorderColor` → `color.border.status.danger.strong` рисует через PrimeVue дополнительную сплошную красную границу 1 px. [Локальный снимок до исправления](/tmp/ds-matrix-shots/extracheckbox-invalid-modelValue-false-Light.png).
 - В обёртке граница прозрачная, кольцо использует `--p-color-border-status-danger-focus`. Снять адаптацию, когда после обновления темы рендер без неё совпадёт с макетом в обеих темах.
