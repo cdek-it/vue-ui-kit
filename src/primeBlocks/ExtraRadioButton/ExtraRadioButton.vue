@@ -38,7 +38,10 @@ const isInvalid = computed(
 <template>
   <div
     class="extra-radio-button"
-    :class="{ 'extra-radio-button--left': labelPosition === 'left' }"
+    :class="{
+      'extra-radio-button--left': labelPosition === 'left',
+      'extra-radio-button--disabled': disabled,
+    }"
   >
     <RadioButton
       :model-value="model"
@@ -110,6 +113,15 @@ const isInvalid = computed(
   color: var(--p-color-fg-default);
   font-size: var(--p-fonts-font-size-200);
   line-height: var(--p-fonts-line-height-400);
+}
+
+.extra-radio-button:not(.extra-radio-button--disabled)
+  .extra-radio-button__label {
+  cursor: pointer;
+}
+
+.extra-radio-button--disabled :deep(.p-radiobutton-input) {
+  cursor: default;
 }
 
 .extra-radio-button__caption {
