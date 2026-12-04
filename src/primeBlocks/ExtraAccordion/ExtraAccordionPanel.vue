@@ -48,7 +48,7 @@ onBeforeUnmount(() => unregister?.());
 
 <style scoped>
 .extra-accordion-panel[data-p-disabled='true'] {
-  /* Design conflict DTC-ACCORDION-001: Figma uses 50% panel opacity. */
+  /* В Figma непрозрачность панели 50%, а у PrimeVue настройка общая для disabled. */
   opacity: var(--p-effects-opacity-50);
 }
 
