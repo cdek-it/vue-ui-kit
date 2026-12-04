@@ -1,7 +1,15 @@
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
-import { computed, ref } from 'vue';
+import { computed, getCurrentInstance, ref, watch } from 'vue';
 import ExtraRadioButton from './ExtraRadioButton.vue';
+
+let previewCount = 0;
+
+function setPreviewIdPrefix() {
+  // Docs монтирует несколько Vue-приложений в одном документе.
+  const { config } = getCurrentInstance().appContext;
+  config.idPrefix = `extra-radio-preview-${++previewCount}`;
+}
 
 export default {
   title: 'Prime Blocks/ExtraRadioButton',
@@ -30,10 +38,13 @@ export default {
     const [, updateArgs] = useArgs();
     return {
       components: { ExtraRadioButton },
-      setup: () => ({
-        args,
-        updateModel: (modelValue) => updateArgs({ modelValue }),
-      }),
+      setup: () => {
+        setPreviewIdPrefix();
+        return {
+          args,
+          updateModel: (modelValue) => updateArgs({ modelValue }),
+        };
+      },
       template:
         '<ExtraRadioButton v-bind="args" @update:model-value="updateModel" />',
     };
@@ -43,6 +54,7 @@ export default {
 export const Default = {
   args: { modelValue: 'courier', name: 'delivery' },
   argTypes: {
+    value: { control: false },
     modelValue: {
       control: 'radio',
       options: ['courier', 'pickup', 'locker'],
@@ -53,21 +65,38 @@ export const Default = {
     return {
       components: { ExtraRadioButton },
       setup: () => {
+        setPreviewIdPrefix();
+        const selected = ref(args.modelValue);
         const submitted = ref(false);
+
+        watch(
+          () => args.modelValue,
+          (value) => (selected.value = value)
+        );
+        watch(selected, (modelValue) => {
+          if (modelValue !== args.modelValue) {
+            updateArgs({ modelValue });
+          }
+        });
+
         const missingChoice = computed(
-          () => args.required && submitted.value && args.modelValue == null
+          () => args.required && submitted.value && selected.value == null
         );
         const optionArgs = computed(() => ({
-          ...args,
-          required: false,
+          name: args.name,
+          labelPosition: args.labelPosition,
+          disabled: args.disabled,
           invalid: args.invalid || missingChoice.value,
+          onClick: args.onClick,
+          onFocus: args.onFocus,
+          onBlur: args.onBlur,
         }));
         return {
           args,
           missingChoice,
           optionArgs,
+          selected,
           submit: () => (submitted.value = true),
-          updateModel: (modelValue) => updateArgs({ modelValue }),
         };
       },
       template: `
@@ -76,11 +105,11 @@ export const Default = {
             :aria-required="args.required || undefined" :aria-invalid="missingChoice || undefined"
             style="display: grid; justify-items: start; gap: var(--p-dimension-space-300)">
             <span v-if="args.required">Способ доставки <span aria-hidden="true">*</span></span>
-            <ExtraRadioButton v-bind="optionArgs" @update:model-value="updateModel" />
-            <ExtraRadioButton v-bind="optionArgs" label="Самовывоз" value="pickup"
-              caption="Из пункта выдачи" @update:model-value="updateModel" />
-            <ExtraRadioButton v-bind="optionArgs" label="Постамат" value="locker"
-              caption="Из ячейки самообслуживания" @update:model-value="updateModel" />
+            <ExtraRadioButton v-model="selected" v-bind="optionArgs" :label="args.label" value="courier" />
+            <ExtraRadioButton v-model="selected" v-bind="optionArgs" label="Самовывоз" value="pickup"
+              caption="Из пункта выдачи" />
+            <ExtraRadioButton v-model="selected" v-bind="optionArgs" label="Постамат" value="locker"
+              caption="Из ячейки самообслуживания" />
             <span v-if="missingChoice" role="alert">Выберите способ доставки.</span>
             <button v-if="args.required" type="submit">Продолжить</button>
           </div>
