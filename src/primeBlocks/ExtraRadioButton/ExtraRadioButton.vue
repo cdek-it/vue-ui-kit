@@ -110,6 +110,11 @@ const isInvalid = computed(
 }
 
 .extra-radio-button__label {
+  /* Figma: первая строка подписи центрируется с 24 px радиокнопкой
+     (line-height 20 + 2 px сверху), caption остаётся ниже. */
+  padding-block-start: calc(
+    (var(--p-radiobutton-height) - var(--p-fonts-line-height-400)) / 2
+  );
   color: var(--p-color-fg-default);
   font-size: var(--p-fonts-font-size-200);
   line-height: var(--p-fonts-line-height-400);
