@@ -153,7 +153,7 @@ const isInvalid = computed(
   transition-property: none;
 }
 
-/* Макет показывает кольцо при фокусе, даже если тень темы отключена. */
+/* Design conflict DTC-RADIOBUTTON-001: тема отдаёт none вместо кольца фокуса. */
 .extra-radio-button
   :deep(
     .p-radiobutton:not(.p-disabled):has(.p-radiobutton-input:focus-visible)
