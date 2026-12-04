@@ -132,6 +132,15 @@ const isInvalid = computed(
   color: var(--p-color-fg-status-danger-default);
 }
 
+/* Заливка и точка переключаются сразу, чтобы у группы был один видимый выбор. */
+.extra-radio-button :deep(.p-radiobutton-box) {
+  transition-property: border-color, box-shadow, outline-color;
+}
+
+.extra-radio-button :deep(.p-radiobutton-icon) {
+  transition-property: none;
+}
+
 /* Макет показывает кольцо при фокусе, даже если тень темы отключена. */
 .extra-radio-button
   :deep(
