@@ -1,16 +1,16 @@
 # Реестр расхождений токенов с Figma
 
-Макет определяет итоговый визуал. Здесь фиксируем подтверждённые расхождения, чтобы их можно было исправить в источнике экспорта одним проходом. Для записи указываем слой, режим, состояние, текущую и ожидаемую цепочки, локальную адаптацию и хеш экспорта.
+Макет определяет итоговый визуал. Здесь остаются открытые расхождения, которые можно исправить поддерживаемым токеном PrimeVue. Для сверки записываем фактические режимы и результаты замеров со ссылками на конкретные слои Figma. Для записи указываем слой, режим, состояние, текущую и ожидаемую цепочки, локальную адаптацию и хеш экспорта.
 
-После обновления экспорта запустите `npm run check:token-conflicts`. Проверка читает пути из таблицы ниже. Скрипт раскрывает алиасы в режиме из JSON-пути и сравнивает конечное значение с зафиксированным цветом из Figma. При совпадении он отмечает путь для снятия адаптации, при третьем значении требует повторной сверки. Ожидаемый алиас рядом с цветом показывает, какую привязку нужно поправить в источнике. После совпадения проверьте рендер без адаптации, удалите её и перенесите пути из таблицы в историю закрытой записи. Для DTC, где правильный экспорт может сохранить существующий алиас, нужна проверка реального рендера.
+После обновления экспорта запустите `npm run check:token-conflicts`. Проверка читает пути из таблицы ниже. Скрипт раскрывает алиасы в режиме из JSON-пути и сравнивает конечное значение с зафиксированным цветом из Figma. При совпадении он отмечает путь для снятия адаптации, при третьем значении требует повторной сверки. Ожидаемый алиас рядом с цветом показывает, какую привязку нужно поправить в источнике. После совпадения проверьте рендер без адаптации, удалите её и закройте запись, удалив её текст и строки из таблицы. История сохраняется в Git. Для DTC, где правильный экспорт может сохранить существующий алиас, нужна проверка реального рендера.
 
-Когда CI покажет полное совпадение, временно снимите блок для браузерной проверки и восстановите его после неё. Затем команда удалит помеченный блок и перенесёт пути в историю:
+Когда CI покажет полное совпадение, временно снимите блок для браузерной проверки и восстановите его после неё. Затем команда удалит помеченный блок и соответствующие строки таблицы:
 
 ```sh
 npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 ```
 
-Команда принимает один ID и повторно проверяет все его цвета перед записью.
+Команда принимает один ID и повторно проверяет все его цвета перед записью. После неё удалите текст закрытой записи из реестра. В PR укажите ID, хеш экспорта и результат браузерной сверки.
 
 Открытые записи от 27.11.2026 для `ExtraButton`, экспорт `ed13cfdff7bc09a44c012c584a05f82939015430`. Слои показывают размер `base`, адаптации проверены на четырёх размерах. Адаптации находятся в `ExtraButton.vue` и снимаются после совпадения экспорта и браузерной проверки.
 
@@ -46,71 +46,3 @@ npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 | ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
 | --- | --- | --- | --- | --- | --- |
 <!-- token-conflicts:end -->
-
-### Закрыто: DTC-BUTTON-003
-
-| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
-| --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-003 | `components.button.colorScheme.dark.root.primary.hoverBackground` | `{color.bg.status.success.strong.hover}` | `{color.bg.brand.strong.hover}` | `#1dc831` | `#77f48a` |
-| DTC-BUTTON-003 | `components.button.colorScheme.dark.root.primary.activeBackground` | `{color.bg.status.success.strong.default}` | `{color.bg.brand.strong.active}` | `#168322` | `#aafbb7` |
-
-### Закрыто: DTC-BUTTON-004
-
-| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
-| --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.background` | `{color.bg.surface.canvas.default}` | `{color.bg.neutral.strong.default}` | `#2b2e33` | `#f0f0f1` |
-| DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.color` | `{color.fg.default}` | `{color.fg.inverse.default}` | `#ffffff` | `#2b2e33` |
-| DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.hoverBackground` | `{color.bg.surface.canvas.hover}` | `{color.bg.neutral.strong.hover}` | `#404348` | `#e2e2e4` |
-| DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.hoverColor` | `{color.fg.on.fill.hover}` | `{color.fg.inverse.hover}` | `#ffffff` | `#56595f` |
-| DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.activeBackground` | `{color.bg.surface.canvas.active}` | `{color.bg.neutral.strong.active}` | `#56595f` | `#cecfd2` |
-| DTC-BUTTON-004 | `components.button.colorScheme.dark.root.secondary.activeColor` | `{color.fg.on.fill.active}` | `{color.fg.inverse.active}` | `#ffffff` | `#181a1f` |
-
-### Закрыто: DTC-BUTTON-005
-
-| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
-| --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.background` | `{color.bg.neutral.strong.hover}` | `{color.bg.surface.canvas.hover}` | `#e2e2e4` | `#404348` |
-| DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.hoverBackground` | `{color.bg.neutral.strong.active}` | `{color.bg.surface.canvas.active}` | `#cecfd2` | `#56595f` |
-| DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.color` | `{color.fg.inverse.default}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
-| DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.hoverColor` | `{color.fg.on.brand.hover}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
-| DTC-BUTTON-005 | `components.button.colorScheme.dark.root.contrast.activeColor` | `{color.fg.on.brand.active}` | `{color.fg.default}` | `#2b2e33` | `#ffffff` |
-
-### Закрыто: DTC-BUTTON-006
-
-| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
-| --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-006 | `components.button.colorScheme.dark.root.success.background` | `{color.bg.brand.strong.active}` | `{color.bg.status.success.strong.default}` | `#aafbb7` | `#168322` |
-| DTC-BUTTON-006 | `components.button.colorScheme.dark.root.success.hoverBackground` | `{color.bg.brand.strong.hover}` | `{color.bg.status.success.strong.hover}` | `#77f48a` | `#1dc831` |
-
-Экспорт `tokens (8).json`, SHA-256 `c0afbabaa3a1c01d5ed2a5be9a25aba1e8d3c650ef0869bcf5818ec846bfdf13`. DTC-BUTTON-001 закрыта после сверки актуального цвета Link hover в Figma и рендера в Storybook. DTC-BUTTON-007 сохраняется.
-
-DTC-BUTTON-002 закрыта 01.12.2026 на том же экспорте: четыре пути `components.button.colorScheme.{light,dark}.text.primary.{hoverBackground,activeBackground}` перепривязаны в `tokens.json` к `{color.bg.neutral.translucent.faint}`, локальный блок в `ExtraButton.vue` снят скриптом, рендер Text и Link совпал в обеих темах. Правку алиасов нужно продублировать в источнике экспорта Figma: если следующий экспорт вернёт прежние ссылки на `neutral.weak.*`, расхождение вернётся. Из таблицы автопроверки пути перенесены в историю, поэтому при новом экспорте эти четыре пути сверять вручную — скрипт их больше не проверяет.
-
-### Закрыто: DTC-BUTTON-001
-
-| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
-| --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.text.primary.color` | `{color.fg.default}` | `{color.fg.default}` | `#ffffff` | `#ffffff` |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.color` | `{color.fg.default}` | `{color.fg.default}` | `#ffffff` | `#ffffff` |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.hoverColor` | `{color.fg.hover}` | `{color.fg.hover}` | `#a2a5a9` | `#a2a5a9` |
-| DTC-BUTTON-001 | `components.button.colorScheme.dark.link.activeColor` | `{color.fg.muted}` | `{color.fg.muted}` | `#a2a5a9` | `#a2a5a9` |
-
-### Закрыто: DTC-BUTTON-002
-
-| ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
-| --- | --- | --- | --- | --- | --- |
-| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#f0f0f1` | `rgba(0, 0, 0, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.light.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#e2e2e4` | `rgba(0, 0, 0, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.hoverBackground` | `{color.bg.neutral.weak.default}` | `{color.bg.neutral.translucent.faint}` | `#2b2e33` | `rgba(255, 255, 255, 0.0001)` |
-| DTC-BUTTON-002 | `components.button.colorScheme.dark.text.primary.activeBackground` | `{color.bg.neutral.weak.hover}` | `{color.bg.neutral.translucent.faint}` | `#404348` | `rgba(255, 255, 255, 0.0001)` |
-
-### DTC-CHECKBOX-001 — обводка состояния danger
-
-- 03.12.2026. По актуальному макету сплошная рамка 1 px видна у unchecked, checked и indeterminate в обеих темах. [Светлый checked](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13513), [тёмный checked](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76399).
-- `components.checkbox.root.invalidBorderColor` → `color.border.status.danger.strong` даёт #db3424 в светлой теме и #f47f77 в тёмной. Экспорт SHA-256 `357b6e276c1ccc2876e3ef0309be390a62044daa1e359ee1b46b2bc494b791fd`.
-- Закрыто по рамке. Скрытие рамки у checked и indeterminate удалено. Обёртка сохраняет кольцо 2 px через `color.border.status.danger.focus` (#e8524433), поскольку PrimeVue не применяет такое кольцо в danger. Убрать эту дельту, если установленный PrimeVue начнёт рисовать такое же кольцо.
-
-### DTC-CHECKBOX-002 — рамка клавиатурного фокуса
-
-- Закрыто 03.12.2026. Коммит `710757c` обновил `components.checkbox.root.focusBorderColor` и `components.checkbox.root.checkedFocusBorderColor`. Оба ссылаются на `color.border.neutral.bold.default`, как в макете (#2b2e33 / #f0f0f1). Зелёное кольцо сохраняется.
-- [Светлый слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=16-13526), [тёмный слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=26124-76387). Экспорт SHA-256 `8f250d34e46ae91be2e44153c0cda8b1c8b17ebeecfe993a24867cb7d2567f53`. CSS-адаптация рамки фокуса не требуется.
