@@ -102,10 +102,19 @@ const onClear = () => {
     );
   }
 
-  // Prime has no base typography tokens. Read the current export's base mode;
-  // size-specific component tokens remain authoritative for sm, lg and xlg.
-  &--base :deep(.p-inputtext) {
-    font-size: var(--p-sizing-base-form-font-size);
+  // В макете базовое поле использует текст 14/18. У PrimeVue нет
+  // отдельных component-токенов для базовой типографики InputText.
+  &--base {
+    --extra-inputtext-line-height: var(--p-fonts-line-height-300);
+    // Design conflict DTC-INPUTTEXT-001: вертикальный отступ базового поля.
+    --extra-inputtext-padding-y: var(--p-dimension-space-300);
+
+    :deep(.p-inputtext) {
+      font-size: var(--p-fonts-font-size-200);
+      // Design conflict DTC-INPUTTEXT-001: нативный отступ и расчёт высоты
+      // используют одно значение.
+      padding-block: var(--extra-inputtext-padding-y);
+    }
   }
 
   &--sm {
