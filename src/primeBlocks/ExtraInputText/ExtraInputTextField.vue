@@ -102,18 +102,15 @@ const onClear = () => {
     );
   }
 
-  // В макете базовое поле использует текст 14/18. У PrimeVue нет
-  // отдельных component-токенов для базовой типографики InputText.
+  // Base-поле использует текст 16/20. У PrimeVue нет отдельных
+  // component-токенов для базовой типографики InputText.
   &--base {
-    --extra-inputtext-line-height: var(--p-fonts-line-height-300);
     // Design conflict DTC-INPUTTEXT-001: вертикальный отступ базового поля.
-    --extra-inputtext-padding-y: var(--p-dimension-space-300);
+    // Design conflict DTC-INPUTTEXT-001: нативный отступ и расчёт высоты
+    // используют одно значение.
 
     :deep(.p-inputtext) {
-      font-size: var(--p-fonts-font-size-200);
-      // Design conflict DTC-INPUTTEXT-001: нативный отступ и расчёт высоты
-      // используют одно значение.
-      padding-block: var(--extra-inputtext-padding-y);
+      font-size: var(--p-fonts-font-size-300);
     }
   }
 
