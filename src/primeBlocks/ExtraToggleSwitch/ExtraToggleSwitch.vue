@@ -116,17 +116,9 @@ function onChange(originalEvent: Event) {
 .extra-toggle-switch__required {
   color: var(--p-color-fg-status-danger-default);
 }
-/* Design conflict DTC-TOGGLESWITCH-001: В экспорте кольцо фокуса отключено. */
-.extra-toggle-switch
-  :deep(
-    .p-toggleswitch .p-toggleswitch-input:focus-visible + .p-toggleswitch-slider
-  ) {
-  box-shadow: 0 0 0 var(--p-toggleswitch-focus-ring-width)
-    var(--p-color-border-neutral-focus);
-}
-/* End design conflict DTC-TOGGLESWITCH-001 */
-
-/* PrimeVue использует общую рамку трека. В фокусе задаём цвет из Figma. */
+/* Кольцо фокуса задаёт токен toggleswitch.focusRing.shadow.
+   У PrimeVue нет component-токена цвета рамки в фокусе,
+   поэтому 1 px neutral strong из Figma добавляем здесь. */
 .extra-toggle-switch
   :deep(
     .p-toggleswitch:not(.p-invalid)
@@ -136,7 +128,8 @@ function onChange(originalEvent: Event) {
   border-color: var(--p-color-border-neutral-strong);
 }
 
-/* The danger variant keeps its own ring, including when focused. */
+/* Вариант с ошибкой сохраняет собственное кольцо, в том числе в фокусе.
+   В PrimeVue нет токена кольца для invalid, поэтому задаём его в обёртке. */
 .extra-toggle-switch.extra-toggle-switch--invalid
   :deep(.p-toggleswitch.p-invalid:not(.p-disabled) > .p-toggleswitch-slider) {
   border-color: var(--p-toggleswitch-invalid-border-color);
