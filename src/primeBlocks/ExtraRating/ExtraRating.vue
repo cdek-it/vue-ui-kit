@@ -60,13 +60,15 @@ const isInvalid = computed(() => {
 });
 
 function onUpdateModelValue(value: ExtraRatingValue) {
-  // У Rating нет визуального состояния сброса, поэтому очистка включается
-  // только явным clearable. Промежуточный null нужен, чтобы PrimeVue
-  // пересинхронизировал внутреннее значение с сохранённой оценкой.
-  if (value == null && !props.clearable) {
+  // Повторный клик PrimeVue предлагает сбросить значение. Очистка доступна
+  // через отдельную кнопку, поэтому восстанавливаем текущую оценку.
+  if (value == null) {
+    const previousValue = model.value;
     model.value = null;
     nextTick(() => {
-      model.value = props.modelValue ?? null;
+      if (model.value == null) {
+        model.value = previousValue;
+      }
     });
     return;
   }
@@ -94,9 +96,6 @@ function focusOption(value: number) {
 // по выбранной звезде, и сбрасывает оценку. Сбросом управляет `clearable`,
 // поэтому перемещение стрелками ведём явно.
 function onKeydown(event: KeyboardEvent) {
-  if (props.disabled || props.readonly) {
-    return;
-  }
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || !target.closest('.p-rating')) {
     return;
@@ -120,12 +119,16 @@ function onKeydown(event: KeyboardEvent) {
     case 'End':
       next = props.stars;
       break;
+    case ' ':
+    case 'Enter':
+      next = Number(target.value);
+      break;
     default:
       return;
   }
 
   event.preventDefault();
-  if (next === model.value) {
+  if (props.disabled || props.readonly || next < 1 || next === model.value) {
     return;
   }
 
@@ -138,6 +141,7 @@ function onKeydown(event: KeyboardEvent) {
 function onClear() {
   model.value = null;
   emit('update:modelValue', null);
+  nextTick(() => focusOption(1));
 }
 </script>
 
@@ -169,7 +173,11 @@ function onClear() {
         :pt="{
           // Rating не задаёт роль на корне, поэтому подпись (aria-labelledby)
           // без radiogroup не связывалась бы с радиокнопками звёзд.
-          root: { role: 'radiogroup' },
+          root: {
+            role: 'radiogroup',
+            'aria-readonly': readonly || undefined,
+            'aria-required': required || undefined,
+          },
           hiddenOptionInput: {
             required: required || undefined,
             'aria-required': required || undefined,
@@ -242,6 +250,12 @@ function onClear() {
   color: var(--p-color-fg-default);
 }
 
+.extra-rating :deep(.p-rating-option:has(input:focus-visible)) {
+  outline: var(--p-rating-focus-ring-width) solid
+    var(--p-rating-focus-ring-color);
+  outline-offset: var(--p-rating-focus-ring-offset);
+}
+
 .extra-rating__clear:focus-visible {
   outline: var(--p-dimension-focus-ring-width) solid var(--p-color-border-focus);
   outline-offset: var(--p-dimension-focus-ring-offset);
@@ -298,13 +312,22 @@ function onClear() {
   color: var(--p-color-fg-status-danger-default);
 }
 
-/* Тема перекрашивает звезду в hover-цвет правилом с более высокой
-   специфичностью, поэтому invalid-контекст повторяет его селектор: иначе
-   невалидная оценка подсвечивается warning-цветом при наведении. */
+/* В макете наведение подсвечивает звёзды от первой до текущей. PrimeVue
+   применяет цвет только к текущей, поэтому добавляем предыдущие звёзды. */
+.extra-rating
+  :deep(
+    .p-rating:not(.p-disabled):not(.p-readonly)
+      .p-rating-option:has(~ .p-rating-option:hover)
+      .p-rating-icon
+  ) {
+  color: var(--p-rating-icon-hover-color);
+}
+
+/* В invalid цвет ошибки сохраняется на всём диапазоне наведения. */
 .extra-rating--invalid
   :deep(
     .p-rating:not(.p-disabled):not(.p-readonly)
-      .p-rating-option:hover
+      .p-rating-option:is(:hover, :has(~ .p-rating-option:hover))
       .p-rating-icon
   ) {
   color: var(--p-color-fg-status-danger-default);

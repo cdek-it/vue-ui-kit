@@ -1,3 +1,10 @@
+import { createElement, Fragment } from 'react';
+import {
+  Canvas,
+  Controls,
+  Description,
+  Title,
+} from '@storybook/addon-docs/blocks';
 import { useArgs } from 'storybook/preview-api';
 import ExtraRating from './ExtraRating.vue';
 import { description, storyArgs } from './spec';
@@ -46,14 +53,30 @@ const argTypes = {
   onRate: { action: 'rate', table: { category: 'Events' } },
 };
 
-const eventArgs = ['onRate'];
+function renderDocs() {
+  // Один интерактивный Canvas на историю. Стандартный список Stories
+  // добавляет второй Default и фиксирует его пример на начальных args.
+  return createElement(
+    Fragment,
+    null,
+    createElement(Title),
+    createElement(Description, { of: 'meta' }),
+    createElement(Description, { of: Default }),
+    createElement(Canvas, { of: Default }),
+    createElement(Controls, { of: Default }),
+    createElement('h2', null, 'Disabled'),
+    createElement(Canvas, { of: Disabled }),
+    createElement('h2', null, 'ReadOnly'),
+    createElement(Canvas, { of: ReadOnly })
+  );
+}
 
 const escape = (value) =>
   String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
 function renderSource(_, { args }) {
   const attributes = Object.keys(argTypes)
-    .filter((name) => !eventArgs.includes(name))
+    .filter((name) => name !== 'onRate')
     .filter((name) => args[name] != null && args[name] !== false)
     .map((name) => {
       const value = args[name];
@@ -93,10 +116,11 @@ export default {
   },
   parameters: {
     docs: {
+      page: renderDocs,
       description: {
         component: `${description}\n\nИмпорт: \`import { ExtraRating } from "@cdek-it/vue-ui-kit"\`.`,
       },
-      source: { type: 'dynamic', transform: renderSource },
+      source: { type: 'dynamic', language: 'html', transform: renderSource },
     },
     designToken: { disable: false },
     designTokens: { prefix: '--p-rating' },
