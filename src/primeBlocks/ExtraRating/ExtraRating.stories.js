@@ -17,7 +17,7 @@ const argTypes = {
   },
   clearable: {
     control: 'boolean',
-    description: 'Разрешает сброс оценки повторным кликом по выбранной звезде.',
+    description: 'Отображает кнопку сброса оценки.',
     table: { defaultValue: { summary: false } },
   },
   readonly: {
@@ -61,8 +61,8 @@ function renderSource(_, { args }) {
         /[A-Z]/g,
         (letter) => `-${letter.toLowerCase()}`
       );
-      if (name === 'modelValue') {
-        return `:model-value="${escape(value)}"`;
+      if (name === 'modelValue' || typeof value === 'number') {
+        return `:${attribute}="${escape(value)}"`;
       }
       return value === true ? attribute : `${attribute}="${escape(value)}"`;
     });

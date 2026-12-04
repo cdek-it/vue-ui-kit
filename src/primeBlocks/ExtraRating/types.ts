@@ -5,8 +5,7 @@ export type ExtraRatingValue = number | null;
 export interface ExtraRatingSpecProps {
   stars?: number;
   paddings?: boolean;
-  // TODO(spec): зафиксировать clearable в исходной спецификации Rating.
-  // Имя соответствует аналогичному свойству форм-компонентов кита.
+  // Спецификация Rating: «отображать кнопку сброса оценки».
   clearable?: boolean;
 }
 

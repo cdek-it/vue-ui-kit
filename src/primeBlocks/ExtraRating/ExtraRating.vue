@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue';
-import { IconInfoCircle } from '@tabler/icons-vue';
+import { IconInfoCircle, IconX } from '@tabler/icons-vue';
 import Rating from 'primevue/rating';
 import { getValidators } from '@/components/form/services/Validators';
 import type {
@@ -22,6 +22,8 @@ const emit = defineEmits<{
 
 const labelId = useId();
 const captionId = `${labelId}-caption`;
+
+const rootRef = ref<HTMLElement | null>(null);
 
 // PrimeVue обновляет внутреннее состояние только при изменении пропа, поэтому
 // значение модели держим в локальной ссылке и синхронизируем с пропом.
@@ -78,15 +80,76 @@ function onChange(event: { originalEvent: Event; value: ExtraRatingValue }) {
     emit('rate', { value: event.value, originalEvent: event.originalEvent });
   }
 }
+
+function focusOption(value: number) {
+  const inputs =
+    rootRef.value?.querySelectorAll<HTMLInputElement>('.p-rating input');
+  // preventDefault отключает нативную навигацию по радиогруппе, поэтому фокус
+  // на выбранной звезде выставляем сами — иначе следующая стрелка сработает
+  // от прежней позиции.
+  inputs?.[value - 1]?.focus();
+}
+
+// PrimeVue проходит по радиогруппе тем же обработчиком, что и повторный клик
+// по выбранной звезде, и сбрасывает оценку. Сбросом управляет `clearable`,
+// поэтому перемещение стрелками ведём явно.
+function onKeydown(event: KeyboardEvent) {
+  if (props.disabled || props.readonly) {
+    return;
+  }
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || !target.closest('.p-rating')) {
+    return;
+  }
+
+  const current = typeof model.value === 'number' ? model.value : 0;
+  let next: number;
+
+  switch (event.key) {
+    case 'ArrowRight':
+    case 'ArrowUp':
+      next = Math.min(Math.max(current + 1, 1), props.stars);
+      break;
+    case 'ArrowLeft':
+    case 'ArrowDown':
+      next = Math.max(current - 1, 1);
+      break;
+    case 'Home':
+      next = 1;
+      break;
+    case 'End':
+      next = props.stars;
+      break;
+    default:
+      return;
+  }
+
+  event.preventDefault();
+  if (next === model.value) {
+    return;
+  }
+
+  model.value = next;
+  emit('update:modelValue', next);
+  emit('rate', { value: next, originalEvent: event });
+  nextTick(() => focusOption(next));
+}
+
+function onClear() {
+  model.value = null;
+  emit('update:modelValue', null);
+}
 </script>
 
 <template>
   <div
+    ref="rootRef"
     class="extra-rating"
     :class="{
       'extra-rating--paddings': paddings,
       'extra-rating--invalid': isInvalid,
     }"
+    @keydown="onKeydown"
   >
     <span v-if="label" :id="labelId" class="extra-rating__label">
       <span v-if="required" class="extra-rating__required" aria-hidden="true"
@@ -94,28 +157,41 @@ function onChange(event: { originalEvent: Event; value: ExtraRatingValue }) {
       >{{ label }}
     </span>
 
-    <Rating
-      :model-value="model ?? undefined"
-      :stars="stars"
-      :readonly="readonly"
-      :disabled="disabled"
-      :invalid="isInvalid"
-      :aria-labelledby="label ? labelId : undefined"
-      :aria-describedby="caption ? captionId : undefined"
-      :pt="{
-        // Rating не задаёт роль на корне, поэтому подпись (aria-labelledby)
-        // без radiogroup не связывалась бы с радиокнопками звёзд.
-        root: { role: 'radiogroup' },
-        hiddenOptionInput: {
-          required: required || undefined,
-          'aria-required': required || undefined,
-          'aria-invalid': isInvalid || undefined,
-          onInvalid: () => (validationRequested = true),
-        },
-      }"
-      @update:model-value="onUpdateModelValue"
-      @change="onChange"
-    />
+    <div class="extra-rating__field">
+      <Rating
+        :model-value="model ?? undefined"
+        :stars="stars"
+        :readonly="readonly"
+        :disabled="disabled"
+        :invalid="isInvalid"
+        :aria-labelledby="label ? labelId : undefined"
+        :aria-describedby="caption ? captionId : undefined"
+        :pt="{
+          // Rating не задаёт роль на корне, поэтому подпись (aria-labelledby)
+          // без radiogroup не связывалась бы с радиокнопками звёзд.
+          root: { role: 'radiogroup' },
+          hiddenOptionInput: {
+            required: required || undefined,
+            'aria-required': required || undefined,
+            'aria-invalid': isInvalid || undefined,
+            onInvalid: () => (validationRequested = true),
+          },
+        }"
+        @update:model-value="onUpdateModelValue"
+        @change="onChange"
+      />
+
+      <button
+        v-if="clearable && isFilled && !disabled && !readonly"
+        type="button"
+        class="extra-rating__clear"
+        aria-label="Сбросить оценку"
+        @mousedown.prevent
+        @click.stop="onClear"
+      >
+        <IconX class="extra-rating__clear-icon" aria-hidden="true" />
+      </button>
+    </div>
 
     <span v-if="caption" :id="captionId" class="extra-rating__caption">
       <IconInfoCircle class="extra-rating__caption-icon" aria-hidden="true" />
@@ -138,6 +214,42 @@ function onChange(event: { originalEvent: Event; value: ExtraRatingValue }) {
   font-size: var(--p-fonts-font-size-200);
   line-height: var(--p-fonts-line-height-400);
   color: var(--p-color-fg-default);
+}
+
+/* Строка звёзд и кнопки сброса: без clearable содержит только Rating,
+   поэтому геометрия display/interactive из макета не меняется. */
+.extra-rating__field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-dimension-space-200);
+}
+
+.extra-rating__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--p-dimension-size-700);
+  block-size: var(--p-dimension-size-700);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--p-color-fg-muted);
+  cursor: pointer;
+}
+
+.extra-rating__clear:hover {
+  color: var(--p-color-fg-default);
+}
+
+.extra-rating__clear:focus-visible {
+  outline: var(--p-dimension-focus-ring-width) solid var(--p-color-border-focus);
+  outline-offset: var(--p-dimension-focus-ring-offset);
+}
+
+.extra-rating__clear-icon {
+  inline-size: var(--p-dimension-size-450);
+  block-size: var(--p-dimension-size-450);
 }
 
 .extra-rating__required {
