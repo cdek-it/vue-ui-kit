@@ -69,6 +69,7 @@ export const Sizes = {
     `,
   }),
   parameters: {
+    controls: { disable: true },
     docs: {
       description: { story: 'Доступные размеры бейджа: base, large и xlarge.' },
       source: {
@@ -98,6 +99,7 @@ export const Severity = {
     `,
   }),
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story: 'Цветовые варианты бейджа для обозначения различных состояний.',
@@ -129,6 +131,7 @@ export const Dot = {
     `,
   }),
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:

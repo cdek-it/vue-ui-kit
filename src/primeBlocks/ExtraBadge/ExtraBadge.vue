@@ -13,6 +13,9 @@ defineSlots<BadgeSlots>();
 <template>
   <Badge
     class="extra-badge"
+    :class="{
+      'extra-badge--base-primary': size === 'base' && severity === 'primary',
+    }"
     :value="dot ? undefined : value"
     :severity="severity === 'warning' ? 'warn' : severity"
     :size="size === 'base' ? undefined : size"
@@ -24,20 +27,13 @@ defineSlots<BadgeSlots>();
 </template>
 
 <style scoped>
-/*
- * Font sizes come from the badge component tokens
- * (--p-badge-font-size, --p-badge-lg-font-size, --p-badge-xl-font-size).
- *
- * Design conflict DTC-BADGE-003: Figma line-height is fonts/lineHeight/250
- * for size=base and fonts/lineHeight/300 for large/xlarge, while the shared
- * theme styles pin badge line-height to fonts/lineHeight/100.
- */
+/* В Figma у base primary высота строки 16px, у остальных вариантов 18px.
+   PrimeVue не задаёт высоту строки отдельным токеном Badge. */
 .extra-badge {
-  line-height: var(--p-fonts-line-height-250);
+  line-height: var(--p-fonts-line-height-300);
 }
 
-.extra-badge.p-badge-lg,
-.extra-badge.p-badge-xl {
-  line-height: var(--p-fonts-line-height-300);
+.extra-badge.extra-badge--base-primary {
+  line-height: var(--p-fonts-line-height-250);
 }
 </style>
