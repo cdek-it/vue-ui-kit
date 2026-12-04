@@ -250,12 +250,6 @@ function onClear() {
   color: var(--p-color-fg-default);
 }
 
-.extra-rating :deep(.p-rating-option:has(input:focus-visible)) {
-  outline: var(--p-rating-focus-ring-width) solid
-    var(--p-rating-focus-ring-color);
-  outline-offset: var(--p-rating-focus-ring-offset);
-}
-
 .extra-rating__clear:focus-visible {
   outline: var(--p-dimension-focus-ring-width) solid var(--p-color-border-focus);
   outline-offset: var(--p-dimension-focus-ring-offset);
