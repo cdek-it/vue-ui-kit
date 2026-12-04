@@ -158,16 +158,6 @@ const isInvalid = computed(
   transition-property: none;
 }
 
-/* Design conflict DTC-RADIOBUTTON-001: тема отдаёт none вместо кольца фокуса. */
-.extra-radio-button
-  :deep(
-    .p-radiobutton:not(.p-disabled):has(.p-radiobutton-input:focus-visible)
-      > .p-radiobutton-box
-  ) {
-  box-shadow: 0 0 0 var(--p-radiobutton-focus-ring-width)
-    var(--p-radiobutton-focus-ring-color);
-}
-
 /* Prime задаёт цвет границы invalid. В макете вокруг неё есть кольцо ошибки. */
 .extra-radio-button
   :deep(.p-radiobutton.p-invalid:not(.p-disabled) > .p-radiobutton-box) {

@@ -38,19 +38,6 @@ npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 - **DTC-SELECT-003**, зазор между строками открытого списка в обеих темах. Те же слои оверлея используют `autocomplete/list/gap` со значением 0 px. В репозитории этому значению соответствует `components.autocomplete.list.gap → dimension.space.none → sizing.none`. Текущий `components.select.list.gap → dimension.space.100 → sizing.2x → 0.25rem` добавляет 4 px на каждый промежуток. Ожидается `dimension.space.none`. Обёртка обнуляет зазор, при двух заголовках и трёх опциях высота панели 198 px.
 - **DTC-SELECT-004**, обычная и плавающая метка при фокусе, обе темы. [Светлый слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=361-1582) и [тёмный слой](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=15764-29856) используют эффект `focusRing/default`. Вокруг брендовой границы виден ореол `color/border/focus` (`#44e85833`) толщиной `dimension/focusRing/width` (2 px). Текущий `components.select.root.focusRing.shadow → effects.focusRing.none → none` применяется PrimeVue как `box-shadow` и не рисует ореол. Обёртка добавляет тень из существующих `--p-select-focus-ring-width` и `--p-select-focus-ring-color`. После обновления тени в экспорте проверить обе темы со снятой адаптацией, затем удалить её и запись. Красное кольцо invalid остаётся отдельной адаптацией: PrimeVue не применяет общий focusRing.shadow в состоянии invalid без фокуса.
 
-## ExtraRadioButton
-
-**DTC-RADIOBUTTON-001 · открыт 04.12.2026 · кольцо клавиатурного фокуса.** Размер base (24 × 24 px), обе темы, с выбором и без него. SHA-256 экспорта: `3d4d06789953c6999282751aa684eaaab9d67fbb55eb12bd0bd244de2ea70410`.
-
-| Режим Figma | Без выбора | С выбором |
-| --- | --- | --- |
-| `theme/light` | [focus](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=17-13539) | [focus](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=17-13550) |
-| `theme/dark` | [focus](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=13479-19965) | [focus](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=13479-19970) |
-
-- **Что поправить в экспорте.** `components.radiobutton.root.focusRing.shadow → effects.focusRing.none → none`. PrimeVue читает итоговый `--p-radiobutton-focus-ring-shadow` для `box-shadow` радиокнопки в `:focus-visible`. В экспорте уже есть формула кольца в `components.radiobutton.focusRing.shadow`, но в браузере побеждает `none`. Нужно, чтобы итоговая переменная резолвилась в тень, составленную из существующих `dimension.focusRing.width` и `color.border.focus`.
-- **Как принять.** На целевых слоях Figma видно зелёное кольцо. Точное имя привязки эффекта Figma ещё требует подтверждения. Проверенное значение адаптации в Chrome при базе 16 px — `0 0 0 2px rgba(68, 232, 88, 0.2)` в обеих темах. Без адаптации во всех четырёх случаях было `none`. Пробная установка этого значения только через штатную CSS-переменную восстановила кольцо во всех четырёх случаях.
-- **Как снять адаптацию.** После обновления экспорта временно снять блок `Design conflict DTC-RADIOBUTTON-001` из `ExtraRadioButton.vue`, проверить четыре состояния выше и при совпадении удалить блок и запись. Проверка цвета по таблице ниже для составной тени не применяется.
-
 ## Пути для автоматической проверки
 
 Проверка кандидата `tokens (7).json` (SHA-256 `c3c50a5b221b3543b7a560533ad88b5298e4bc50499fe531faba1dab8a2c9070`). В отдельной сборке Storybook цвета из DTC-BUTTON-001, 003, 004, 005 и 006 совпали без локальных адаптаций. DTC-BUTTON-007 остаётся открытой: общий disabled-фон тёмной темы по-прежнему разрешается в `#404348`. Кандидат ещё не подключён в ветке. Проверка CSS-переменных обнаружила удалённые ссылки у Toast, Dialog, ConfirmDialog и Drawer.
@@ -59,3 +46,10 @@ npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 | ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
 | --- | --- | --- | --- | --- | --- |
 <!-- token-conflicts:end -->
+
+### Закрыто: DTC-RADIOBUTTON-001 — кольцо фокуса
+
+- Закрыто 04.12.2026. `components.radiobutton.root.focusRing.shadow` теперь `0 0 0 {radiobutton.root.focusRing.width} {radiobutton.root.focusRing.color}`; итоговая `--p-radiobutton-focus-ring-shadow` = `0 0 0 2px rgba(68, 232, 88, 0.2)` в light и dark (источник цвета — `color/border/focus`, ширина — `dimension/focusRing/width`).
+- Локальная адаптация `box-shadow` из `ExtraRadioButton.vue` удалена. Проверены keyboard-focus (`:focus-visible`) для checked/unchecked в обеих темах: `box-shadow` совпадает, `outline-style: none`, двойного кольца нет.
+- Invalid-кольцо остаётся отдельной адаптацией обёртки: у PrimeVue нет токена кольца ошибки, используются `--p-radiobutton-focus-ring-width` и `--p-color-border-status-danger-focus`; проверено без фокуса и в фокусе.
+- Дублирующий блок `components.radiobutton.focusRing` сохранён по решению; эффективный путь — `root.focusRing.shadow`. Изменение внесено в локальный экспорт; тот же путь нужно закрепить в источнике экспорта Figma.
