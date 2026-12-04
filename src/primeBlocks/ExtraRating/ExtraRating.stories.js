@@ -1,0 +1,113 @@
+import { useArgs } from 'storybook/preview-api';
+import ExtraRating from './ExtraRating.vue';
+import { description, storyArgs } from './spec';
+
+const argTypes = {
+  modelValue: { control: 'number', description: 'Значение рейтинга.' },
+  stars: {
+    control: 'number',
+    description: 'Количество отображаемых звезд.',
+    table: { defaultValue: { summary: 5 } },
+  },
+  paddings: {
+    control: 'boolean',
+    description:
+      'Расширенная зона нажатия вокруг звезды: 44×44 вместо размера иконки.',
+    table: { defaultValue: { summary: false } },
+  },
+  clearable: {
+    control: 'boolean',
+    description: 'Разрешает сброс оценки повторным кликом по выбранной звезде.',
+    table: { defaultValue: { summary: false } },
+  },
+  readonly: {
+    control: 'boolean',
+    description:
+      'Если установлено, компонент становится недоступным для редактирования.',
+    table: { defaultValue: { summary: false } },
+  },
+  disabled: {
+    control: 'boolean',
+    description: 'Если установлено, компонент становится неактивным.',
+    table: { defaultValue: { summary: false } },
+  },
+  invalid: {
+    control: 'boolean',
+    description: 'Подсвечивает поле как невалидное.',
+    table: { defaultValue: { summary: false } },
+  },
+  required: {
+    control: 'boolean',
+    description: 'Обязательное поле: маркер у подписи и валидация формы.',
+    table: { defaultValue: { summary: false } },
+  },
+  label: { control: 'text', description: 'Текст названия поля.' },
+  caption: { control: 'text', description: 'Пояснение под рейтингом.' },
+  onRate: { action: 'rate', table: { category: 'Events' } },
+};
+
+const eventArgs = ['onRate'];
+
+const escape = (value) =>
+  String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+
+function renderSource(_, { args }) {
+  const attributes = Object.keys(argTypes)
+    .filter((name) => !eventArgs.includes(name))
+    .filter((name) => args[name] != null && args[name] !== false)
+    .map((name) => {
+      const value = args[name];
+      const attribute = name.replace(
+        /[A-Z]/g,
+        (letter) => `-${letter.toLowerCase()}`
+      );
+      if (name === 'modelValue') {
+        return `:model-value="${escape(value)}"`;
+      }
+      return value === true ? attribute : `${attribute}="${escape(value)}"`;
+    });
+
+  return `<ExtraRating${
+    attributes.length ? ' ' + attributes.join(' ') : ''
+  } />`;
+}
+
+export default {
+  title: 'Prime Blocks/ExtraRating',
+  component: ExtraRating,
+  tags: ['autodocs'],
+  args: storyArgs.Default,
+  argTypes,
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+    return {
+      components: { ExtraRating },
+      setup: () => ({
+        args,
+        listeners: {
+          'onUpdate:modelValue': (modelValue) => updateArgs({ modelValue }),
+        },
+      }),
+      template: '<ExtraRating v-bind="{ ...args, ...listeners }" />',
+    };
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `${description}\n\nИмпорт: \`import { ExtraRating } from "@cdek-it/vue-ui-kit"\`.`,
+      },
+      source: { type: 'dynamic', transform: renderSource },
+    },
+    designToken: { disable: false },
+    designTokens: { prefix: '--p-rating' },
+  },
+};
+
+export const Default = {
+  args: storyArgs.Default,
+  parameters: {
+    docs: { description: { story: 'Стандартный компонент рейтинга.' } },
+  },
+};
+export const Disabled = { args: storyArgs.Disabled };
+export const ReadOnly = { args: storyArgs.ReadOnly };

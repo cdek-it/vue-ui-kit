@@ -1,0 +1,200 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, useId, watch } from 'vue';
+import { IconInfoCircle } from '@tabler/icons-vue';
+import Rating from 'primevue/rating';
+import { getValidators } from '@/components/form/services/Validators';
+import type {
+  ExtraRatingProps,
+  ExtraRatingRateEvent,
+  ExtraRatingValue,
+} from './types';
+
+const props = withDefaults(defineProps<ExtraRatingProps>(), {
+  stars: 5,
+  paddings: false,
+  clearable: false,
+});
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: ExtraRatingValue): void;
+  (e: 'rate', event: ExtraRatingRateEvent): void;
+}>();
+
+const labelId = useId();
+const captionId = `${labelId}-caption`;
+
+// PrimeVue обновляет внутреннее состояние только при изменении пропа, поэтому
+// значение модели держим в локальной ссылке и синхронизируем с пропом.
+const model = ref<ExtraRatingValue>(props.modelValue ?? null);
+
+watch(
+  () => props.modelValue,
+  (value) => {
+    model.value = value ?? null;
+  }
+);
+
+const validateRequired = getValidators().parseRules('required').required;
+const validationRequested = ref(false);
+
+const isFilled = computed(
+  () => typeof model.value === 'number' && model.value > 0
+);
+
+const isInvalid = computed(() => {
+  if (props.invalid) {
+    return true;
+  }
+  if (
+    !validationRequested.value ||
+    !props.required ||
+    props.disabled ||
+    props.readonly
+  ) {
+    return false;
+  }
+
+  return validateRequired(isFilled.value ? 'on' : '') !== true;
+});
+
+function onUpdateModelValue(value: ExtraRatingValue) {
+  // У Rating нет визуального состояния сброса, поэтому очистка включается
+  // только явным clearable. Промежуточный null нужен, чтобы PrimeVue
+  // пересинхронизировал внутреннее значение с сохранённой оценкой.
+  if (value == null && !props.clearable) {
+    model.value = null;
+    nextTick(() => {
+      model.value = props.modelValue ?? null;
+    });
+    return;
+  }
+
+  model.value = value;
+  emit('update:modelValue', value);
+}
+
+function onChange(event: { originalEvent: Event; value: ExtraRatingValue }) {
+  if (typeof event.value === 'number' && event.value > 0) {
+    emit('rate', { value: event.value, originalEvent: event.originalEvent });
+  }
+}
+</script>
+
+<template>
+  <div
+    class="extra-rating"
+    :class="{
+      'extra-rating--paddings': paddings,
+      'extra-rating--invalid': isInvalid,
+    }"
+  >
+    <span v-if="label" :id="labelId" class="extra-rating__label">
+      <span v-if="required" class="extra-rating__required" aria-hidden="true"
+        >*</span
+      >{{ label }}
+    </span>
+
+    <Rating
+      :model-value="model ?? undefined"
+      :stars="stars"
+      :readonly="readonly"
+      :disabled="disabled"
+      :invalid="isInvalid"
+      :aria-labelledby="label ? labelId : undefined"
+      :aria-describedby="caption ? captionId : undefined"
+      :pt="{
+        // Rating не задаёт роль на корне, поэтому подпись (aria-labelledby)
+        // без radiogroup не связывалась бы с радиокнопками звёзд.
+        root: { role: 'radiogroup' },
+        hiddenOptionInput: {
+          required: required || undefined,
+          'aria-required': required || undefined,
+          'aria-invalid': isInvalid || undefined,
+          onInvalid: () => (validationRequested = true),
+        },
+      }"
+      @update:model-value="onUpdateModelValue"
+      @change="onChange"
+    />
+
+    <span v-if="caption" :id="captionId" class="extra-rating__caption">
+      <IconInfoCircle class="extra-rating__caption-icon" aria-hidden="true" />
+      {{ caption }}
+    </span>
+  </div>
+</template>
+
+<style scoped>
+.extra-rating {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--p-dimension-space-100);
+}
+
+.extra-rating__label {
+  display: flex;
+  align-items: center;
+  font-size: var(--p-fonts-font-size-200);
+  line-height: var(--p-fonts-line-height-400);
+  color: var(--p-color-fg-default);
+}
+
+.extra-rating__required {
+  margin-inline-end: var(--p-dimension-space-100);
+  font-size: var(--p-fonts-font-size-100);
+  color: var(--p-color-fg-status-danger-default);
+}
+
+.extra-rating__caption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p-dimension-space-50);
+  font-size: var(--p-fonts-font-size-100);
+  line-height: var(--p-fonts-line-height-200);
+  letter-spacing: var(--p-fonts-letter-spacing-200);
+  color: var(--p-color-fg-muted);
+}
+
+.extra-rating__caption-icon {
+  flex: none;
+  inline-size: var(--p-dimension-size-400);
+  block-size: var(--p-dimension-size-400);
+}
+
+/* Figma: расширенная зона нажатия — 44×44 на звезду без зазора между ними,
+   то есть padding 10px вокруг 24px иконки и нулевой gap. */
+.extra-rating--paddings :deep(.p-rating) {
+  gap: 0;
+}
+
+.extra-rating--paddings :deep(.p-rating-option) {
+  padding: var(--p-dimension-space-300);
+}
+
+/* Figma: недоступный рейтинг — вся группа с opacity 50%, оттенок звёзд
+   сохраняется. Глобальное правило темы гасит цвет через mix-blend-mode,
+   поэтому здесь возвращаем обычный режим наложения. */
+.extra-rating :deep(.p-rating.p-disabled) {
+  opacity: var(--p-effects-opacity-50);
+  mix-blend-mode: normal;
+}
+
+/* В Figma у Rating нет invalid-состояния: danger-цвет повторяет принятое
+   в ките оформление невалидного поля. */
+.extra-rating--invalid :deep(.p-rating-icon) {
+  color: var(--p-color-fg-status-danger-default);
+}
+
+/* Тема перекрашивает звезду в hover-цвет правилом с более высокой
+   специфичностью, поэтому invalid-контекст повторяет его селектор: иначе
+   невалидная оценка подсвечивается warning-цветом при наведении. */
+.extra-rating--invalid
+  :deep(
+    .p-rating:not(.p-disabled):not(.p-readonly)
+      .p-rating-option:hover
+      .p-rating-icon
+  ) {
+  color: var(--p-color-fg-status-danger-default);
+}
+</style>
