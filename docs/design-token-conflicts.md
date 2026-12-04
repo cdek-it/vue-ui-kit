@@ -46,3 +46,10 @@ npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 | ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
 | --- | --- | --- | --- | --- | --- |
 <!-- token-conflicts:end -->
+
+### Закрыто: DTC-RADIOBUTTON-001 — кольцо фокуса
+
+- Закрыто 04.12.2026. `components.radiobutton.root.focusRing.shadow` теперь `0 0 0 {radiobutton.root.focusRing.width} {radiobutton.root.focusRing.color}`; итоговая `--p-radiobutton-focus-ring-shadow` = `0 0 0 2px rgba(68, 232, 88, 0.2)` в light и dark (источник цвета — `color/border/focus`, ширина — `dimension/focusRing/width`).
+- Локальная адаптация `box-shadow` из `ExtraRadioButton.vue` удалена. Проверены keyboard-focus (`:focus-visible`) для checked/unchecked в обеих темах: `box-shadow` совпадает, `outline-style: none`, двойного кольца нет.
+- Invalid-кольцо остаётся отдельной адаптацией обёртки: у PrimeVue нет токена кольца ошибки, используются `--p-radiobutton-focus-ring-width` и `--p-color-border-status-danger-focus`; проверено без фокуса и в фокусе.
+- Дублирующий блок `components.radiobutton.focusRing` сохранён по решению; эффективный путь — `root.focusRing.shadow`. Изменение внесено в локальный экспорт; тот же путь нужно закрепить в источнике экспорта Figma.
