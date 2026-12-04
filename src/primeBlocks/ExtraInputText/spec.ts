@@ -2,9 +2,34 @@ import type { ExtraStorySpec } from '../storybook/storyMeta';
 
 export const extraInputTextSpec: ExtraStorySpec = {
   description:
-    'Обёртка над PrimeVue InputText с поддержкой очистки, размеров и кастомной иконки. Базовый текст использует sizing.base.form.fontSize и sizing.base.form.lineHeight из текущего экспорта; sm/lg/xlg используют собственные component-токены. В float-варианте метка поднимается при фокусе и при наличии значения, шрифт поднятой метки базовый. Invalid сохраняет danger-кольцо и цвет метки и caption при фокусе. В default-варианте info отображается у label. Стандартный caption содержит ведущую иконку; caption-слот полностью заменяет его содержимое.',
+    'Обёртка над PrimeVue InputText с поддержкой очистки, размеров и кастомной иконки. Базовое поле использует типографику 14/18; sm/lg/xlg используют собственные component-токены. В float-варианте пустого поля метка остаётся по центру, а при наличии значения поднимается. Invalid сохраняет danger-кольцо и цвет метки и caption при фокусе. Info отображается у метки поля. Стандартный caption содержит ведущую иконку; caption-слот полностью заменяет его содержимое.',
   importName: 'ExtraInputText',
   figmaUrl:
-    'https://www.figma.com/design/Khh7arsuXss3ncqy1Dz3OZ/UI-Kit--DS--v2.0?node-id=15-13444',
+    'https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24036-56',
   designTokensPrefix: '--p-inputtext',
 };
+
+export const extraInputTextStoryArgs = {
+  Default: {
+    modelValue: '',
+    label: 'Label',
+    caption: 'Caption',
+    placeholder: 'Placeholder',
+    labelPosition: 'default',
+    size: 'base',
+    type: 'text',
+    clearable: true,
+    disabled: false,
+    readonly: false,
+    invalid: false,
+    required: false,
+    fluid: false,
+    info: '',
+  },
+  Disabled: { disabled: true, modelValue: 'InputText' },
+  Readonly: { readonly: true, modelValue: 'InputText' },
+  Invalid: { invalid: true },
+  FloatLabel: { labelPosition: 'float' },
+  FloatLabelInvalid: { labelPosition: 'float', invalid: true },
+  Sizes: { size: 'lg', modelValue: 'InputText' },
+} as const;

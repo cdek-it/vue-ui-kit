@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, useAttrs, useId } from 'vue';
+import { computed, ref, useAttrs, useId } from 'vue';
 import { IconAlertCircle, IconInfoCircle } from '@tabler/icons-vue';
 import { FloatLabel } from 'primevue';
+import { getValidators } from '@/components/form/services/Validators';
 import ExtraInputTextField from './ExtraInputTextField.vue';
 import type { ExtraInputTextProps } from './types';
 
@@ -16,6 +17,17 @@ const attrs = useAttrs();
 const autoInputId = useId();
 
 const isFloatLabel = computed(() => props.labelPosition === 'float');
+const validationRequested = ref(false);
+const validateRequired = getValidators().parseRules('required').required;
+const isInvalid = computed(
+  () =>
+    props.invalid ||
+    (validationRequested.value &&
+      props.required &&
+      !props.disabled &&
+      !props.readonly &&
+      validateRequired(props.modelValue ?? '') !== true)
+);
 
 const inputId = computed(() => {
   if (typeof attrs.id === 'string' && attrs.id) {
@@ -36,10 +48,11 @@ defineEmits<{
     class="extra-inputtext"
     :class="{
       'extra-inputtext--default-label': labelPosition === 'default',
+      'extra-inputtext--left-label': labelPosition === 'left' && label,
     }"
   >
     <label
-      v-if="labelPosition === 'default' && label"
+      v-if="!isFloatLabel && label"
       :for="inputId"
       class="extra-inputtext__label"
     >
@@ -68,11 +81,14 @@ defineEmits<{
         :type="type"
         :disabled="disabled"
         :readonly="readonly"
-        :invalid="invalid"
+        :invalid="isInvalid"
+        :aria-invalid="isInvalid || undefined"
+        :aria-required="required || undefined"
         :required="required"
         :fluid="fluid"
         :size="size"
         :clearable="clearable"
+        @invalid="validationRequested = true"
         @update:modelValue="$emit('update:modelValue', $event)"
         @value-change="$emit('value-change', $event)"
       >
@@ -81,23 +97,27 @@ defineEmits<{
         </template>
       </ExtraInputTextField>
       <label
-        v-if="isFloatLabel"
+        v-if="isFloatLabel && label"
         :for="inputId"
         class="extra-inputtext__float-label"
       >
         <span v-if="required" class="extra-inputtext__required">*</span
         >{{ label }}
+        <span
+          v-if="info"
+          class="extra-inputtext__info"
+          :title="info"
+          :aria-label="info"
+        >
+          <IconInfoCircle class="extra-inputtext__info-icon" />
+        </span>
       </label>
     </component>
 
     <div
-      v-if="
-        caption ||
-        $slots.caption ||
-        (info && (labelPosition !== 'default' || !label))
-      "
+      v-if="caption || $slots.caption || (info && !label)"
       class="extra-inputtext__meta"
-      :class="{ 'extra-inputtext__meta--invalid': invalid }"
+      :class="{ 'extra-inputtext__meta--invalid': isInvalid }"
     >
       <slot name="caption">
         <span v-if="caption" class="extra-inputtext__caption">
@@ -109,7 +129,7 @@ defineEmits<{
         </span>
       </slot>
       <span
-        v-if="info && (labelPosition !== 'default' || !label)"
+        v-if="info && !label"
         class="extra-inputtext__info"
         :title="info"
         :aria-label="info"
@@ -131,6 +151,22 @@ defineEmits<{
     flex-direction: column;
   }
 
+  &--left-label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--p-dimension-space-200);
+    align-items: start;
+  }
+
+  &--left-label > &__label {
+    margin-top: var(--p-inputtext-padding-y);
+    margin-bottom: 0;
+  }
+
+  &--left-label > &__meta {
+    grid-column: 2;
+  }
+
   &__label {
     // Flex avoids an extra inline baseline pixel from the smaller required mark.
     display: flex;
@@ -141,24 +177,15 @@ defineEmits<{
     color: var(--p-color-fg-default);
   }
 
-  // Float text/radius have no variant-specific Prime token. Its visual height
-  // excludes an extra border term; native text placement is adapted below.
+  // Высота float-поля в макете составляет 56 px. Отступы остаются
+  // отдельными, чтобы значение помещалось под поднятой меткой.
   &__control.p-floatlabel-in :deep(.p-inputtext) {
     font-size: var(--p-fonts-font-size-200);
     line-height: var(--p-fonts-line-height-200);
     border-radius: var(--p-dimension-border-radius-400);
-    height: calc(
-      var(--p-fonts-line-height-200) + var(--p-floatlabel-in-input-padding-top) +
-        var(--p-floatlabel-in-input-padding-bottom)
-    );
-  }
-
-  // Native input line-box centering differs from Figma layered text.
-  &__control.p-floatlabel-in :deep(.p-inputtext) {
-    padding-block-start: calc(
-      var(--p-floatlabel-in-input-padding-top) - 2 *
-        (var(--p-dimension-space-50) + var(--p-inputtext-border-width))
-    );
+    min-height: var(--p-dimension-size-1300);
+    padding-block-end: var(--p-floatlabel-in-input-padding-bottom);
+    padding-block-start: var(--p-floatlabel-in-input-padding-top);
   }
 
   &__control.p-floatlabel-in :deep(.p-iconfield.extra-inputtext) {
@@ -166,6 +193,8 @@ defineEmits<{
   }
 
   &__float-label {
+    display: inline-flex;
+    align-items: center;
     // Label coordinates include the native control border and optical inset.
     translate: calc(-1 * var(--p-inputtext-border-width))
       calc(-1 * var(--p-dimension-space-50));
@@ -178,13 +207,18 @@ defineEmits<{
     color: var(--p-floatlabel-invalid-color);
   }
 
-  // The label floats on focus as well as on a value (Prime's own rule), so the
-  // floated typography must not depend on the filled state alone.
   &__control:has(input.p-filled) :deep(.extra-inputtext__float-label),
-  &__control:has(input:focus) :deep(.extra-inputtext__float-label),
   &__control:has(input:-webkit-autofill) :deep(.extra-inputtext__float-label) {
     font-family: var(--p-fonts-font-family-base);
     line-height: var(--p-fonts-line-height-200);
+  }
+
+  // На пустом поле Figma оставляет метку по центру даже при фокусе.
+  &__control:has(input:focus:not(.p-filled):not(:-webkit-autofill))
+    :deep(.extra-inputtext__float-label) {
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--p-fonts-font-size-200);
   }
 
   &__meta {
@@ -195,7 +229,7 @@ defineEmits<{
     gap: var(--p-dimension-space-100);
     color: var(--p-color-fg-muted);
     letter-spacing: var(--p-fonts-letter-spacing-200);
-    font-size: var(--p-fonts-font-size-200);
+    font-size: var(--p-fonts-font-size-100);
     line-height: var(--p-fonts-line-height-200);
   }
 
@@ -230,6 +264,18 @@ defineEmits<{
     cursor: help;
     flex-shrink: 0;
     color: var(--p-color-fg-muted);
+  }
+
+  &__control:has(input:is(.p-filled, :-webkit-autofill))
+    &__float-label
+    &__info-icon {
+    width: var(--p-dimension-size-350);
+    height: var(--p-dimension-size-350);
+  }
+
+  &__float-label &__info {
+    margin-inline-start: var(--p-dimension-space-50);
+    pointer-events: auto;
   }
 
   &__label &__info {
