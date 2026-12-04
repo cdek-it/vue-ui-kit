@@ -1,12 +1,16 @@
 export type ExtraRatingValue = number | null;
 
+export type ExtraRatingSize = 'small' | 'medium' | 'large';
+
 // Spec-first публичный API (rating spec): количество звёзд, расширенная зона
-// нажатия и разрешённый сброс оценки.
+// нажатия, подписи по краям и размер.
 export interface ExtraRatingSpecProps {
   stars?: number;
   paddings?: boolean;
-  // Спецификация Rating: «отображать кнопку сброса оценки».
-  clearable?: boolean;
+  showLabels?: boolean;
+  labelMin?: string;
+  labelMax?: string;
+  size?: ExtraRatingSize;
 }
 
 export interface ExtraRatingRateEvent {

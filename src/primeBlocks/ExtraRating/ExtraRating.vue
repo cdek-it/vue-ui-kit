@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue';
-import { IconInfoCircle, IconX } from '@tabler/icons-vue';
+import { IconInfoCircle } from '@tabler/icons-vue';
 import Rating from 'primevue/rating';
 import { getValidators } from '@/components/form/services/Validators';
 import type {
@@ -12,7 +12,10 @@ import type {
 const props = withDefaults(defineProps<ExtraRatingProps>(), {
   stars: 5,
   paddings: false,
-  clearable: false,
+  showLabels: true,
+  labelMin: 'Неудобно',
+  labelMax: 'Очень удобно',
+  size: 'small',
 });
 
 const emit = defineEmits<{
@@ -60,8 +63,8 @@ const isInvalid = computed(() => {
 });
 
 function onUpdateModelValue(value: ExtraRatingValue) {
-  // Повторный клик PrimeVue предлагает сбросить значение. Очистка доступна
-  // через отдельную кнопку, поэтому восстанавливаем текущую оценку.
+  // Повторный клик PrimeVue предлагает сбросить значение. Отдельного сброса
+  // в API нет, поэтому восстанавливаем текущую оценку.
   if (value == null) {
     const previousValue = model.value;
     model.value = null;
@@ -93,8 +96,8 @@ function focusOption(value: number) {
 }
 
 // PrimeVue проходит по радиогруппе тем же обработчиком, что и повторный клик
-// по выбранной звезде, и сбрасывает оценку. Сбросом управляет `clearable`,
-// поэтому перемещение стрелками ведём явно.
+// по выбранной звезде, и сбрасывает оценку. Отдельного сброса нет, поэтому
+// перемещение стрелками ведём явно.
 function onKeydown(event: KeyboardEvent) {
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || !target.closest('.p-rating')) {
@@ -137,22 +140,19 @@ function onKeydown(event: KeyboardEvent) {
   emit('rate', { value: next, originalEvent: event });
   nextTick(() => focusOption(next));
 }
-
-function onClear() {
-  model.value = null;
-  emit('update:modelValue', null);
-  nextTick(() => focusOption(1));
-}
 </script>
 
 <template>
   <div
     ref="rootRef"
     class="extra-rating"
-    :class="{
-      'extra-rating--paddings': paddings,
-      'extra-rating--invalid': isInvalid,
-    }"
+    :class="[
+      {
+        'extra-rating--paddings': paddings,
+        'extra-rating--invalid': isInvalid,
+      },
+      `extra-rating--size-${size}`,
+    ]"
     @keydown="onKeydown"
   >
     <span v-if="label" :id="labelId" class="extra-rating__label">
@@ -161,44 +161,40 @@ function onClear() {
       >{{ label }}
     </span>
 
-    <div class="extra-rating__field">
-      <Rating
-        :model-value="model ?? undefined"
-        :stars="stars"
-        :readonly="readonly"
-        :disabled="disabled"
-        :invalid="isInvalid"
-        :aria-labelledby="label ? labelId : undefined"
-        :aria-describedby="caption ? captionId : undefined"
-        :pt="{
-          // Rating не задаёт роль на корне, поэтому подпись (aria-labelledby)
-          // без radiogroup не связывалась бы с радиокнопками звёзд.
-          root: {
-            role: 'radiogroup',
-            'aria-readonly': readonly || undefined,
-            'aria-required': required || undefined,
-          },
-          hiddenOptionInput: {
-            required: required || undefined,
-            'aria-required': required || undefined,
-            'aria-invalid': isInvalid || undefined,
-            onInvalid: () => (validationRequested = true),
-          },
-        }"
-        @update:model-value="onUpdateModelValue"
-        @change="onChange"
-      />
+    <div class="extra-rating__control">
+      <div class="extra-rating__field">
+        <Rating
+          :model-value="model ?? undefined"
+          :stars="stars"
+          :readonly="readonly"
+          :disabled="disabled"
+          :invalid="isInvalid"
+          :aria-labelledby="label ? labelId : undefined"
+          :aria-describedby="caption ? captionId : undefined"
+          :pt="{
+            // Rating не задаёт роль на корне, поэтому подпись (aria-labelledby)
+            // без radiogroup не связывалась бы с радиокнопками звёзд.
+            root: {
+              role: 'radiogroup',
+              'aria-readonly': readonly || undefined,
+              'aria-required': required || undefined,
+            },
+            hiddenOptionInput: {
+              required: required || undefined,
+              'aria-required': required || undefined,
+              'aria-invalid': isInvalid || undefined,
+              onInvalid: () => (validationRequested = true),
+            },
+          }"
+          @update:model-value="onUpdateModelValue"
+          @change="onChange"
+        />
+      </div>
 
-      <button
-        v-if="clearable && isFilled && !disabled && !readonly"
-        type="button"
-        class="extra-rating__clear"
-        aria-label="Сбросить оценку"
-        @mousedown.prevent
-        @click.stop="onClear"
-      >
-        <IconX class="extra-rating__clear-icon" aria-hidden="true" />
-      </button>
+      <div v-if="showLabels" class="extra-rating__labels">
+        <span class="extra-rating__label-min">{{ labelMin }}</span>
+        <span class="extra-rating__label-max">{{ labelMax }}</span>
+      </div>
     </div>
 
     <span v-if="caption" :id="captionId" class="extra-rating__caption">
@@ -224,40 +220,32 @@ function onClear() {
   color: var(--p-color-fg-default);
 }
 
-/* Строка звёзд и кнопки сброса: без clearable содержит только Rating,
-   поэтому геометрия display/interactive из макета не меняется. */
-.extra-rating__field {
+/* Звёзды и подписи по краям образуют общий блок шириной в строку звёзд. */
+.extra-rating__control {
   display: inline-flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--p-dimension-space-200);
 }
 
-.extra-rating__clear {
+.extra-rating__field {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  inline-size: var(--p-dimension-size-700);
-  block-size: var(--p-dimension-size-700);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
+}
+
+.extra-rating__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 0;
+  font-size: var(--p-fonts-font-size-100);
+  line-height: var(--p-fonts-line-height-200);
   color: var(--p-color-fg-muted);
-  cursor: pointer;
 }
 
-.extra-rating__clear:hover {
-  color: var(--p-color-fg-default);
-}
-
-.extra-rating__clear:focus-visible {
-  outline: var(--p-dimension-focus-ring-width) solid var(--p-color-border-focus);
-  outline-offset: var(--p-dimension-focus-ring-offset);
-}
-
-.extra-rating__clear-icon {
-  inline-size: var(--p-dimension-size-450);
-  block-size: var(--p-dimension-size-450);
+/* В interactive-варианте у звёзд есть padding, поэтому подписи сдвигаем
+   на ту же величину, чтобы они совпадали с краями иконок. */
+.extra-rating--paddings .extra-rating__labels {
+  padding-inline: var(--p-dimension-space-300);
 }
 
 .extra-rating__required {
@@ -282,14 +270,33 @@ function onClear() {
   block-size: var(--p-dimension-size-400);
 }
 
-/* Figma: расширенная зона нажатия — 44×44 на звезду без зазора между ними,
-   то есть padding 10px вокруг 24px иконки и нулевой gap. */
+/* Figma (variant=interactive): padding 10 px вокруг иконки и нулевой gap,
+   поэтому ячейка звезды равна размеру иконки + 20 px. */
 .extra-rating--paddings :deep(.p-rating) {
   gap: 0;
 }
 
 .extra-rating--paddings :deep(.p-rating-option) {
   padding: var(--p-dimension-space-300);
+}
+
+/* Figma: размеры звезды — 24 / 28 / 42 px. */
+.extra-rating--size-small :deep(.p-rating-icon) {
+  font-size: var(--p-dimension-size-700);
+  width: var(--p-dimension-size-700);
+  height: var(--p-dimension-size-700);
+}
+
+.extra-rating--size-medium :deep(.p-rating-icon) {
+  font-size: var(--p-dimension-size-800);
+  width: var(--p-dimension-size-800);
+  height: var(--p-dimension-size-800);
+}
+
+.extra-rating--size-large :deep(.p-rating-icon) {
+  font-size: var(--p-dimension-size-1150);
+  width: var(--p-dimension-size-1150);
+  height: var(--p-dimension-size-1150);
 }
 
 /* Figma: недоступный рейтинг — вся группа с opacity 50%, оттенок звёзд

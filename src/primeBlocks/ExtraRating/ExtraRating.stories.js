@@ -19,13 +19,29 @@ const argTypes = {
   paddings: {
     control: 'boolean',
     description:
-      'Расширенная зона нажатия вокруг звезды: 44×44 вместо размера иконки.',
+      'Расширенная зона нажатия вокруг звезды: +10 px к размеру иконки.',
     table: { defaultValue: { summary: false } },
   },
-  clearable: {
+  size: {
+    control: 'inline-radio',
+    options: ['small', 'medium', 'large'],
+    description: 'Размер звезды: 24, 28 или 42 px.',
+    table: { defaultValue: { summary: 'small' } },
+  },
+  showLabels: {
     control: 'boolean',
-    description: 'Отображает кнопку сброса оценки.',
-    table: { defaultValue: { summary: false } },
+    description: 'Показывает подписи по левому и правому краю.',
+    table: { defaultValue: { summary: true } },
+  },
+  labelMin: {
+    control: 'text',
+    description: 'Подпись у левого края.',
+    table: { defaultValue: { summary: 'Неудобно' } },
+  },
+  labelMax: {
+    control: 'text',
+    description: 'Подпись у правого края.',
+    table: { defaultValue: { summary: 'Очень удобно' } },
   },
   readonly: {
     control: 'boolean',
@@ -64,6 +80,8 @@ function renderDocs() {
     createElement(Description, { of: Default }),
     createElement(Canvas, { of: Default }),
     createElement(Controls, { of: Default }),
+    createElement('h2', null, 'Sizes'),
+    createElement(Canvas, { of: Sizes }),
     createElement('h2', null, 'Disabled'),
     createElement(Canvas, { of: Disabled }),
     createElement('h2', null, 'ReadOnly'),
@@ -77,13 +95,17 @@ const escape = (value) =>
 function renderSource(_, { args }) {
   const attributes = Object.keys(argTypes)
     .filter((name) => name !== 'onRate')
-    .filter((name) => args[name] != null && args[name] !== false)
+    .filter((name) => args[name] != null)
+    .filter((name) => args[name] !== false || name === 'showLabels')
     .map((name) => {
       const value = args[name];
       const attribute = name.replace(
         /[A-Z]/g,
         (letter) => `-${letter.toLowerCase()}`
       );
+      if (name === 'showLabels') {
+        return value ? 'show-labels' : ':show-labels="false"';
+      }
       if (name === 'modelValue' || typeof value === 'number') {
         return `:${attribute}="${escape(value)}"`;
       }
@@ -133,5 +155,32 @@ export const Default = {
     docs: { description: { story: 'Стандартный компонент рейтинга.' } },
   },
 };
+export const Sizes = {
+  render: () => ({
+    components: { ExtraRating },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem">
+        <ExtraRating :model-value="3" size="small" label="small" />
+        <ExtraRating :model-value="3" size="medium" label="medium" />
+        <ExtraRating :model-value="3" size="large" label="large" />
+      </div>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: { story: 'Размеры звёзд: small, medium и large.' },
+      source: {
+        code: `<template>
+  <div style="display: flex; flex-direction: column; gap: 1rem">
+    <ExtraRating :model-value="3" size="small" label="small" />
+    <ExtraRating :model-value="3" size="medium" label="medium" />
+    <ExtraRating :model-value="3" size="large" label="large" />
+  </div>
+</template>`,
+      },
+    },
+  },
+};
+
 export const Disabled = { args: storyArgs.Disabled };
 export const ReadOnly = { args: storyArgs.ReadOnly };
