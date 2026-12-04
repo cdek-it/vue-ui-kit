@@ -1,0 +1,244 @@
+import { createElement, Fragment } from 'react';
+import {
+  Controls,
+  Description,
+  Primary,
+  Stories,
+  Title,
+} from '@storybook/addon-docs/blocks';
+import { IftaLabel } from 'primevue';
+import { ref } from 'vue';
+import { useArgs } from 'storybook/preview-api';
+import ExtraSelect from './ExtraSelect.vue';
+import { basicSelectArgs, selectSpec } from './spec';
+import { buildStoryParameters } from '../storybook/storyMeta';
+
+const argTypes = {
+  modelValue: { control: 'object', description: 'Выбранное значение.' },
+  options: { control: 'object', description: 'Список вариантов или групп.' },
+  optionLabel: { control: 'text', description: 'Поле с отображаемым текстом.' },
+  optionValue: { control: 'text' },
+  optionDisabled: { control: 'text' },
+  group: { control: 'boolean' },
+  floatLabel: { control: 'boolean' },
+  showFilter: { control: 'boolean' },
+  editable: { control: 'boolean' },
+  emptyMessage: { control: 'text' },
+  emptyFilterMessage: { control: 'text' },
+  inputId: { control: 'text' },
+  appendTo: { control: 'text' },
+  checkmarkIcon: { control: 'text' },
+  ariaLabel: { control: 'text' },
+  ariaLabelledBy: { control: 'text' },
+  autofocus: { control: 'boolean' },
+  tabindex: { control: 'number' },
+  label: { control: 'text', description: 'Подпись поля.' },
+  labelPosition: {
+    control: 'select',
+    options: ['top', 'left'],
+    type: { name: 'enum', value: ['top', 'left'] },
+  },
+  placeholder: { control: 'text', description: 'Текст пустого поля.' },
+  caption: { control: 'text', description: 'Пояснение под полем.' },
+  info: { control: 'text', description: 'Текст подсказки у метки.' },
+  size: {
+    control: 'select',
+    options: ['small', 'base', 'large', 'xlarge'],
+    type: { name: 'enum', value: ['small', 'base', 'large', 'xlarge'] },
+  },
+  variant: {
+    control: 'select',
+    options: ['outlined', 'filled'],
+    type: { name: 'enum', value: ['outlined', 'filled'] },
+  },
+  clearable: { control: 'boolean', description: 'Кнопка очистки выбора.' },
+  showCheckbox: { control: 'boolean', description: 'Отметка выбранной опции.' },
+  disabled: { control: 'boolean' },
+  readonly: { control: 'boolean' },
+  invalid: { control: 'boolean' },
+  required: { control: 'boolean' },
+  loading: { control: 'boolean' },
+  fluid: { control: 'boolean' },
+  onChange: { action: 'change', table: { category: 'Events' } },
+  onShow: { action: 'show', table: { category: 'Events' } },
+  onHide: { action: 'hide', table: { category: 'Events' } },
+  onClear: { action: 'clear', table: { category: 'Events' } },
+  onFilter: { action: 'filter', table: { category: 'Events' } },
+  onFocus: { action: 'focus', table: { category: 'Events' } },
+  onBlur: { action: 'blur', table: { category: 'Events' } },
+};
+
+const controlProps = Object.keys(argTypes).filter(
+  (key) => argTypes[key].table?.category !== 'Events'
+);
+
+function escape(text) {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;');
+}
+
+function renderSource(_, { args, id, parameters }) {
+  const values = controlProps.flatMap((name) => {
+    const value = args[name];
+    const isBooleanProp = argTypes[name].control === 'boolean';
+    if (
+      value == null ||
+      (value === false && isBooleanProp && name !== 'showCheckbox')
+    ) {
+      return [];
+    }
+    const attr = name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
+    if (value === true && isBooleanProp) {
+      return [attr];
+    }
+    if (typeof value === 'string') {
+      return [`${attr}="${escape(value)}"`];
+    }
+    return [`:${attr}="${escape(JSON.stringify(value))}"`];
+  });
+  const ifta = parameters?.selectIftaLabel;
+  if (ifta) {
+    values.push(`id="${id}"`, `aria-labelledby="${id}-label"`);
+  }
+  const input = `<ExtraSelect${values.length ? ` ${values.join(' ')}` : ''} />`;
+  return ifta
+    ? `<IftaLabel>\n  ${input}\n  <label id="${id}-label" for="${id}">Label</label>\n</IftaLabel>`
+    : input;
+}
+
+function renderSelect(args, { id, parameters }) {
+  const [, updateArgs] = useArgs();
+  const ifta = parameters.selectIftaLabel;
+  const form = parameters.selectForm;
+  const input = `<ExtraSelect
+    v-bind="args"
+    :id="id"
+    :aria-labelledby="ifta ? id + '-label' : args.ariaLabelledBy"
+    @update:model-value="updateValue"
+  />`;
+  return {
+    components: { ExtraSelect, IftaLabel },
+    setup() {
+      const submitted = ref(false);
+      return {
+        args,
+        id,
+        ifta,
+        submit() {
+          submitted.value = true;
+          updateArgs({ invalid: args.modelValue == null });
+        },
+        updateValue(modelValue) {
+          updateArgs({
+            modelValue,
+            ...(submitted.value ? { invalid: modelValue == null } : {}),
+          });
+        },
+      };
+    },
+    template: ifta
+      ? `<IftaLabel>${input}<label :id="id + '-label'" :for="id">Label</label></IftaLabel>`
+      : form
+      ? `<form @submit.prevent="submit">${input}<div><button type="submit">Проверить</button></div></form>`
+      : input,
+  };
+}
+
+function renderDocs() {
+  return createElement(
+    Fragment,
+    null,
+    createElement(Title),
+    createElement(Description, { of: 'meta' }),
+    createElement(Primary),
+    createElement(Controls, { of: Basic }),
+    createElement(Stories, { includePrimary: false })
+  );
+}
+
+const parameters = buildStoryParameters(selectSpec);
+
+export default {
+  title: 'Prime Blocks/ExtraSelect',
+  component: ExtraSelect,
+  tags: ['autodocs'],
+  args: basicSelectArgs,
+  argTypes,
+  render: renderSelect,
+  parameters: {
+    ...parameters,
+    docs: {
+      ...parameters.docs,
+      page: renderDocs,
+      source: { type: 'dynamic', language: 'html', transform: renderSource },
+    },
+  },
+};
+
+export const Basic = {};
+export const Forms = {
+  args: { label: 'Город', required: true },
+  parameters: { selectForm: true },
+};
+const longOption = {
+  name: 'Санкт-Петербург, Васильевский остров',
+  code: 'spb-vo',
+};
+export const AutoResize = {
+  args: {
+    label: 'Город',
+    options: [...basicSelectArgs.options, longOption],
+    modelValue: longOption,
+  },
+};
+export const FloatLabel = {
+  args: { floatLabel: true, info: 'Выберите город' },
+};
+export const Ifta = {
+  name: 'Ifta Label',
+  args: { label: '', modelValue: basicSelectArgs.options[0], fluid: true },
+  parameters: { selectIftaLabel: true },
+};
+export const Sizes = { args: { size: 'large' } };
+export const Fluid = { args: { fluid: true } };
+export const Filled = {
+  args: { variant: 'filled', modelValue: basicSelectArgs.options[0] },
+};
+export const Disabled = {
+  args: { disabled: true, modelValue: basicSelectArgs.options[0] },
+};
+export const Readonly = {
+  args: { readonly: true, modelValue: basicSelectArgs.options[0] },
+};
+export const Invalid = { args: { invalid: true } };
+export const Loading = { args: { loading: true } };
+export const Accessibility = {
+  args: { label: 'Город', required: true, caption: 'Выберите один город.' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Tab переводит фокус на поле. Стрелки перемещают активную опцию, Enter выбирает её, Escape закрывает список.',
+      },
+    },
+  },
+};
+export const Grouped = {
+  args: {
+    group: true,
+    showCheckbox: true,
+    options: [
+      { name: 'Запад', options: [basicSelectArgs.options[1]] },
+      {
+        name: 'Сибирь',
+        options: [basicSelectArgs.options[0], basicSelectArgs.options[2]],
+      },
+    ],
+    modelValue: basicSelectArgs.options[0],
+  },
+};
+
+export const Filter = { args: { showFilter: true, optionValue: 'code' } };
+export const Editable = { args: { editable: true, optionValue: 'code' } };
