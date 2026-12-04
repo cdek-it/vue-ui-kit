@@ -39,10 +39,14 @@ export default {
   },
 };
 
-export const Default = {};
-
-export const Group = {
+export const Default = {
   args: { modelValue: 'courier', name: 'delivery', required: true },
+  argTypes: {
+    modelValue: {
+      control: 'radio',
+      options: ['courier', 'pickup', 'locker'],
+    },
+  },
   render: (args) => {
     const [, updateArgs] = useArgs();
     return {
@@ -52,16 +56,20 @@ export const Group = {
         updateModel: (modelValue) => updateArgs({ modelValue }),
       }),
       template: `
-        <div role="radiogroup" aria-label="Способ доставки" aria-required="true"
+        <div role="radiogroup" aria-label="Способ доставки" :aria-required="args.required || undefined"
           style="display: grid; justify-items: start; gap: var(--p-dimension-space-300)">
           <ExtraRadioButton v-bind="args" @update:model-value="updateModel" />
           <ExtraRadioButton v-bind="args" label="Самовывоз" value="pickup"
             caption="Из пункта выдачи" @update:model-value="updateModel" />
+          <ExtraRadioButton v-bind="args" label="Постамат" value="locker"
+            caption="Из ячейки самообслуживания" @update:model-value="updateModel" />
         </div>
       `,
     };
   },
 };
+
+export const Single = {};
 
 export const Disabled = { args: { disabled: true, modelValue: 'courier' } };
 export const Invalid = { args: { invalid: true } };
