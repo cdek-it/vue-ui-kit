@@ -100,6 +100,8 @@ const onClear = () => {
       var(--extra-inputtext-line-height) + 2 * var(--extra-inputtext-padding-y) +
         2 * var(--p-inputtext-border-width)
     );
+    // Показывать многоточие, когда значение не помещается в поле.
+    text-overflow: ellipsis;
   }
 
   // Base-поле использует текст 16/20. У PrimeVue нет отдельных
