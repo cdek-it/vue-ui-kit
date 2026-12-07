@@ -94,14 +94,6 @@ const currentItem = computed(() => model.value.at(-1) ?? home.value);
   background: var(--p-breadcrumb-hover-background);
 }
 
-.extra-breadcrumb :deep(a.p-breadcrumb-item-link:focus-visible) {
-  /* Design conflict DTC-BREADCRUMB-001: экспорт отключает два слоя кольца фокуса. */
-  box-shadow: 0 0 0 var(--p-breadcrumb-item-focus-ring-width)
-      var(--p-color-border-neutral-focus),
-    0 0 0 var(--p-dimension-border-width-100)
-      var(--p-color-border-neutral-strong);
-}
-
 .extra-breadcrumb :deep(.p-breadcrumb-item-icon),
 .extra-breadcrumb__separator {
   flex: none;
