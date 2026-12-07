@@ -195,9 +195,8 @@ defineEmits<{
   &__float-label {
     display: inline-flex;
     align-items: center;
-    // Label coordinates include the native control border and optical inset.
-    translate: calc(-1 * var(--p-inputtext-border-width))
-      calc(-1 * var(--p-dimension-space-50));
+    // Label coordinates include the native control border.
+    translate: calc(-1 * var(--p-inputtext-border-width)) 0;
     font-size: var(--p-fonts-font-size-200);
     line-height: var(--p-fonts-line-height-400);
   }
@@ -207,18 +206,13 @@ defineEmits<{
     color: var(--p-floatlabel-invalid-color);
   }
 
-  &__control:has(input.p-filled) :deep(.extra-inputtext__float-label),
-  &__control:has(input:-webkit-autofill) :deep(.extra-inputtext__float-label) {
+  &__control:has(input:is(:focus, .p-filled, :-webkit-autofill))
+    :deep(.extra-inputtext__float-label) {
     font-family: var(--p-fonts-font-family-base);
     line-height: var(--p-fonts-line-height-200);
-  }
-
-  // На пустом поле Figma оставляет метку по центру даже при фокусе.
-  &__control:has(input:focus:not(.p-filled):not(:-webkit-autofill))
-    :deep(.extra-inputtext__float-label) {
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: var(--p-fonts-font-size-200);
+    // Raised label keeps the optical inset used in Figma.
+    translate: calc(-1 * var(--p-inputtext-border-width))
+      calc(-1 * var(--p-dimension-space-50));
   }
 
   &__meta {
