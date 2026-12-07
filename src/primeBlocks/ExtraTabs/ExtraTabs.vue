@@ -184,9 +184,4 @@ function Render() {
   opacity: var(--p-effects-opacity-50);
   cursor: default;
 }
-
-/* Макет помещает индикатор внутри списка. Прокрутка PrimeVue остаётся доступной. */
-.extra-tabs :deep(.p-tablist-active-bar) {
-  bottom: 0;
-}
 </style>
