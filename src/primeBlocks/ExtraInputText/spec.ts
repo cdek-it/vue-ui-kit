@@ -31,5 +31,5 @@ export const extraInputTextStoryArgs = {
   Invalid: { invalid: true },
   FloatLabel: { labelPosition: 'float' },
   FloatLabelInvalid: { labelPosition: 'float', invalid: true },
-  Sizes: { size: 'lg', modelValue: 'InputText' },
+  Sizes: { modelValue: '' },
 } as const;

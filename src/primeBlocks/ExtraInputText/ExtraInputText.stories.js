@@ -1,3 +1,4 @@
+import { reactive } from 'vue';
 import { createElement, Fragment } from 'react';
 import {
   Canvas,
@@ -262,6 +263,45 @@ export const FloatLabelInvalid = {
     'Сценарий `label-position="float"` с невалидным состоянием.'
   ),
 };
+const sizes = ['sm', 'base', 'lg', 'xlg'];
+
 export const Sizes = {
   args: extraInputTextStoryArgs.Sizes,
+  argTypes: { size: { control: false } },
+  render: (args, { id }) => ({
+    components: { ExtraInputText },
+    setup: () => ({ args, id, sizes, values: reactive({}) }),
+    template: `
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--p-dimension-space-400)">
+        <div v-for="size in sizes" :key="size">
+          <code>{{ size }}</code>
+          <ExtraInputText
+            v-bind="args"
+            :id="id + '-' + size"
+            :size="size"
+            :model-value="values[size] ?? args.modelValue"
+            @update:model-value="values[size] = $event"
+          />
+        </div>
+      </div>`,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Четыре размера рядом. Значение каждого поля меняется независимо.',
+      },
+      source: {
+        transform: (code, context) =>
+          sizes
+            .map((size) =>
+              renderSource(code, {
+                ...context,
+                args: { ...context.args, size },
+              })
+            )
+            .join('\n'),
+      },
+    },
+  },
 };
