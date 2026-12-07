@@ -229,7 +229,9 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
             readonly: editable && (readonly || loading) ? true : undefined,
             'aria-describedby': caption ? captionId : undefined,
           },
-          overlay: { class: 'extra-select__overlay' },
+          overlay: {
+            class: ['extra-select__overlay', `extra-select__overlay--${size}`],
+          },
         }"
         @click.capture="preventReadonly"
         @keydown.capture="preventReadonly"
@@ -486,10 +488,18 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
   padding-block-end: var(--p-floatlabel-in-input-padding-bottom);
 }
 
-.extra-select__input:not(.p-disabled):not(.p-invalid).p-focus {
-  /* Design conflict DTC-SELECT-004: сохраняем внешний ореол фокуса. */
-  box-shadow: 0 0 0 var(--p-select-focus-ring-width)
-    var(--p-select-focus-ring-color);
+/* Кольцо фокуса — только для клавиатуры (:focus-visible). При клике мышью
+   PrimeVue всё равно ставит p-focus, но ореол не показываем. */
+.extra-select__input:not(.p-disabled):not(.p-invalid):not(
+    .extra-select__input--readonly
+  ).p-focus {
+  box-shadow: var(--p-select-shadow);
+}
+
+.extra-select__input:not(.p-disabled):not(.p-invalid):not(
+    .extra-select__input--readonly
+  ).p-focus:has(:focus-visible) {
+  box-shadow: var(--p-select-focus-ring-shadow);
 }
 
 .extra-select__input.p-invalid:not(.p-disabled) {
@@ -521,14 +531,42 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
 
 /* Prime переносит список в body. Класс доступен только у оверлея ExtraSelect. */
 :global(.extra-select__overlay.p-select-overlay) {
-  /* Design conflict DTC-SELECT-002: у макета elevation/200. */
-  box-shadow: var(--p-effects-elevation-200);
   min-inline-size: 0;
 }
 
+/* Поле поиска в оверлее совпадает по высоте и типографике с полем Select. */
+:global(.extra-select__overlay .p-select-filter) {
+  box-sizing: border-box;
+  block-size: calc(
+    var(--p-fonts-line-height-300) + 2 * var(--p-dimension-space-300) + 2 *
+      var(--p-select-border-width)
+  );
+  padding-block: var(--p-dimension-space-300);
+  font-size: var(--p-fonts-font-size-200);
+  line-height: var(--p-fonts-line-height-300);
+}
+
+:global(.extra-select__overlay--large .p-select-filter) {
+  block-size: calc(
+    var(--p-sizing-large-form-line-height) + 2 *
+      var(--p-sizing-large-form-padding-y) + 2 * var(--p-select-border-width)
+  );
+  padding-block: var(--p-sizing-large-form-padding-y);
+  font-size: var(--p-sizing-large-form-font-size);
+  line-height: var(--p-sizing-large-form-line-height);
+}
+
+:global(.extra-select__overlay--xlarge .p-select-filter) {
+  block-size: calc(
+    var(--p-sizing-xlarge-form-line-height) + 2 *
+      var(--p-sizing-xlarge-form-padding-y) + 2 * var(--p-select-border-width)
+  );
+  padding-block: var(--p-sizing-xlarge-form-padding-y);
+  font-size: var(--p-sizing-xlarge-form-font-size);
+  line-height: var(--p-sizing-xlarge-form-line-height);
+}
+
 :global(.extra-select__overlay .p-select-list) {
-  /* Design conflict DTC-SELECT-003: строки в макете без зазора. */
-  gap: var(--p-dimension-space-none);
   /* В Figma обводка не увеличивает отступ до содержимого. */
   padding: calc(var(--p-select-list-padding) - var(--p-select-border-width));
 }
@@ -558,7 +596,7 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
 
 :global(.extra-select__overlay .p-select-option-check-icon) {
   margin-inline-start: 0;
-  inline-size: var(--p-dimension-size-500);
+  inline-size: var(--p-dimension-size-400);
   block-size: var(--p-dimension-size-500);
 }
 
@@ -592,5 +630,8 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
       )
   ) {
   background: var(--p-select-option-selected-background);
+  /* При открытии PrimeVue фокусирует выбранную опцию — не показываем кольцо
+     на активном пункте, пока пользователь не начнёт навигацию. */
+  box-shadow: none;
 }
 </style>
