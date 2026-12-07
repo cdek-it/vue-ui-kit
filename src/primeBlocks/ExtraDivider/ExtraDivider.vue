@@ -26,6 +26,10 @@ const alignment = computed(() => {
 <template>
   <Divider
     class="extra-divider"
+    :class="[
+      `extra-divider--${layout}`,
+      { 'extra-divider--dash': type === 'dash' },
+    ]"
     :layout="layout"
     :align="alignment"
     :type="type === 'dash' ? 'dashed' : 'solid'"
@@ -48,14 +52,62 @@ const alignment = computed(() => {
   color: var(--p-divider-content-color, var(--p-color-fg-muted));
 }
 
+/* Prime рисует линию на всю длину. В макете с обоих концов есть отступ. */
+.extra-divider--horizontal::before {
+  inset-block-start: calc(50% - var(--p-dimension-border-width-100));
+  inset-inline: var(--p-dimension-space-200);
+  inline-size: auto;
+}
+
+.extra-divider--vertical::before {
+  inset-block: var(--p-dimension-space-200);
+  inset-inline-start: calc(50% - var(--p-dimension-border-width-100));
+  block-size: auto;
+}
+
+/* Prime задаёт браузерный dashed без настройки длины штрихов и пробелов. */
+.extra-divider.extra-divider--dash::before {
+  --extra-divider-stroke: var(--p-dimension-border-width-100);
+  --extra-divider-dash-period: var(--p-dimension-space-150);
+  border: 0;
+  background: repeating-linear-gradient(
+    var(--extra-divider-dash-direction),
+    var(--p-divider-border-color) 0 var(--extra-divider-stroke),
+    transparent var(--extra-divider-stroke) var(--extra-divider-dash-period)
+  );
+}
+
+.extra-divider--horizontal.extra-divider.extra-divider--dash::before {
+  --extra-divider-dash-direction: to right;
+  block-size: var(--extra-divider-stroke);
+}
+
+.extra-divider--vertical.extra-divider.extra-divider--dash::before {
+  --extra-divider-dash-direction: to bottom;
+  inline-size: var(--extra-divider-stroke);
+}
+
+.extra-divider :deep(.p-divider-content) {
+  display: flex;
+  align-items: center;
+}
+
+/* Design conflict DTC-DIVIDER-001: по оси линии в макете 10 px вместо 8 px. */
+.extra-divider.extra-divider--horizontal :deep(.p-divider-content) {
+  padding-inline: var(--p-dimension-space-300);
+}
+
+.extra-divider.extra-divider--vertical :deep(.p-divider-content) {
+  padding-block: var(--p-dimension-space-300);
+}
+
 .extra-divider__content {
   display: inline-flex;
   align-items: center;
   gap: var(--p-divider-content-gap);
-  font-family: var(--p-fonts-font-family-heading),
-    var(--p-fonts-font-family-base), sans-serif;
-  font-size: var(--p-fonts-font-size-100);
-  font-weight: var(--p-fonts-font-weight-demibold);
+  font-family: var(--p-fonts-font-family-base), sans-serif;
+  font-size: var(--p-fonts-font-size-200);
+  font-weight: var(--p-fonts-font-weight-medium);
   line-height: var(--p-fonts-line-height-200);
   text-transform: uppercase;
 }
