@@ -272,18 +272,21 @@ export const Sizes = {
     components: { ExtraInputText },
     setup: () => ({ args, id, sizes, values: reactive({}) }),
     template: `
-      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--p-dimension-space-400)">
-        <div v-for="size in sizes" :key="size">
-          <code>{{ size }}</code>
-          <ExtraInputText
-            v-bind="args"
-            :id="id + '-' + size"
-            :size="size"
-            :model-value="values[size] ?? args.modelValue"
-            @update:model-value="values[size] = $event"
-          />
-        </div>
-      </div>`,
+      <dl style="display: grid; grid-template-columns: max-content minmax(0, 1fr);
+        align-items: start; row-gap: var(--p-dimension-space-700); column-gap: var(--p-dimension-space-400); margin: 0">
+        <template v-for="size in sizes" :key="size">
+          <dt><code>{{ size }}</code></dt>
+          <dd style="margin: 0">
+            <ExtraInputText
+              v-bind="args"
+              :id="id + '-' + size"
+              :size="size"
+              :model-value="values[size] ?? args.modelValue"
+              @update:model-value="values[size] = $event"
+            />
+          </dd>
+        </template>
+      </dl>`,
   }),
   parameters: {
     docs: {
