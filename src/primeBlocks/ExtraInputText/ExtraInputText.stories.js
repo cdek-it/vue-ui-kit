@@ -1,21 +1,114 @@
+import { reactive } from 'vue';
+import { createElement, Fragment } from 'react';
+import {
+  Canvas,
+  Controls,
+  Description,
+  Title,
+} from '@storybook/addon-docs/blocks';
+import { useArgs } from 'storybook/preview-api';
 import ExtraInputText from './ExtraInputText.vue';
-import { ref } from 'vue';
-import { extraInputTextSpec } from './spec';
+import { extraInputTextSpec, extraInputTextStoryArgs } from './spec';
 import { buildStoryParameters } from '../storybook/storyMeta';
-import { getFieldVisualCases } from '../storybook/visualAudit';
 
-/**
- * Компонент текстового ввода.
- */
+function renderSource(_, { args }) {
+  const attributes = Object.keys(meta.argTypes).flatMap((name) => {
+    const value = args[name];
+    if (name === 'onValueChange' || value == null) {
+      return [];
+    }
+
+    const attribute = name.replace(
+      /[A-Z]/g,
+      (letter) => `-${letter.toLowerCase()}`
+    );
+    if (value === true) {
+      return [attribute];
+    }
+    if (value === false) {
+      return name === 'clearable' ? [':clearable="false"'] : [];
+    }
+
+    const escaped = value
+      .replaceAll('&', '&amp;')
+      .replaceAll('"', '&quot;')
+      .replaceAll('<', '&lt;');
+    return [`${attribute}="${escaped}"`];
+  });
+  return `<ExtraInputText${
+    attributes.length ? ' ' + attributes.join(' ') : ''
+  } />`;
+}
+
+function renderDocs() {
+  const examples = [
+    ['Disabled', Disabled],
+    ['Readonly', Readonly],
+    ['Invalid', Invalid],
+    ['FloatLabel', FloatLabel],
+    ['FloatLabel + Invalid', FloatLabelInvalid],
+    ['Sizes', Sizes],
+  ];
+  return createElement(
+    Fragment,
+    null,
+    createElement(Title),
+    createElement(Description, { of: 'meta' }),
+    createElement(Description, { of: Default }),
+    createElement(Canvas, { of: Default }),
+    createElement(Controls, { of: Default }),
+    ...examples.map(([name, story]) =>
+      createElement(
+        Fragment,
+        { key: name },
+        createElement('h2', null, name),
+        createElement(Description, { of: story }),
+        createElement(Canvas, { of: story })
+      )
+    )
+  );
+}
+
+const parameters = buildStoryParameters(extraInputTextSpec);
 const meta = {
   title: 'Prime Blocks/ExtraInputText',
   component: ExtraInputText,
   tags: ['autodocs'],
-  parameters: buildStoryParameters(extraInputTextSpec),
+  args: extraInputTextStoryArgs.Default,
+  parameters: {
+    ...parameters,
+    docs: {
+      ...parameters.docs,
+      page: renderDocs,
+      source: { type: 'dynamic', language: 'html', transform: renderSource },
+    },
+  },
+  render: (args, { id }) => {
+    const [, updateArgs] = useArgs();
+    return {
+      components: { ExtraInputText },
+      setup: () => ({
+        args,
+        id,
+        updateValue: (modelValue) => updateArgs({ modelValue }),
+      }),
+      template:
+        '<ExtraInputText v-bind="args" :id="id" @update:model-value="updateValue" />',
+    };
+  },
   argTypes: {
+    modelValue: { control: 'text', description: 'Значение поля.' },
+    type: {
+      control: 'select',
+      options: ['text', 'password'],
+      type: { name: 'enum', value: ['text', 'password'] },
+      description: 'Тип текстового поля.',
+    },
+    onValueChange: { action: 'value-change', table: { category: 'Events' } },
     size: {
       control: 'select',
       options: ['sm', 'base', 'lg', 'xlg'],
+      type: { name: 'enum', value: ['sm', 'base', 'lg', 'xlg'] },
       description: 'Размер поля по дизайн-спеке.',
       table: {
         category: 'Props',
@@ -68,12 +161,13 @@ const meta = {
     },
     labelPosition: {
       control: 'select',
-      options: ['default', 'float'],
+      options: ['default', 'float', 'left'],
+      type: { name: 'enum', value: ['default', 'float', 'left'] },
       description: 'Положение лейбла по спецификации',
       table: {
         category: 'Props',
         defaultValue: { summary: 'default' },
-        type: { summary: "'default' | 'float'" },
+        type: { summary: "'default' | 'float' | 'left'" },
       },
     },
     label: {
@@ -119,277 +213,39 @@ const meta = {
       },
     },
   },
-  args: {
-    placeholder: 'Введите текст...',
-    clearable: true,
-    labelPosition: 'default',
-    size: 'base',
-    invalid: false,
-    disabled: false,
-    readonly: false,
-    caption: '',
-    info: '',
-    fluid: false,
-  },
 };
 
 export default meta;
 
-export const VisualAudit = {
-  render: () => ({
-    components: { ExtraInputText },
-    setup: () => ({ cases: getFieldVisualCases() }),
-    template: `
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 24px;">
-        <section v-for="item in cases" :key="item.id" :data-visual-case="item.id" :data-visual-state="item.state">
-          <p>{{ item.id }}</p>
-          <ExtraInputText
-            :model-value="item.value"
-            :label-position="item.labelPosition"
-            :placeholder="item.placeholder"
-            :invalid="item.invalid"
-            :disabled="item.disabled"
-            :readonly="item.readonly"
-            label="FloatLabel"
-            caption="Caption"
-          />
-        </section>
-      </div>
-    `,
-  }),
-  parameters: { controls: { disable: true } },
-};
-
-// ── Stories ──────────────────────────────────────────────────────────────────
-
-export const Sizes = {
-  render: () => ({
-    components: { ExtraInputText },
-    setup: () => ({
-      sizes: ['sm', 'base', 'lg', 'xlg'],
-      positions: ['default', 'float'],
-    }),
-    template: `
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 24px;">
-        <template v-for="size in sizes" :key="size">
-          <section v-for="position in positions" :key="position" :data-visual-case="size + '-' + position">
-            <p>{{ size }} / {{ position }}</p>
-            <ExtraInputText
-              :size="size"
-              :label-position="position"
-              model-value="InputText"
-              label="Label"
-              placeholder="Placeholder"
-            />
-          </section>
-        </template>
-      </div>
-    `,
-  }),
-  parameters: { controls: { disable: true } },
-};
+function describeStory(description) {
+  return { docs: { description: { story: description } } };
+}
 
 export const Default = {
-  render: (args) => ({
-    components: { ExtraInputText },
-    setup() {
-      const value = ref('');
-      return { args, value };
-    },
-    template: `
-      <ExtraInputText
-        v-model="value"
-        :size="args.size"
-        :clearable="args.clearable"
-        :label-position="args.labelPosition"
-        :label="args.label"
-        :caption="args.caption"
-        :info="args.info"
-        :required="args.required"
-        :invalid="args.invalid"
-        :disabled="args.disabled"
-        :readonly="args.readonly"
-        :placeholder="args.placeholder"
-        :fluid="args.fluid"
-      />
-    `,
-  }),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.',
-      },
-    },
-  },
+  args: extraInputTextStoryArgs.Default,
+  parameters: describeStory(
+    'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
+  ),
 };
-
 export const Disabled = {
-  render: (args) => ({
-    components: { ExtraInputText },
-    setup() {
-      const value = ref('');
-      return { args, value };
-    },
-    template: `
-      <ExtraInputText
-        v-model="value"
-        :placeholder="args.placeholder"
-        disabled
-      />
-    `,
-  }),
-  args: {
-    placeholder: 'Введите текст...',
-  },
-  parameters: {
-    controls: { disable: true },
-    docs: {
-      description: {
-        story: 'Отключённое состояние.',
-      },
-      source: {
-        code: `
-<template>
-  <ExtraInputText v-model="value" placeholder="Введите текст..." disabled />
-</template>
-        `,
-      },
-    },
-  },
+  args: extraInputTextStoryArgs.Disabled,
+  parameters: describeStory('Отключённое состояние.'),
 };
-
 export const Readonly = {
-  render: (args) => ({
-    components: { ExtraInputText },
-    setup() {
-      const value = ref('');
-      return { args, value };
-    },
-    template: `
-      <ExtraInputText
-        v-model="value"
-        :placeholder="args.placeholder"
-        readonly
-      />
-    `,
-  }),
-  args: {
-    placeholder: 'Введите текст...',
-  },
-  parameters: {
-    controls: { disable: true },
-    docs: {
-      description: {
-        story:
-          'Режим только для чтения — поле отображает значение, но недоступно для редактирования.',
-      },
-      source: {
-        code: `
-<template>
-  <ExtraInputText v-model="value" placeholder="Введите текст..." readonly />
-</template>
-        `,
-      },
-    },
-  },
+  args: extraInputTextStoryArgs.Readonly,
+  parameters: describeStory(
+    'Режим только для чтения — поле отображает значение, но недоступно для редактирования.'
+  ),
 };
-
 export const Invalid = {
-  render: (args) => ({
-    components: { ExtraInputText },
-    setup() {
-      const value = ref('');
-      return { args, value };
-    },
-    template: `
-      <ExtraInputText
-        v-model="value"
-        placeholder="Обязательное поле"
-        invalid
-      />
-    `,
-  }),
-  parameters: {
-    controls: { disable: true },
-    docs: {
-      description: {
-        story: 'Невалидное состояние.',
-      },
-      source: {
-        code: `
-<template>
-  <ExtraInputText v-model="value" placeholder="Обязательное поле" invalid />
-</template>
-        `,
-      },
-    },
-  },
+  args: extraInputTextStoryArgs.Invalid,
+  parameters: describeStory('Невалидное состояние.'),
 };
-
 export const FloatLabel = {
-  render: (args) => ({
-    components: { ExtraInputText },
-    setup() {
-      const value = ref('');
-      return { args, value };
-    },
-    template: `
-      <ExtraInputText
-        v-model="value"
-        label-position="float"
-        :label="args.label"
-        :required="args.required"
-        :clearable="args.clearable"
-      />
-    `,
-  }),
-  args: {
-    label: 'Имя',
-    required: true,
-    clearable: true,
-  },
-  argTypes: {
-    label: {
-      control: 'text',
-      description: 'Текст названия поля',
-      table: {
-        category: 'Props',
-        type: { summary: 'string' },
-      },
-    },
-    required: {
-      control: 'boolean',
-      description: 'Показывает маркер обязательного поля `*` рядом с меткой',
-      table: {
-        category: 'Props',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' },
-      },
-    },
-    clearable: {
-      control: 'boolean',
-      description: 'Показывает иконку очистки при наличии значения',
-      table: {
-        category: 'Props',
-        defaultValue: { summary: 'true' },
-        type: { summary: 'boolean' },
-      },
-    },
-    size: { table: { disable: true } },
-    labelPosition: { table: { disable: true } },
-    caption: { table: { disable: true } },
-    info: { table: { disable: true } },
-    invalid: { table: { disable: true } },
-    disabled: { table: { disable: true } },
-    readonly: { table: { disable: true } },
-    placeholder: { table: { disable: true } },
-    fluid: { table: { disable: true } },
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: `Сценарий \`label-position="float"\` — лейбл расположен внутри поля.
+  name: 'FloatLabel',
+  args: extraInputTextStoryArgs.FloatLabel,
+  parameters:
+    describeStory(`Сценарий \`label-position="float"\` — лейбл расположен внутри поля.
 
 Можно также использовать \`FloatLabel\` и \`ExtraInputText\` напрямую:
 
@@ -398,91 +254,56 @@ export const FloatLabel = {
   <ExtraInputText id="name" v-model="value" variant="filled" />
   <label for="name">Имя<span class="text-red-500">*</span></label>
 </FloatLabel>
-\`\`\``,
-      },
-      source: {
-        code: `
-<template>
-  <ExtraInputText v-model="value" label-position="float" label="Имя" required />
-</template>
-        `,
-      },
-    },
-  },
+\`\`\``),
 };
-
 export const FloatLabelInvalid = {
   name: 'FloatLabel + Invalid',
-  render: (args) => ({
+  args: extraInputTextStoryArgs.FloatLabelInvalid,
+  parameters: describeStory(
+    'Сценарий `label-position="float"` с невалидным состоянием.'
+  ),
+};
+const sizes = ['sm', 'base', 'lg', 'xlg'];
+
+export const Sizes = {
+  args: extraInputTextStoryArgs.Sizes,
+  argTypes: { size: { control: false } },
+  render: (args, { id }) => ({
     components: { ExtraInputText },
-    setup() {
-      const value = ref('');
-      return { args, value };
-    },
+    setup: () => ({ args, id, sizes, values: reactive({}) }),
     template: `
-      <ExtraInputText
-        v-model="value"
-        label-position="float"
-        :label="args.label"
-        :required="args.required"
-        :clearable="args.clearable"
-        invalid
-      />
-    `,
+      <dl style="display: grid; grid-template-columns: max-content minmax(0, 1fr);
+        align-items: start; row-gap: var(--p-dimension-space-700); column-gap: var(--p-dimension-space-400); margin: 0">
+        <template v-for="size in sizes" :key="size">
+          <dt><code>{{ size }}</code></dt>
+          <dd style="margin: 0">
+            <ExtraInputText
+              v-bind="args"
+              :id="id + '-' + size"
+              :size="size"
+              :model-value="values[size] ?? args.modelValue"
+              @update:model-value="values[size] = $event"
+            />
+          </dd>
+        </template>
+      </dl>`,
   }),
-  args: {
-    label: 'Обязательное поле',
-    required: true,
-    clearable: true,
-  },
-  argTypes: {
-    label: {
-      control: 'text',
-      description: 'Текст названия поля',
-      table: {
-        category: 'Props',
-        type: { summary: 'string' },
-      },
-    },
-    required: {
-      control: 'boolean',
-      description: 'Показывает маркер обязательного поля `*` рядом с меткой',
-      table: {
-        category: 'Props',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' },
-      },
-    },
-    clearable: {
-      control: 'boolean',
-      description: 'Показывает иконку очистки при наличии значения',
-      table: {
-        category: 'Props',
-        defaultValue: { summary: 'true' },
-        type: { summary: 'boolean' },
-      },
-    },
-    size: { table: { disable: true } },
-    labelPosition: { table: { disable: true } },
-    caption: { table: { disable: true } },
-    info: { table: { disable: true } },
-    invalid: { table: { disable: true } },
-    disabled: { table: { disable: true } },
-    readonly: { table: { disable: true } },
-    placeholder: { table: { disable: true } },
-    fluid: { table: { disable: true } },
-  },
   parameters: {
     docs: {
       description: {
-        story: 'Сценарий `label-position="float"` с невалидным состоянием.',
+        story:
+          'Четыре размера рядом. Значение каждого поля меняется независимо.',
       },
       source: {
-        code: `
-<template>
-  <ExtraInputText v-model="value" label-position="float" label="Обязательное поле" required invalid />
-</template>
-        `,
+        transform: (code, context) =>
+          sizes
+            .map((size) =>
+              renderSource(code, {
+                ...context,
+                args: { ...context.args, size },
+              })
+            )
+            .join('\n'),
       },
     },
   },
