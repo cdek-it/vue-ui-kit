@@ -221,6 +221,12 @@ defineEmits<{
     font-size: var(--p-fonts-font-size-200);
   }
 
+  // В пустом поле курсор скрыт, пока его позицию занимает плавающая метка.
+  &__control:has(> .extra-inputtext__float-label)
+    :deep(input:focus:not(.p-filled):not(:-webkit-autofill)) {
+    caret-color: transparent;
+  }
+
   &__meta {
     margin-top: var(--p-dimension-space-100);
     // A block flex row has no anonymous baseline gap below FloatLabel.
