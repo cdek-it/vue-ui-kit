@@ -1,7 +1,16 @@
+export type ExtraRadioButtonCaptionSeverity =
+  | 'base'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info';
+
 export interface ExtraRadioButtonProps {
   label?: string;
   labelPosition?: 'left' | 'right';
   caption?: string;
+  severityCaption?: ExtraRadioButtonCaptionSeverity;
+  showCaptionIcon?: boolean;
   value?: unknown;
   required?: boolean;
   name?: string;

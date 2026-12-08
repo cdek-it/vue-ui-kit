@@ -21,6 +21,8 @@ const sourceProps = [
   'label',
   'labelPosition',
   'caption',
+  'severityCaption',
+  'showCaptionIcon',
   'value',
   'required',
   'name',
@@ -35,10 +37,18 @@ const sourceProps = [
 function renderRadio(props) {
   const attributes = sourceProps.flatMap((name) => {
     const value = props[name];
-    if (value === undefined || (value === false && name !== 'value')) {
+    if (value === undefined) {
       return [];
     }
     const attr = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    if (value === false) {
+      if (name === 'showCaptionIcon') {
+        return [`:${attr}="false"`];
+      }
+      if (name !== 'value') {
+        return [];
+      }
+    }
     if (value === true && name !== 'value') {
       return [attr];
     }
@@ -68,6 +78,8 @@ function renderSource(_, { args, parameters }) {
               invalid: args.invalid,
               required: args.required,
               label: args.label,
+              severityCaption: args.severityCaption,
+              showCaptionIcon: args.showCaptionIcon,
               ...option,
             })}`
         ),
@@ -112,12 +124,35 @@ export default {
     modelValue: null,
     label: 'Доставка курьером',
     value: 'courier',
+    severityCaption: 'base',
+    showCaptionIcon: true,
     onClick: fn(),
     onFocus: fn(),
     onBlur: fn(),
   },
   argTypes: {
     labelPosition: { control: 'inline-radio', options: ['left', 'right'] },
+    severityCaption: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      description: 'Тип пояснения под подписью',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'base' },
+        type: {
+          summary: "'base' | 'success' | 'warning' | 'danger' | 'info'",
+        },
+      },
+    },
+    showCaptionIcon: {
+      control: 'boolean',
+      description: 'Показывает иконку в стандартном caption',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'true' },
+        type: { summary: 'boolean' },
+      },
+    },
   },
   parameters: {
     docs: {
@@ -183,6 +218,8 @@ export const Default = {
           labelPosition: args.labelPosition,
           disabled: args.disabled,
           invalid: args.invalid || missingChoice.value,
+          severityCaption: args.severityCaption,
+          showCaptionIcon: args.showCaptionIcon,
           onClick: args.onClick,
           onFocus: args.onFocus,
           onBlur: args.onBlur,
@@ -229,4 +266,44 @@ export const CheckedInvalid = {
 export const UncheckedDisabled = { args: { disabled: true } };
 export const LeftLabel = {
   args: { labelPosition: 'left', caption: 'До двери' },
+};
+
+export const CaptionSeverity = {
+  name: 'Caption severity',
+  render: () => ({
+    components: { ExtraRadioButton },
+    setup: () => {
+      setPreviewIdPrefix();
+      return {
+        selected: ref(null),
+        variants: ['base', 'info', 'success', 'warning', 'danger'],
+      };
+    },
+    template: `
+      <div style="display: grid; gap: var(--p-dimension-space-300)">
+        <ExtraRadioButton v-for="variant in variants" :key="variant"
+          v-model="selected" name="caption-severity" :value="variant"
+          label="Label" caption="Caption" :severity-caption="variant" />
+      </div>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Типы пояснения: base, info, success, warning, danger. showCaptionIcon управляет иконкой; в Figma danger-состояние радиокнопки сохраняет вариант caption.',
+      },
+      source: {
+        code: `<template>
+  <div style="display: grid; gap: var(--p-dimension-space-300)">
+    <ExtraRadioButton v-model="selected" name="caption-severity" value="base" label="Label" caption="Caption" severity-caption="base" />
+    <ExtraRadioButton v-model="selected" name="caption-severity" value="info" label="Label" caption="Caption" severity-caption="info" />
+    <ExtraRadioButton v-model="selected" name="caption-severity" value="success" label="Label" caption="Caption" severity-caption="success" />
+    <ExtraRadioButton v-model="selected" name="caption-severity" value="warning" label="Label" caption="Caption" severity-caption="warning" />
+    <ExtraRadioButton v-model="selected" name="caption-severity" value="danger" label="Label" caption="Caption" severity-caption="danger" />
+  </div>
+</template>`,
+      },
+    },
+  },
 };

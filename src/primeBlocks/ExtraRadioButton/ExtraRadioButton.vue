@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
-import { IconInfoCircle } from '@tabler/icons-vue';
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconCircleX,
+  IconInfoCircle,
+} from '@tabler/icons-vue';
 import RadioButton from 'primevue/radiobutton';
 import { getValidators } from '@/components/form/services/Validators';
 import type {
@@ -12,6 +18,8 @@ const props = withDefaults(defineProps<ExtraRadioButtonProps>(), {
   label: '',
   labelPosition: 'right',
   caption: '',
+  severityCaption: 'base',
+  showCaptionIcon: true,
 });
 const value = computed(() => (props.value === undefined ? null : props.value));
 const model = defineModel<unknown>({ default: null });
@@ -33,6 +41,21 @@ const isInvalid = computed(
       !props.disabled &&
       validateRequired(model.value == null ? '' : 'on') !== true)
 );
+
+const captionIcon = computed(() => {
+  switch (props.severityCaption) {
+    case 'info':
+      return IconInfoCircle;
+    case 'success':
+      return IconCircleCheck;
+    case 'warning':
+      return IconAlertTriangle;
+    case 'danger':
+      return IconCircleX;
+    default:
+      return IconAlertCircle;
+  }
+});
 </script>
 
 <template>
@@ -80,8 +103,15 @@ const isInvalid = computed(
           >*</span
         >{{ label }}
       </label>
-      <span v-if="caption" :id="captionId" class="extra-radio-button__caption">
-        <IconInfoCircle
+      <span
+        v-if="caption"
+        :id="captionId"
+        class="extra-radio-button__caption"
+        :class="`extra-radio-button__caption--${severityCaption}`"
+      >
+        <component
+          :is="captionIcon"
+          v-if="showCaptionIcon"
           class="extra-radio-button__caption-icon"
           aria-hidden="true"
         />
@@ -131,12 +161,28 @@ const isInvalid = computed(
 
 .extra-radio-button__caption {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--p-dimension-space-50);
   letter-spacing: var(--p-fonts-letter-spacing-200);
   color: var(--p-color-fg-muted);
-  font-size: var(--p-fonts-font-size-100);
+  font-size: var(--p-fonts-font-size-200);
   line-height: var(--p-fonts-line-height-200);
+}
+
+.extra-radio-button__caption--info {
+  color: var(--p-color-fg-status-info-default);
+}
+
+.extra-radio-button__caption--success {
+  color: var(--p-color-fg-status-success-default);
+}
+
+.extra-radio-button__caption--warning {
+  color: var(--p-color-fg-status-warning-default);
+}
+
+.extra-radio-button__caption--danger {
+  color: var(--p-color-fg-status-danger-default);
 }
 
 .extra-radio-button__caption-icon {
