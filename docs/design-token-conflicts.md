@@ -37,7 +37,3 @@ npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 | ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
 | --- | --- | --- | --- | --- | --- |
 <!-- token-conflicts:end -->
-
-## ExtraTabs
-
-- **DTC-TABS-001**, открыто 07.12.2026. SHA-256 экспорта `3d4d06789953c6999282751aa684eaaab9d67fbb55eb12bd0bd244de2ea70410`. Нижняя линия списка вкладок, обе темы, обычный горизонтальный вариант. Слои [light](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=15928-59687) и [dark](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=17178-189665) показывают нижний штрих 2 px. Толщина указана непосредственно в геометрии слоя. Цвет задаёт `tabs/tablist/borderColor`. PrimeVue читает `components.tabs.tablist.borderWidth`; в текущем экспорте нижняя сторона `dimension.borderWidth.100 → sizing.05x → 1 px`, остальные стороны нулевые. Для 2 px подходит `dimension.borderWidth.200 → sizing.1x`. Обёртка локально задаёт 2 px снизу. После обновления экспорта временно снять адаптацию, проверить ширину линии и положение индикатора в обеих темах с прокруткой и без неё, при совпадении удалить адаптацию и запись. Проверка толщины ручная.
