@@ -92,15 +92,6 @@ const alignment = computed(() => {
   align-items: center;
 }
 
-/* Design conflict DTC-DIVIDER-001: по оси линии в макете 10 px вместо 8 px. */
-.extra-divider.extra-divider--horizontal :deep(.p-divider-content) {
-  padding-inline: var(--p-dimension-space-300);
-}
-
-.extra-divider.extra-divider--vertical :deep(.p-divider-content) {
-  padding-block: var(--p-dimension-space-300);
-}
-
 .extra-divider__content {
   display: inline-flex;
   align-items: center;
