@@ -1,6 +1,17 @@
+import { createElement, Fragment } from 'react';
+import {
+  Controls,
+  Description,
+  Primary,
+  Stories,
+  Title,
+} from '@storybook/addon-docs/blocks';
 import { useArgs } from 'storybook/preview-api';
+import { getCurrentInstance } from 'vue';
 import ExtraToggleSwitch from './ExtraToggleSwitch.vue';
 import { description, storyArgs } from './spec';
+
+let nextPreviewId = 0;
 
 const argTypes = {
   modelValue: { control: 'boolean', description: 'Состояние переключателя' },
@@ -40,6 +51,18 @@ function renderSource(_, { args }) {
   } />`;
 }
 
+function renderDocs() {
+  return createElement(
+    Fragment,
+    null,
+    createElement(Title),
+    createElement(Description, { of: 'meta' }),
+    createElement(Primary),
+    createElement(Controls, { of: Default }),
+    createElement(Stories, { includePrimary: false })
+  );
+}
+
 export default {
   title: 'Prime Blocks/ExtraToggleSwitch',
   component: ExtraToggleSwitch,
@@ -50,17 +73,23 @@ export default {
     const [, updateArgs] = useArgs();
     return {
       components: { ExtraToggleSwitch },
-      setup: () => ({
-        args,
-        listeners: {
-          'onUpdate:modelValue': (modelValue) => updateArgs({ modelValue }),
-        },
-      }),
+      setup() {
+        // Docs монтирует примеры в отдельных Vue-приложениях внутри одного документа.
+        const { appContext } = getCurrentInstance();
+        appContext.config.idPrefix = `extra-toggle-switch-preview-${nextPreviewId++}`;
+        return {
+          args,
+          listeners: {
+            'onUpdate:modelValue': (modelValue) => updateArgs({ modelValue }),
+          },
+        };
+      },
       template: '<ExtraToggleSwitch v-bind="{ ...args, ...listeners }" />',
     };
   },
   parameters: {
     docs: {
+      page: renderDocs,
       description: {
         component: `${description}\n\nИмпорт: \`import { ExtraToggleSwitch } from "@cdek-it/vue-ui-kit"\`.`,
       },
