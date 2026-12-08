@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
 import ToggleSwitch from 'primevue/toggleswitch';
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconCircleX,
+  IconInfoCircle,
+} from '@tabler/icons-vue';
 import { getValidators } from '@/components/form/services/Validators';
 import type {
   ExtraToggleSwitchProps,
   ExtraToggleSwitchChangeEvent,
 } from './types';
 
-const props = defineProps<ExtraToggleSwitchProps>();
+const props = withDefaults(defineProps<ExtraToggleSwitchProps>(), {
+  severityCaption: 'base',
+  showCaptionIcon: true,
+});
 const model = defineModel<boolean>({ default: false });
 const emit = defineEmits<{
   change: [event: ExtraToggleSwitchChangeEvent];
@@ -27,6 +37,21 @@ const isInvalid = computed(() => {
 
   const checked = model.value;
   return validateRequired(checked ? 'on' : '') !== true;
+});
+
+const captionIcon = computed(() => {
+  switch (props.severityCaption) {
+    case 'info':
+      return IconInfoCircle;
+    case 'success':
+      return IconCircleCheck;
+    case 'warning':
+      return IconAlertTriangle;
+    case 'danger':
+      return IconCircleX;
+    default:
+      return IconAlertCircle;
+  }
 });
 
 function onChange(originalEvent: Event) {
@@ -76,8 +101,16 @@ function onChange(originalEvent: Event) {
         v-if="caption"
         :id="captionId"
         class="extra-toggle-switch__caption"
-        >{{ caption }}</span
+        :class="`extra-toggle-switch__caption--${severityCaption}`"
       >
+        <component
+          :is="captionIcon"
+          v-if="showCaptionIcon"
+          class="extra-toggle-switch__caption-icon"
+          aria-hidden="true"
+        />
+        {{ caption }}
+      </span>
     </div>
   </div>
 </template>
@@ -118,10 +151,35 @@ function onChange(originalEvent: Event) {
 }
 
 .extra-toggle-switch__caption {
-  line-height: var(--p-fonts-line-height-300);
+  display: flex;
+  align-items: center;
+  gap: var(--p-dimension-space-50);
+  line-height: var(--p-fonts-line-height-200);
   letter-spacing: var(--p-fonts-letter-spacing-200);
   color: var(--p-color-fg-muted);
   font-size: var(--p-fonts-font-size-200);
+}
+
+.extra-toggle-switch__caption--info {
+  color: var(--p-color-fg-status-info-default);
+}
+
+.extra-toggle-switch__caption--success {
+  color: var(--p-color-fg-status-success-default);
+}
+
+.extra-toggle-switch__caption--warning {
+  color: var(--p-color-fg-status-warning-default);
+}
+
+.extra-toggle-switch__caption--danger {
+  color: var(--p-color-fg-status-danger-default);
+}
+
+.extra-toggle-switch__caption-icon {
+  flex: none;
+  inline-size: var(--p-dimension-size-400);
+  block-size: var(--p-dimension-size-400);
 }
 
 .extra-toggle-switch__required {

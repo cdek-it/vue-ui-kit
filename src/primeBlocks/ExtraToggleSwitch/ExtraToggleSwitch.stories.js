@@ -7,7 +7,7 @@ import {
   Title,
 } from '@storybook/addon-docs/blocks';
 import { useArgs } from 'storybook/preview-api';
-import { getCurrentInstance } from 'vue';
+import { getCurrentInstance, reactive } from 'vue';
 import ExtraToggleSwitch from './ExtraToggleSwitch.vue';
 import { description, storyArgs } from './spec';
 
@@ -18,6 +18,25 @@ const argTypes = {
   label: { control: 'text', description: 'Текст названия поля.' },
   labelPosition: { control: 'inline-radio', options: ['default', 'left'] },
   caption: { control: 'text', description: 'Пояснение под подписью.' },
+  severityCaption: {
+    control: 'select',
+    options: ['base', 'success', 'warning', 'danger', 'info'],
+    description: 'Тип пояснения под подписью.',
+    table: {
+      category: 'Props',
+      defaultValue: { summary: 'base' },
+      type: { summary: "'base' | 'success' | 'warning' | 'danger' | 'info'" },
+    },
+  },
+  showCaptionIcon: {
+    control: 'boolean',
+    description: 'Показывает иконку в стандартном caption.',
+    table: {
+      category: 'Props',
+      defaultValue: { summary: 'true' },
+      type: { summary: 'boolean' },
+    },
+  },
   required: { control: 'boolean', description: 'Обязательное поле.' },
   disabled: { control: 'boolean', description: 'Отключает переключатель' },
   invalid: { control: 'boolean', description: 'Состояние ошибки' },
@@ -33,7 +52,10 @@ const escape = (value) =>
 function renderSource(_, { args }) {
   const attributes = Object.keys(argTypes)
     .filter(
-      (name) => name !== 'change' && args[name] != null && args[name] !== false
+      (name) =>
+        name !== 'change' &&
+        args[name] != null &&
+        (args[name] !== false || name === 'showCaptionIcon')
     )
     .map((name) => {
       const value = args[name];
@@ -43,6 +65,9 @@ function renderSource(_, { args }) {
       );
       if (name === 'modelValue') {
         return `:model-value="${escape(JSON.stringify(value))}"`;
+      }
+      if (name === 'showCaptionIcon' && value === false) {
+        return `:${attribute}="false"`;
       }
       return value === true ? attribute : `${attribute}="${escape(value)}"`;
     });
@@ -104,3 +129,44 @@ export const Default = { args: storyArgs.Default };
 export const Checked = { args: storyArgs.Checked };
 export const Disabled = { args: storyArgs.Disabled };
 export const Invalid = { args: storyArgs.Invalid };
+
+export const CaptionSeverity = {
+  name: 'Caption severity',
+  render: () => ({
+    components: { ExtraToggleSwitch },
+    setup() {
+      const { appContext } = getCurrentInstance();
+      appContext.config.idPrefix = `extra-toggle-switch-caption-${nextPreviewId++}`;
+      return {
+        variants: ['base', 'info', 'success', 'warning', 'danger'],
+        values: reactive({}),
+      };
+    },
+    template: `
+      <div style="display: grid; gap: var(--p-dimension-space-300)">
+        <ExtraToggleSwitch v-for="variant in variants" :key="variant"
+          v-model="values[variant]" label="Label" caption="Caption"
+          :severity-caption="variant" />
+      </div>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Типы пояснения: base, info, success, warning, danger. showCaptionIcon управляет иконкой; в Figma danger-состояние ToggleSwitch сохраняет вариант caption.',
+      },
+      source: {
+        code: `<template>
+  <div style="display: grid; gap: var(--p-dimension-space-300)">
+    <ExtraToggleSwitch v-model="values.base" label="Label" caption="Caption" severity-caption="base" />
+    <ExtraToggleSwitch v-model="values.info" label="Label" caption="Caption" severity-caption="info" />
+    <ExtraToggleSwitch v-model="values.success" label="Label" caption="Caption" severity-caption="success" />
+    <ExtraToggleSwitch v-model="values.warning" label="Label" caption="Caption" severity-caption="warning" />
+    <ExtraToggleSwitch v-model="values.danger" label="Label" caption="Caption" severity-caption="danger" />
+  </div>
+</template>`,
+      },
+    },
+  },
+};
