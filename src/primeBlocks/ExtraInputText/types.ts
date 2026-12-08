@@ -1,4 +1,4 @@
-export type ExtraInputTextLabelPosition = 'default' | 'float';
+export type ExtraInputTextLabelPosition = 'default' | 'float' | 'left';
 
 export type ExtraInputTextSize = 'sm' | 'base' | 'lg' | 'xlg';
 

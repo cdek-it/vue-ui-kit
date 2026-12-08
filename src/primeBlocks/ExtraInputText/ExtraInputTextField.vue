@@ -100,12 +100,16 @@ const onClear = () => {
       var(--extra-inputtext-line-height) + 2 * var(--extra-inputtext-padding-y) +
         2 * var(--p-inputtext-border-width)
     );
+    // Показывать многоточие, когда значение не помещается в поле.
+    text-overflow: ellipsis;
   }
 
-  // Prime has no base typography tokens. Read the current export's base mode;
-  // size-specific component tokens remain authoritative for sm, lg and xlg.
-  &--base :deep(.p-inputtext) {
-    font-size: var(--p-sizing-base-form-font-size);
+  // Base-поле использует текст 16/20. У PrimeVue нет отдельных
+  // component-токенов для базовой типографики InputText.
+  &--base {
+    :deep(.p-inputtext) {
+      font-size: var(--p-fonts-font-size-300);
+    }
   }
 
   &--sm {
