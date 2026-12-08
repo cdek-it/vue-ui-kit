@@ -26,7 +26,9 @@ function renderSource(_, { args }) {
       return [attribute];
     }
     if (value === false) {
-      return name === 'clearable' ? [':clearable="false"'] : [];
+      return name === 'clearable' || name === 'showCaptionIcon'
+        ? [`:${attribute}="false"`]
+        : [];
     }
 
     const escaped = value
@@ -45,6 +47,7 @@ function renderDocs() {
     ['Disabled', Disabled],
     ['Readonly', Readonly],
     ['Invalid', Invalid],
+    ['Caption severity', CaptionSeverity],
     ['FloatLabel', FloatLabel],
     ['FloatLabel + Invalid', FloatLabelInvalid],
     ['Sizes', Sizes],
@@ -195,6 +198,31 @@ const meta = {
         type: { summary: 'string' },
       },
     },
+    severityCaption: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      type: {
+        name: 'enum',
+        value: ['base', 'success', 'warning', 'danger', 'info'],
+      },
+      description: 'Тип пояснения под полем',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'base' },
+        type: {
+          summary: "'base' | 'success' | 'warning' | 'danger' | 'info'",
+        },
+      },
+    },
+    showCaptionIcon: {
+      control: 'boolean',
+      description: 'Показывает иконку в стандартном caption',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'true' },
+        type: { summary: 'boolean' },
+      },
+    },
     info: {
       control: 'text',
       description: 'Дополнительная информация в tooltip иконки',
@@ -263,6 +291,42 @@ export const FloatLabelInvalid = {
     'Сценарий `label-position="float"` с невалидным состоянием.'
   ),
 };
+
+export const CaptionSeverity = {
+  name: 'Caption severity',
+  render: () => ({
+    components: { ExtraInputText },
+    setup: () => ({
+      variants: ['base', 'info', 'success', 'warning', 'danger'],
+    }),
+    template: `
+      <div style="display: grid; gap: 1rem">
+        <ExtraInputText v-for="variant in variants" :key="variant"
+          label="Label" caption="Caption" :severity-caption="variant" />
+      </div>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Типы пояснения: base, info, success, warning, danger. showCaptionIcon управляет иконкой; invalid принудительно использует danger.',
+      },
+      source: {
+        code: `<template>
+  <div style="display: grid; gap: 1rem">
+    <ExtraInputText label="Label" caption="Caption" severity-caption="base" />
+    <ExtraInputText label="Label" caption="Caption" severity-caption="info" />
+    <ExtraInputText label="Label" caption="Caption" severity-caption="success" />
+    <ExtraInputText label="Label" caption="Caption" severity-caption="warning" />
+    <ExtraInputText label="Label" caption="Caption" severity-caption="danger" />
+  </div>
+</template>`,
+      },
+    },
+  },
+};
+
 const sizes = ['sm', 'base', 'lg', 'xlg'];
 
 export const Sizes = {
