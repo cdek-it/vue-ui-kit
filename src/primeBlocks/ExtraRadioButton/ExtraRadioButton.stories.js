@@ -1,9 +1,102 @@
+import { createElement, Fragment } from 'react';
+import {
+  Controls,
+  Description,
+  Primary,
+  Stories,
+  Title,
+} from '@storybook/addon-docs/blocks';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 import { computed, getCurrentInstance, ref, watch } from 'vue';
 import ExtraRadioButton from './ExtraRadioButton.vue';
 
 let previewCount = 0;
+const deliveryOptions = [
+  { value: 'courier' },
+  { value: 'pickup', label: 'Самовывоз', caption: 'Из пункта выдачи' },
+  { value: 'locker', label: 'Постамат', caption: 'Из ячейки самообслуживания' },
+];
+const sourceProps = [
+  'label',
+  'labelPosition',
+  'caption',
+  'value',
+  'required',
+  'name',
+  'ariaLabel',
+  'ariaLabelledBy',
+  'autofocus',
+  'tabindex',
+  'disabled',
+  'invalid',
+];
+
+function renderRadio(props) {
+  const attributes = sourceProps.flatMap((name) => {
+    const value = props[name];
+    if (value === undefined || (value === false && name !== 'value')) {
+      return [];
+    }
+    const attr = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    if (value === true && name !== 'value') {
+      return [attr];
+    }
+    const text = (typeof value === 'string' ? value : JSON.stringify(value))
+      .replaceAll('&', '&amp;')
+      .replaceAll('"', '&quot;')
+      .replaceAll('<', '&lt;');
+    return [`${typeof value === 'string' ? '' : ':'}${attr}="${text}"`];
+  });
+  return `<ExtraRadioButton v-model="selected" ${attributes.join(' ')} />`;
+}
+
+function renderSource(_, { args, parameters }) {
+  const selected = JSON.stringify(args.modelValue ?? null).replaceAll(
+    '<',
+    '\\u003c'
+  );
+  const template = parameters.radioGroup
+    ? [
+        '<div role="radiogroup" aria-label="Способ доставки">',
+        ...deliveryOptions.map(
+          (option) =>
+            `  ${renderRadio({
+              name: args.name,
+              labelPosition: args.labelPosition,
+              disabled: args.disabled,
+              invalid: args.invalid,
+              required: args.required,
+              label: args.label,
+              ...option,
+            })}`
+        ),
+        '</div>',
+      ].join('\n')
+    : renderRadio(args);
+  return `<script setup>
+import { ref } from 'vue';
+import { ExtraRadioButton } from '@cdek-it/vue-ui-kit';
+
+const selected = ref(${selected});
+</script>
+
+<template>
+${template}
+</template>`;
+}
+
+function renderDocs() {
+  return createElement(
+    Fragment,
+    null,
+    createElement(Title),
+    createElement(Description, { of: 'meta' }),
+    createElement(Primary),
+    createElement(Controls, { of: Default }),
+    createElement(Stories, { includePrimary: false })
+  );
+}
 
 function setPreviewIdPrefix() {
   // Docs монтирует несколько Vue-приложений в одном документе.
@@ -28,6 +121,8 @@ export default {
   },
   parameters: {
     docs: {
+      page: renderDocs,
+      source: { type: 'dynamic', language: 'html', transform: renderSource },
       description: {
         component:
           'Радиокнопка для выбора одного варианта. Опции группы используют общий `name` и `v-model`.\n\n`import { ExtraRadioButton } from "@cdek-it/vue-ui-kit"`',
@@ -53,6 +148,7 @@ export default {
 
 export const Default = {
   args: { modelValue: 'courier', name: 'delivery' },
+  parameters: { radioGroup: true },
   argTypes: {
     value: { control: false },
     modelValue: {
@@ -93,6 +189,7 @@ export const Default = {
         }));
         return {
           args,
+          deliveryOptions,
           missingChoice,
           optionArgs,
           selected,
@@ -105,11 +202,9 @@ export const Default = {
             :aria-required="args.required || undefined" :aria-invalid="missingChoice || undefined"
             style="display: grid; justify-items: start; gap: var(--p-dimension-space-300)">
             <span v-if="args.required">Способ доставки <span aria-hidden="true">*</span></span>
-            <ExtraRadioButton v-model="selected" v-bind="optionArgs" :label="args.label" value="courier" />
-            <ExtraRadioButton v-model="selected" v-bind="optionArgs" label="Самовывоз" value="pickup"
-              caption="Из пункта выдачи" />
-            <ExtraRadioButton v-model="selected" v-bind="optionArgs" label="Постамат" value="locker"
-              caption="Из ячейки самообслуживания" />
+            <ExtraRadioButton v-for="option in deliveryOptions" :key="option.value"
+              v-model="selected" v-bind="optionArgs" :value="option.value"
+              :label="option.label ?? args.label" :caption="option.caption" />
             <span v-if="missingChoice" role="alert">Выберите способ доставки.</span>
             <button v-if="args.required" type="submit">Продолжить</button>
           </div>
