@@ -7,7 +7,7 @@ import {
   Title,
 } from '@storybook/addon-docs/blocks';
 import { IftaLabel } from 'primevue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useArgs } from 'storybook/preview-api';
 import ExtraSelect from './ExtraSelect.vue';
 import { basicSelectArgs, selectSpec } from './spec';
@@ -84,6 +84,7 @@ const argTypes = {
 const controlProps = Object.keys(argTypes).filter(
   (key) => argTypes[key].table?.category !== 'Events'
 );
+const sizes = ['small', 'base', 'large', 'xlarge'];
 
 function escape(text) {
   return text
@@ -93,6 +94,11 @@ function escape(text) {
 }
 
 function renderSource(_, { args, id, parameters }) {
+  if (parameters?.selectSizes) {
+    return sizes
+      .map((size) => renderSource('', { args: { ...args, size }, id }))
+      .join('\n\n');
+  }
   const values = controlProps.flatMap((name) => {
     const value = args[name];
     const isBooleanProp = argTypes[name].control === 'boolean';
@@ -127,6 +133,9 @@ function renderSelect(args, { id, parameters }) {
   const form = parameters.selectForm;
   const input = `<ExtraSelect
     v-bind="args"
+    :model-value="value"
+    :invalid="form && submitted ? value == null : args.invalid"
+    :caption="form && submitted && value == null ? 'Выберите город.' : args.caption"
     :id="id"
     :aria-labelledby="ifta ? id + '-label' : args.ariaLabelledBy"
     @update:model-value="updateValue"
@@ -135,15 +144,26 @@ function renderSelect(args, { id, parameters }) {
     components: { ExtraSelect, IftaLabel },
     setup() {
       const submitted = ref(false);
+      const value = ref(args.modelValue);
+      watch(
+        () => args.modelValue,
+        (modelValue) => {
+          value.value = modelValue;
+        }
+      );
       return {
         args,
         id,
         ifta,
+        form,
+        submitted,
+        value,
         submit() {
           submitted.value = true;
-          updateArgs({ invalid: args.modelValue == null });
+          updateArgs({ invalid: value.value == null });
         },
         updateValue(modelValue) {
+          value.value = modelValue;
           updateArgs({
             modelValue,
             ...(submitted.value ? { invalid: modelValue == null } : {}),
@@ -223,7 +243,27 @@ export const Ifta = {
   args: { label: '', modelValue: basicSelectArgs.options[0], fluid: true },
   parameters: { selectIftaLabel: true },
 };
-export const Sizes = { args: { size: 'large' } };
+export const Sizes = {
+  render: (args) => ({
+    components: { ExtraSelect },
+    setup() {
+      const values = ref(
+        Object.fromEntries(sizes.map((size) => [size, args.modelValue]))
+      );
+      return { args, sizes, values };
+    },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div v-for="size in sizes" :key="size" style="display: grid; grid-template-columns: 4rem minmax(0, 1fr); place-items: start; gap: 16px;">
+          <code aria-hidden="true">{{ size }}</code>
+          <ExtraSelect v-bind="args" v-model="values[size]" :size="size"
+            :aria-label="[args.label, size].filter(Boolean).join(' ')" />
+        </div>
+      </div>
+    `,
+  }),
+  parameters: { selectSizes: true, controls: { disable: true } },
+};
 export const Fluid = { args: { fluid: true } };
 export const Filled = {
   args: { variant: 'filled', modelValue: basicSelectArgs.options[0] },
