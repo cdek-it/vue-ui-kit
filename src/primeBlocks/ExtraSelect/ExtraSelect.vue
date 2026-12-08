@@ -415,14 +415,28 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
   transform: translateY(-50%);
   color: var(--p-floatlabel-color);
   pointer-events: none;
+  transition-property: inset-block-start, transform, font-size;
+  transition-duration: var(--p-floatlabel-transition-duration);
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extra-select__label--float {
+    transition: none;
+  }
 }
 
 .extra-select__label--float .extra-select__info {
   pointer-events: auto;
 }
 
-.extra-select__label--raised {
-  inset-block-start: var(--p-floatlabel-in-active-top);
+.extra-select__label--raised,
+.extra-select__field--float:focus-within .extra-select__label--float,
+.extra-select__field--float:has(> .extra-select__input.p-select-open)
+  .extra-select__label--float {
+  inset-block-start: calc(
+    var(--p-floatlabel-in-active-top) - var(--p-select-border-width)
+  );
   transform: none;
   font-size: var(--p-floatlabel-active-font-size);
 }
