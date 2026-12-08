@@ -7,7 +7,7 @@ export type ExtraToggleSwitchCaptionSeverity =
 
 export interface ExtraToggleSwitchProps {
   label?: string;
-  labelPosition?: 'default' | 'left';
+  labelPosition?: 'left' | 'right';
   caption?: string;
   severityCaption?: ExtraToggleSwitchCaptionSeverity;
   showCaptionIcon?: boolean;

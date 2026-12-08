@@ -15,6 +15,7 @@ import type {
 } from './types';
 
 const props = withDefaults(defineProps<ExtraToggleSwitchProps>(), {
+  labelPosition: 'right',
   severityCaption: 'base',
   showCaptionIcon: true,
 });

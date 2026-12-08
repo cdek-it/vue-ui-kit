@@ -16,7 +16,7 @@ let nextPreviewId = 0;
 const argTypes = {
   modelValue: { control: 'boolean', description: 'Состояние переключателя' },
   label: { control: 'text', description: 'Текст названия поля.' },
-  labelPosition: { control: 'inline-radio', options: ['default', 'left'] },
+  labelPosition: { control: 'inline-radio', options: ['left', 'right'] },
   caption: { control: 'text', description: 'Пояснение под подписью.' },
   severityCaption: {
     control: 'select',
