@@ -161,9 +161,10 @@ function Render() {
   gap: var(--p-dimension-space-50);
 }
 
-/* Design conflict DTC-TABS-001: линия списка в макете 2 px, в экспорте 1 px. */
-.extra-tabs :deep(.p-tablist-tab-list) {
-  border-block-end-width: var(--p-dimension-border-width-200);
+/* Стрелки PrimeVue позиционируются поверх списка. Вынесем область прокрутки
+   за их границы, чтобы стрелки не перекрывали текст вкладок. */
+.extra-tabs :deep(.p-tablist:has(> .p-tablist-nav-button)) {
+  padding-inline: var(--p-tabs-nav-button-width);
 }
 
 .extra-tabs :deep(.p-tab) {
