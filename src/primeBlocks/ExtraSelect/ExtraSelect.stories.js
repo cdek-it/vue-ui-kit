@@ -40,6 +40,19 @@ const argTypes = {
   },
   placeholder: { control: 'text', description: 'Текст пустого поля.' },
   caption: { control: 'text', description: 'Пояснение под полем.' },
+  severityCaption: {
+    control: 'select',
+    options: ['base', 'success', 'warning', 'danger', 'info'],
+    type: {
+      name: 'enum',
+      value: ['base', 'success', 'warning', 'danger', 'info'],
+    },
+    description: 'Тип пояснения под полем.',
+  },
+  showCaptionIcon: {
+    control: 'boolean',
+    description: 'Показывать иконку в пояснении.',
+  },
   info: { control: 'text', description: 'Текст подсказки у метки.' },
   size: {
     control: 'select',
@@ -207,10 +220,19 @@ const longOption = {
   code: 'spb-vo',
 };
 export const AutoResize = {
+  name: 'Long value (ellipsis)',
   args: {
     label: 'Город',
     options: [...basicSelectArgs.options, longOption],
     modelValue: longOption,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Длинное значение обрезается многоточием в пределах ширины поля; полное значение доступно при фокусе и в открытом списке.',
+      },
+    },
   },
 };
 export const FloatLabel = {
@@ -282,3 +304,40 @@ export const Grouped = {
 
 export const Filter = { args: { showFilter: true, optionValue: 'code' } };
 export const Editable = { args: { editable: true, optionValue: 'code' } };
+
+export const CaptionSeverity = {
+  name: 'Caption severity',
+  render: () => ({
+    components: { ExtraSelect },
+    setup: () => ({
+      variants: ['base', 'info', 'success', 'warning', 'danger'],
+      options: basicSelectArgs.options,
+    }),
+    template: `
+      <div style="display: grid; gap: 1rem">
+        <ExtraSelect v-for="variant in variants" :key="variant"
+          label="Label" caption="Caption" :severity-caption="variant"
+          :options="options" />
+      </div>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Типы пояснения: base, info, success, warning, danger. showCaptionIcon управляет иконкой.',
+      },
+      source: {
+        code: `<template>
+  <div style="display: grid; gap: 1rem">
+    <ExtraSelect label="Label" caption="Caption" severity-caption="base" :options="options" />
+    <ExtraSelect label="Label" caption="Caption" severity-caption="info" :options="options" />
+    <ExtraSelect label="Label" caption="Caption" severity-caption="success" :options="options" />
+    <ExtraSelect label="Label" caption="Caption" severity-caption="warning" :options="options" />
+    <ExtraSelect label="Label" caption="Caption" severity-caption="danger" :options="options" />
+  </div>
+</template>`,
+      },
+    },
+  },
+};

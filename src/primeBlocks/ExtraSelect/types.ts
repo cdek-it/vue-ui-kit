@@ -2,6 +2,13 @@ export type ExtraSelectLabelPosition = 'top' | 'left';
 
 export type ExtraSelectSize = 'small' | 'base' | 'large' | 'xlarge';
 
+export type ExtraSelectCaptionSeverity =
+  | 'base'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info';
+
 export interface ExtraSelectOption {
   name: string;
   code: string | number;
@@ -38,6 +45,8 @@ export interface ExtraSelectProps {
   showFilter?: boolean;
   editable?: boolean;
   caption?: string;
+  severityCaption?: ExtraSelectCaptionSeverity;
+  showCaptionIcon?: boolean;
   info?: string;
   size?: ExtraSelectSize;
   disabled?: boolean;
