@@ -85,8 +85,18 @@ function onChange(originalEvent: Event) {
 <style scoped>
 .extra-toggle-switch {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--p-dimension-space-350);
+}
+
+/* Строка с подписью занимает ширину формы, как в Figma; один switch остаётся по контенту. */
+.extra-toggle-switch:has(.extra-toggle-switch__copy) {
+  inline-size: 100%;
+}
+
+/* Длинная подпись не должна сжимать сам переключатель. */
+.extra-toggle-switch :deep(.p-toggleswitch) {
+  flex: none;
 }
 
 .extra-toggle-switch--left {
@@ -97,6 +107,7 @@ function onChange(originalEvent: Event) {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
+  padding-block-start: var(--p-dimension-space-50);
   overflow-wrap: anywhere;
 }
 
