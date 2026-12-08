@@ -9,7 +9,10 @@ import {
 } from 'vue';
 import {
   IconAlertCircle,
+  IconAlertTriangle,
   IconChevronDown,
+  IconCircleCheck,
+  IconCircleX,
   IconInfoCircle,
   IconLoader2,
   IconX,
@@ -35,6 +38,8 @@ const props = withDefaults(defineProps<ExtraSelectProps>(), {
   appendTo: 'body',
   checkmarkIcon: 'ti ti-check',
   size: 'base',
+  severityCaption: 'base',
+  showCaptionIcon: true,
 });
 
 const emit = defineEmits<{
@@ -61,6 +66,23 @@ const id = computed(
 );
 const labelId = computed(() => `${id.value}-label`);
 const captionId = computed(() => `${id.value}-caption`);
+const captionSeverity = computed(() =>
+  props.invalid ? 'danger' : props.severityCaption
+);
+const captionIcon = computed(() => {
+  switch (captionSeverity.value) {
+    case 'info':
+      return IconInfoCircle;
+    case 'success':
+      return IconCircleCheck;
+    case 'warning':
+      return IconAlertTriangle;
+    case 'danger':
+      return IconCircleX;
+    default:
+      return IconAlertCircle;
+  }
+});
 const labelledBy = computed(
   () =>
     props.ariaLabelledBy ??
@@ -304,9 +326,12 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
       v-if="caption"
       :id="captionId"
       class="extra-select__caption"
-      :class="{ 'extra-select__caption--invalid': invalid }"
+      :class="[
+        `extra-select__caption--${captionSeverity}`,
+        { 'extra-select__caption--invalid': invalid },
+      ]"
     >
-      <IconAlertCircle aria-hidden="true" />
+      <component :is="captionIcon" v-if="showCaptionIcon" aria-hidden="true" />
       {{ caption }}
     </span>
   </div>
@@ -363,6 +388,22 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
   color: var(--p-color-fg-muted);
 }
 
+.extra-select__caption--info {
+  color: var(--p-color-fg-status-info-default);
+}
+
+.extra-select__caption--success {
+  color: var(--p-color-fg-status-success-default);
+}
+
+.extra-select__caption--warning {
+  color: var(--p-color-fg-status-warning-default);
+}
+
+.extra-select__caption--danger {
+  color: var(--p-color-fg-status-danger-default);
+}
+
 .extra-select__caption--invalid {
   color: var(--p-color-fg-status-danger-default);
 }
@@ -371,8 +412,8 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
 .extra-select__info svg {
   display: block;
   flex: none;
-  inline-size: var(--p-dimension-size-350);
-  block-size: var(--p-dimension-size-350);
+  inline-size: var(--p-dimension-size-400);
+  block-size: var(--p-dimension-size-400);
 }
 
 .extra-select__info {
@@ -419,6 +460,13 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
   align-items: center;
   border-width: var(--p-select-border-width);
   font-family: var(--p-fonts-font-family-base);
+  /* Ширина поля фиксируется по макету; длинное значение обрезается многоточием. */
+  inline-size: var(--p-dimension-size-1600);
+  max-inline-size: 100%;
+}
+
+.extra-select--fluid .extra-select__input {
+  inline-size: 100%;
 }
 
 .extra-select__input :deep(.p-select-label) {

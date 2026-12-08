@@ -19,6 +19,8 @@ const options: ExtraSelectOption[] = [
 export const basicSelectArgs: ExtraSelectProps = {
   label: 'Label',
   caption: 'Caption',
+  severityCaption: 'base',
+  showCaptionIcon: true,
   placeholder: 'Placeholder',
   labelPosition: 'top',
   size: 'base',
