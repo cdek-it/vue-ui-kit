@@ -2,6 +2,7 @@
 import {
   computed,
   onMounted,
+  ref,
   useAttrs,
   useId,
   useTemplateRef,
@@ -55,6 +56,18 @@ defineSlots<
   >
 >();
 const field = useTemplateRef<HTMLElement>('field');
+const hasNavigatedOptions = ref(false);
+
+function trackOptionNavigation(event: KeyboardEvent) {
+  if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+    hasNavigatedOptions.value = true;
+  }
+}
+
+function onOverlayHide() {
+  hasNavigatedOptions.value = false;
+  emit('hide');
+}
 const autoId = useId();
 const id = computed(
   () => props.inputId ?? (typeof attrs.id === 'string' ? attrs.id : autoId)
@@ -230,15 +243,21 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
             'aria-describedby': caption ? captionId : undefined,
           },
           overlay: {
-            class: ['extra-select__overlay', `extra-select__overlay--${size}`],
+            class: [
+              'extra-select__overlay',
+              `extra-select__overlay--${size}`,
+              { 'extra-select__overlay--navigated': hasNavigatedOptions },
+            ],
+            onKeydownCapture: trackOptionNavigation,
           },
         }"
         @click.capture="preventReadonly"
         @keydown.capture="preventReadonly"
+        @keydown="trackOptionNavigation"
         @update:model-value="emit('update:modelValue', $event)"
         @change="emit('change', $event)"
         @show="emit('show')"
-        @hide="emit('hide')"
+        @hide="onOverlayHide"
         @filter="
           emit('filter', {
             filter: $event.value,
@@ -427,10 +446,8 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
   line-height: var(--extra-select-line-height);
 }
 
-.extra-select__input--base :deep(.p-select-label) {
-  font-size: var(--p-fonts-font-size-200);
-  /* Design conflict DTC-SELECT-001: вертикальный отступ базового поля. */
-  padding-block: var(--p-dimension-space-300);
+.extra-select__input--base {
+  --extra-select-line-height: var(--p-sizing-base-form-line-height);
 }
 
 .extra-select__input--large,
@@ -546,6 +563,16 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
   line-height: var(--p-fonts-line-height-300);
 }
 
+:global(.extra-select__overlay--base .p-select-filter) {
+  block-size: calc(
+    var(--p-sizing-base-form-line-height) + 2 * var(--p-select-padding-y) + 2 *
+      var(--p-select-border-width)
+  );
+  padding-block: var(--p-select-padding-y);
+  font-size: var(--p-sizing-base-form-font-size);
+  line-height: var(--p-sizing-base-form-line-height);
+}
+
 :global(.extra-select__overlay--large .p-select-filter) {
   block-size: calc(
     var(--p-sizing-large-form-line-height) + 2 *
@@ -630,8 +657,14 @@ function clear(event: MouseEvent, callback: (event: Event) => void) {
       )
   ) {
   background: var(--p-select-option-selected-background);
-  /* При открытии PrimeVue фокусирует выбранную опцию — не показываем кольцо
-     на активном пункте, пока пользователь не начнёт навигацию. */
+}
+
+/* PrimeVue помечает выбранную опцию при открытии списка. Показываем её кольцо
+   после клавиатурной навигации. */
+:global(
+    .extra-select__overlay:not(.extra-select__overlay--navigated)
+      .p-select-option.p-focus[aria-selected='true']
+  ) {
   box-shadow: none;
 }
 </style>
