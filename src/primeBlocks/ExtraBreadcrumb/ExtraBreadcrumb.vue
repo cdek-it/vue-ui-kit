@@ -86,7 +86,6 @@ const currentItem = computed(() => model.value.at(-1) ?? home.value);
 }
 
 .extra-breadcrumb :deep(.p-breadcrumb-item-link) {
-  gap: var(--p-breadcrumb-item-gap);
   padding: var(--p-breadcrumb-ext-item-padding);
 }
 
