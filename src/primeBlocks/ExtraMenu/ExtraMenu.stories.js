@@ -11,7 +11,8 @@ export default {
     docs: {
       description: {
         component:
-          'Меню действий и навигации. Может отображаться на странице или открываться у триггера.',
+          'Меню действий и навигации. Может отображаться на странице или открываться у триггера.\n\n' +
+          '[Макет Menu в Figma](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=24043-18237&m=dev)',
       },
     },
   },
