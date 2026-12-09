@@ -82,7 +82,8 @@ function example(tabs, controlled = false) {
 }
 
 export default {
-  title: 'Prime Blocks/ExtraTabs',
+  title: 'Extra/ExtraTabs',
+  id: 'prime-blocks-extratabs',
   component: ExtraTabs,
   subcomponents: { ExtraTabItem },
   tags: ['autodocs'],

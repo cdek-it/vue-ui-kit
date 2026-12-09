@@ -45,7 +45,8 @@ const DOC_ITEMS_FLAT = `[
 ]`;
 
 export default {
-  title: 'Prime/Menu/ExtraMenubar',
+  title: 'Extra/ExtraMenubar',
+  id: 'prime-menu-extramenubar',
   component: ExtraMenubar,
   parameters: {
     docs: {

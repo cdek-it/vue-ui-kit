@@ -194,7 +194,8 @@ function renderDocs() {
 const parameters = buildStoryParameters(selectSpec);
 
 export default {
-  title: 'Prime Blocks/ExtraSelect',
+  title: 'Extra/ExtraSelect',
+  id: 'prime-blocks-extraselect',
   component: ExtraSelect,
   tags: ['autodocs'],
   args: basicSelectArgs,

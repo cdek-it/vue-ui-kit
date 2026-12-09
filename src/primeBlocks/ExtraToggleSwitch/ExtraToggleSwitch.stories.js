@@ -89,7 +89,8 @@ function renderDocs() {
 }
 
 export default {
-  title: 'Prime Blocks/ExtraToggleSwitch',
+  title: 'Extra/ExtraToggleSwitch',
+  id: 'prime-blocks-extratoggleswitch',
   component: ExtraToggleSwitch,
   tags: ['autodocs'],
   args: storyArgs.Default,

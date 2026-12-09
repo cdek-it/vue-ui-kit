@@ -117,7 +117,8 @@ function setPreviewIdPrefix() {
 }
 
 export default {
-  title: 'Prime Blocks/ExtraRadioButton',
+  title: 'Extra/ExtraRadioButton',
+  id: 'prime-blocks-extraradiobutton',
   component: ExtraRadioButton,
   tags: ['autodocs'],
   args: {

@@ -6,7 +6,8 @@ import {
 import { ExtraPanelMenu } from '@/primeBlocks';
 
 export default {
-  title: 'Prime/Menu/ExtraPanelMenu',
+  title: 'Extra/ExtraPanelMenu',
+  id: 'prime-menu-extrapanelmenu',
   component: ExtraPanelMenu,
   argTypes: {
     showIcons: {

@@ -28,7 +28,8 @@ const argTypes = {
 };
 
 export default {
-  title: 'Prime Blocks/ExtraTag',
+  title: 'Extra/ExtraTag',
+  id: 'prime-blocks-extratag',
   component: ExtraTag,
   tags: ['autodocs'],
   args: storyArgs.Default,
