@@ -199,6 +199,34 @@ defineExpose({ show, hide, toggle });
   cursor: pointer;
 }
 
+/* Hover обычного пункта — focusBackground из Figma. */
+:global(
+    .extra-menu
+      .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus)
+      .p-menu-item-content:hover:not(:active)
+  ),
+:global(
+    .extra-menu
+      .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus)
+      .p-menu-item-content:hover:not(:active)
+      .p-menu-item-link
+  ),
+:global(
+    .extra-menu
+      .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus)
+      .p-menu-item-content:hover:not(:active)
+      .p-menu-item-label
+  ),
+:global(
+    .extra-menu
+      .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus)
+      .p-menu-item-content:hover:not(:active)
+      .p-menu-item-icon
+  ) {
+  background: var(--p-menu-item-focus-background);
+  color: var(--p-color-fg-default);
+}
+
 .extra-menu__text {
   display: flex;
   flex: 1;
@@ -229,9 +257,49 @@ defineExpose({ show, hide, toggle });
   color: var(--p-menu-ext-item-icon-active-color);
 }
 
+/* Hover выбранного/сфокусированного пункта совпадает с обычным hover. */
+:global(
+    .extra-menu
+      .p-menu-item:not(.p-disabled).p-menuitem-checked
+      > .p-menu-item-content:hover
+  ),
+:global(
+    .extra-menu
+      .p-menu-item:not(.p-disabled).p-focus
+      > .p-menu-item-content:hover
+  ) {
+  background: var(--p-menu-item-focus-background);
+}
+
+/* Нажатие: один pressedBackground из Figma для обычного и выбранного. */
+:global(
+    .extra-menu
+      .p-menu-list
+      .p-menu-item:not(.p-disabled)
+      > .p-menu-item-content:active
+  ) {
+  background: var(--p-menu-ext-item-pressed-background);
+  transition-duration: 0s;
+}
+
+:global(
+    .extra-menu
+      .p-menu-item:not(.p-disabled)
+      > .p-menu-item-content
+      > .p-menu-item-link:active
+  ) {
+  background: var(--p-menu-ext-item-pressed-background);
+}
+
+:global(.extra-menu .p-menu-separator) {
+  margin-block: var(--p-dimension-space-100);
+}
+
 :global(.extra-menu .p-menu-submenu-label) {
   font-family: var(--p-fonts-font-family-base);
   font-size: var(--p-fonts-font-size-100);
+  font-weight: var(--p-fonts-font-weight-regular);
   line-height: var(--p-fonts-line-height-200);
+  text-transform: none;
 }
 </style>
