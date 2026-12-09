@@ -51,7 +51,8 @@ function example(template, { custom = false, setup } = {}) {
 }
 
 export default {
-  title: 'Prime Blocks/ExtraBreadcrumb',
+  title: 'Extra/ExtraBreadcrumb',
+  id: 'prime-blocks-extrabreadcrumb',
   component: ExtraBreadcrumb,
   tags: ['autodocs'],
   args: { model: trail },
