@@ -37,9 +37,3 @@ npm run check:token-conflicts -- --remove-verified DTC-BUTTON-001
 | ID | JSON-путь | Текущий алиас | Алиас по Figma | Цвет до исправления | Цвет по Figma |
 | --- | --- | --- | --- | --- | --- |
 <!-- token-conflicts:end -->
-
-### Закрыто: DTC-BREADCRUMB-001 — кольцо фокуса
-
-- Закрыто 07.12.2026. `components.breadcrumb.item.focusRing.shadow` теперь `0 0 0 {dimension.focusRing.width} {color.border.neutral.focus}, 0 0 0 {dimension.borderWidth.100} {color.border.neutral.strong}`.
-- Локальная адаптация `box-shadow` из `ExtraBreadcrumb.vue` удалена. Проверено при 16 px и keyboard-focus (`:focus-visible`): light — `rgba(0,0,0,0.1) 0 0 0 2px, #cecfd2 0 0 0 1px`; dark — `rgba(255,255,255,0.1) 0 0 0 2px, #56595f 0 0 0 1px`; `outline-style: none`.
-- Изменение внесено в локальный экспорт; тот же путь нужно закрепить в источнике экспорта Figma, иначе следующий экспорт вернёт `none`.
