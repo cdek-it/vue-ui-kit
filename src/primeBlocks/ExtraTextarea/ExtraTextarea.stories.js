@@ -5,7 +5,8 @@ import { buildStoryParameters } from '../storybook/storyMeta';
 import { getFieldVisualCases } from '../storybook/visualAudit';
 
 export default {
-  title: 'Prime Blocks/ExtraTextarea',
+  title: 'Extra/ExtraTextarea',
+  id: 'prime-blocks-extratextarea',
   component: ExtraTextarea,
   tags: ['autodocs'],
   parameters: buildStoryParameters(extraTextareaSpec),

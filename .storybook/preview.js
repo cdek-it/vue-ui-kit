@@ -58,7 +58,7 @@ export const parameters = {
         'Intro',
         'Form',
         'Prime',
-        'Prime Blocks',
+        'Extra',
         'Ui kit',
         'Plugins',
         'Services',

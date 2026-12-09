@@ -71,7 +71,8 @@ function renderDocs() {
 
 const parameters = buildStoryParameters(extraInputTextSpec);
 const meta = {
-  title: 'Prime Blocks/ExtraInputText',
+  title: 'Extra/ExtraInputText',
+  id: 'prime-blocks-extrainputtext',
   component: ExtraInputText,
   tags: ['autodocs'],
   args: extraInputTextStoryArgs.Default,

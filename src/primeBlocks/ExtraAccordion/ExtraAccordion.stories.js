@@ -76,7 +76,8 @@ const renderSource = (_, { args, parameters }) => {
 };
 
 export default {
-  title: 'Prime Blocks/ExtraAccordion',
+  title: 'Extra/ExtraAccordion',
+  id: 'prime-blocks-extraaccordion',
   component: ExtraAccordion,
   subcomponents: { ExtraAccordionPanel },
   tags: ['autodocs'],

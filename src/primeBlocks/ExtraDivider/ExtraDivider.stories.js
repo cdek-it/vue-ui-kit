@@ -43,7 +43,8 @@ function example(template) {
 }
 
 export default {
-  title: 'Prime Blocks/ExtraDivider',
+  title: 'Extra/ExtraDivider',
+  id: 'prime-blocks-extradivider',
   component: ExtraDivider,
   tags: ['autodocs'],
   args: defaults,

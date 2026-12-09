@@ -32,7 +32,8 @@ const argTypes = {
 };
 
 export default {
-  title: 'Prime Blocks/ExtraProgressSpinner',
+  title: 'Extra/ExtraProgressSpinner',
+  id: 'prime-blocks-extraprogressspinner',
   component: ExtraProgressSpinner,
   tags: ['autodocs'],
   args: storyArgs.Default,

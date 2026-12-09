@@ -6,7 +6,8 @@ import {
 import { ExtraMegaMenu } from '@/primeBlocks';
 
 export default {
-  title: 'Prime/Menu/ExtraMegaMenu',
+  title: 'Extra/ExtraMegaMenu',
+  id: 'prime-menu-extramegamenu',
   component: ExtraMegaMenu,
   parameters: {
     docs: {

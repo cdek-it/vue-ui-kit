@@ -14,7 +14,8 @@ import {
 } from './ExtraToast.template';
 
 const meta = {
-  title: 'Prime/Messages/ExtraToast',
+  title: 'Extra/ExtraToast',
+  id: 'prime-messages-extratoast',
   component: ExtraToast,
   tags: ['autodocs'],
   parameters: buildStoryParameters(extraToastSpec),

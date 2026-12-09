@@ -25,7 +25,8 @@ const renderSource = (_, { args }) => {
 };
 
 export default {
-  title: 'Prime Blocks/ExtraBadge',
+  title: 'Extra/ExtraBadge',
+  id: 'prime-blocks-extrabadge',
   component: ExtraBadge,
   tags: ['autodocs'],
   args: defaultArgs,

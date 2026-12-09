@@ -2,7 +2,8 @@ import { ref } from 'vue';
 import { ExtraButton, ExtraMenu } from '@/primeBlocks';
 
 export default {
-  title: 'Prime/Menu/Menu',
+  title: 'Extra/ExtraMenu',
+  id: 'prime-menu-menu',
   component: ExtraMenu,
   tags: ['autodocs'],
   parameters: {
