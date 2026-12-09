@@ -17,7 +17,7 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ExtraInputTextProps>(), {
   clearable: true,
   labelPosition: 'default',
-  severityCaption: 'base',
+  captionSeverity: 'base',
   showCaptionIcon: true,
 });
 
@@ -38,7 +38,7 @@ const isInvalid = computed(
 );
 
 const captionSeverity = computed(() =>
-  isInvalid.value ? 'danger' : props.severityCaption
+  isInvalid.value ? 'danger' : props.captionSeverity
 );
 
 const captionIcon = computed(() => {
@@ -155,12 +155,15 @@ defineEmits<{
         ]"
       >
         <slot name="caption">
-          <component
-            :is="captionIcon"
-            v-if="showCaptionIcon"
-            class="extra-inputtext__caption-icon"
-            aria-hidden="true"
-          />
+          <template v-if="showCaptionIcon">
+            <slot name="captionIcon">
+              <component
+                :is="captionIcon"
+                class="extra-inputtext__caption-icon"
+                aria-hidden="true"
+              />
+            </slot>
+          </template>
           <span>{{ caption }}</span>
         </slot>
       </span>

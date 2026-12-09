@@ -47,7 +47,10 @@ function renderDocs() {
     ['Disabled', Disabled],
     ['Readonly', Readonly],
     ['Invalid', Invalid],
+    ['Invalid + focus', InvalidFocus],
     ['Caption severity', CaptionSeverity],
+    ['Caption icon', CaptionIcon],
+    ['Caption icon hidden', CaptionIconHidden],
     ['FloatLabel', FloatLabel],
     ['FloatLabel + Invalid', FloatLabelInvalid],
     ['Sizes', Sizes],
@@ -198,7 +201,7 @@ const meta = {
         type: { summary: 'string' },
       },
     },
-    severityCaption: {
+    captionSeverity: {
       control: 'select',
       options: ['base', 'success', 'warning', 'danger', 'info'],
       type: {
@@ -302,7 +305,7 @@ export const CaptionSeverity = {
     template: `
       <div style="display: grid; gap: 1rem">
         <ExtraInputText v-for="variant in variants" :key="variant"
-          label="Label" caption="Caption" :severity-caption="variant" />
+          label="Label" caption="Caption" :caption-severity="variant" />
       </div>
     `,
   }),
@@ -315,16 +318,66 @@ export const CaptionSeverity = {
       source: {
         code: `<template>
   <div style="display: grid; gap: 1rem">
-    <ExtraInputText label="Label" caption="Caption" severity-caption="base" />
-    <ExtraInputText label="Label" caption="Caption" severity-caption="info" />
-    <ExtraInputText label="Label" caption="Caption" severity-caption="success" />
-    <ExtraInputText label="Label" caption="Caption" severity-caption="warning" />
-    <ExtraInputText label="Label" caption="Caption" severity-caption="danger" />
+    <ExtraInputText label="Label" caption="Caption" caption-severity="base" />
+    <ExtraInputText label="Label" caption="Caption" caption-severity="info" />
+    <ExtraInputText label="Label" caption="Caption" caption-severity="success" />
+    <ExtraInputText label="Label" caption="Caption" caption-severity="warning" />
+    <ExtraInputText label="Label" caption="Caption" caption-severity="danger" />
   </div>
 </template>`,
       },
     },
   },
+};
+
+export const CaptionIcon = {
+  name: 'Caption icon',
+  render: () => ({
+    components: { ExtraInputText },
+    template: `
+      <ExtraInputText label="Label" caption="Caption" caption-severity="info">
+        <template #captionIcon>
+          <span class="ti ti-star" aria-hidden="true" />
+        </template>
+      </ExtraInputText>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Кастомная иконка через #captionIcon; текст берётся из caption, цвет — из captionSeverity.',
+      },
+      source: {
+        code: `<template>
+  <ExtraInputText label="Label" caption="Caption" caption-severity="info">
+    <template #captionIcon>
+      <span class="ti ti-star" aria-hidden="true" />
+    </template>
+  </ExtraInputText>
+</template>`,
+      },
+    },
+  },
+};
+
+export const CaptionIconHidden = {
+  name: 'Caption icon hidden',
+  args: { showCaptionIcon: false },
+  parameters: describeStory(
+    'showCaptionIcon=false скрывает и штатную, и кастомную иконку.'
+  ),
+};
+
+export const InvalidFocus = {
+  name: 'Invalid + focus',
+  args: extraInputTextStoryArgs.Invalid,
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector('input')?.focus();
+  },
+  parameters: describeStory(
+    'Invalid при фокусе: danger-кольцо и caption остаются видимыми.'
+  ),
 };
 
 const sizes = ['sm', 'base', 'lg', 'xlg'];

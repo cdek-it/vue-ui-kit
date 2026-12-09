@@ -16,7 +16,7 @@ export interface ExtraInputTextSpecProps {
   labelPosition?: ExtraInputTextLabelPosition;
   clearable?: boolean;
   caption?: string;
-  severityCaption?: ExtraInputTextCaptionSeverity;
+  captionSeverity?: ExtraInputTextCaptionSeverity;
   showCaptionIcon?: boolean;
   info?: string;
   size?: ExtraInputTextSize;
