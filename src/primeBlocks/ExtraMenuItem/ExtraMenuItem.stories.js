@@ -1,7 +1,8 @@
 import ExtraMenuItem from './ExtraMenuItem.vue';
 
 export default {
-  title: 'Prime Blocks/ExtraMenuItem',
+  title: 'Extra/ExtraMenuItem',
+  id: 'prime-blocks-extramenuitem',
   component: ExtraMenuItem,
   tags: ['autodocs'],
   parameters: {

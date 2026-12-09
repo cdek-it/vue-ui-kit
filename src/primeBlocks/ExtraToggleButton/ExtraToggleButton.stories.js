@@ -5,7 +5,8 @@ import { buildStoryParameters } from '../storybook/storyMeta';
 import { getToggleVisualCases } from '../storybook/visualAudit';
 
 const meta = {
-  title: 'Prime Blocks/ExtraToggleButton',
+  title: 'Extra/ExtraToggleButton',
+  id: 'prime-blocks-extratogglebutton',
   component: ExtraToggleButton,
   tags: ['autodocs'],
   parameters: buildStoryParameters(extraToggleButtonSpec),

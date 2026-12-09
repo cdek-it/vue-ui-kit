@@ -7,7 +7,8 @@ import {
 } from './ExtraButton.template';
 
 const meta = {
-  title: 'Prime Blocks/ExtraButton',
+  title: 'Extra/ExtraButton',
+  id: 'prime-blocks-extrabutton',
   component: ExtraButton,
   tags: ['autodocs'],
   parameters: {

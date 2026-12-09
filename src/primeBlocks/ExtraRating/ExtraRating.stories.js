@@ -118,7 +118,8 @@ function renderSource(_, { args }) {
 }
 
 export default {
-  title: 'Prime Blocks/ExtraRating',
+  title: 'Extra/ExtraRating',
+  id: 'prime-blocks-extrarating',
   component: ExtraRating,
   tags: ['autodocs'],
   args: storyArgs.Default,

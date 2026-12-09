@@ -52,7 +52,8 @@ function renderSource(_, { args }) {
 }
 
 export default {
-  title: 'Prime Blocks/ExtraCheckbox',
+  title: 'Extra/ExtraCheckbox',
+  id: 'prime-blocks-extracheckbox',
   component: ExtraCheckbox,
   tags: ['autodocs'],
   args: storyArgs.Default,
