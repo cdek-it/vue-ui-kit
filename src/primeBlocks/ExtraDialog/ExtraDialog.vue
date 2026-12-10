@@ -99,4 +99,14 @@ function onShow() {
 :global(.extra-dialog--xlg.p-dialog:not(.p-dialog-maximized)) {
   width: var(--p-sizing-315x);
 }
+
+/* PrimeVue для разворота задаёт 100vw/100vh и top/left:0, но позиционные
+   классы оставляют margin:1rem, а max-размеры не сбрасываются. */
+:global(.extra-dialog.p-dialog.p-dialog-maximized) {
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  border-radius: 0;
+}
 </style>
