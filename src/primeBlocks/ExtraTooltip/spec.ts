@@ -59,7 +59,7 @@ app.directive('extra-tooltip', vExtraTooltip);
 <input v-extra-tooltip.focus="'При фокусе'" />
 
 <!-- объект: текст + задержки + отключение -->
-<button v-extra-tooltip.top="{ value: 'Текст', showDelay: 300, hideDelay: 100, disabled: false }">…</button>
+<button v-extra-tooltip.top="{ text: 'Текст', showDelay: 300, hideDelay: 100, disabled: false }">…</button>
 \`\`\``,
     args: { text: 'Подсказка из директивы', position: 'top' },
   },

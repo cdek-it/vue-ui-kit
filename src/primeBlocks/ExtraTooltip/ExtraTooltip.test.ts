@@ -268,6 +268,27 @@ it('директива vExtraTooltip принимает строковое зн�
   expect(overlay()?.classList.contains('extra-tooltip')).toBe(true);
 });
 
+it('директива vExtraTooltip принимает text в объекте опций', async () => {
+  vi.useFakeTimers();
+  const wrapper = mount(
+    {
+      directives: { extraTooltip: primeBlocks.vExtraTooltip },
+      template:
+        '<button v-extra-tooltip.top="{ text: \'Спековое имя\', showDelay: 100 }">Триггер</button>',
+    },
+    { attachTo: document.body, global: { plugins: [PrimeVue] } }
+  );
+  cleanup = () => wrapper.unmount();
+  const trigger = wrapper.get('button');
+
+  await trigger.trigger('mouseenter');
+  vi.advanceTimersByTime(99);
+  expect(overlay()).toBeNull();
+  vi.advanceTimersByTime(1);
+  expect(overlay()?.textContent).toBe('Спековое имя');
+  expect(overlay()?.classList.contains('p-tooltip-top')).toBe(true);
+});
+
 it('директива vExtraTooltip экспортируется и показывает подсказку', async () => {
   vi.useFakeTimers();
   expect(primeBlocks).toHaveProperty('vExtraTooltip');

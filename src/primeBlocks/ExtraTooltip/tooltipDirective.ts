@@ -34,23 +34,34 @@ function descriptionIds(target: HTMLElement) {
   );
 }
 
+/** Опции директивы: `text` — спековое имя текста (как у компонента).
+ *  Нативное PrimeVue-имя `value` также принимается. */
+export interface ExtraTooltipDirectiveOptions
+  extends Omit<TooltipOptions, 'value'> {
+  text?: string;
+  value?: string;
+}
+
 // Оверлей всегда помечается классом `extra-tooltip`: на него завязана
 // типографика в ExtraTooltip.vue (и при использовании директивы напрямую).
-function ensureExtraClass(binding: Binding) {
-  const raw = binding.value as TooltipOptions | string | undefined;
-  if (typeof raw === 'string') {
-    binding.value = { value: raw, class: 'extra-tooltip' };
+// Заодно спековое `text` нормализуется в PrimeVue-опцию `value`.
+function normalizeOptions(binding: Binding) {
+  const raw = binding.value as
+    | ExtraTooltipDirectiveOptions
+    | string
+    | undefined;
+  if (typeof raw === 'string' || !raw) {
+    binding.value = { value: raw || '', class: 'extra-tooltip' };
     return;
   }
-  if (!raw) {
-    binding.value = { value: '', class: 'extra-tooltip' };
-    return;
-  }
-  if (!String(raw.class ?? '').includes('extra-tooltip')) {
-    binding.value = {
-      ...raw,
-      class: [raw.class, 'extra-tooltip'].filter(Boolean).join(' '),
-    };
+  const value = raw.value ?? raw.text ?? '';
+  const classes = String(raw.class ?? '').includes('extra-tooltip')
+    ? raw.class
+    : [raw.class, 'extra-tooltip'].filter(Boolean).join(' ');
+  if (value !== raw.value || classes !== raw.class) {
+    const rest = { ...raw, value, class: classes };
+    delete rest.text;
+    binding.value = rest;
   }
 }
 
@@ -148,14 +159,14 @@ function adaptInstance(instance: PrimeTooltip) {
 export const tooltipDirective: ObjectDirective<TooltipHost, TooltipOptions> = {
   ...Tooltip,
   created(el, binding, vnode, prevVNode) {
-    ensureExtraClass(binding);
+    normalizeOptions(binding);
     Tooltip.created?.(el, binding, vnode, prevVNode);
     if (el.$tooltip) {
       adaptInstance(el.$tooltip);
     }
   },
   updated(el, binding, vnode, prevVNode) {
-    ensureExtraClass(binding);
+    normalizeOptions(binding);
     const previous = prevVNode.dirs?.find(
       ({ dir }) => dir === tooltipDirective
     );
