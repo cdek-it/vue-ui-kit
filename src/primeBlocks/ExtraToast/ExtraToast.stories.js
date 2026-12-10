@@ -6,11 +6,13 @@ import { liveToastVisualAudit } from './visualAudit';
 
 import {
   Template,
+  TemplateBasic,
   TemplateCloseButton,
   TemplateCustomContentWithCloseButton,
   TemplateWithContent,
   TemplateWidth,
   TemplatePosition,
+  TemplateSticky,
 } from './ExtraToast.template';
 
 const meta = {
@@ -81,7 +83,7 @@ export const VisualAudit = liveToastVisualAudit;
 
 export const Default = {
   name: 'ExtraToast',
-  render: Template,
+  render: TemplateBasic,
   args: {
     group: 'basic',
     position: 'top-right',
@@ -111,6 +113,88 @@ const showToast = () => {
   <div>
     <ExtraToast />
     <ExtraButton label="Показать toast" @click="showToast" />
+  </div>
+</template>
+        `,
+      },
+    },
+  },
+};
+
+export const Severity = {
+  render: Template,
+  args: {
+    group: 'severity',
+    position: 'top-right',
+    life: 5_000,
+  },
+  parameters: {
+    docs: {
+      source: {
+        language: 'html',
+        code: `
+<script setup lang="ts">
+import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
+
+const toast = useExtraToast();
+
+// severity: 'success' | 'info' | 'warn' | 'error'
+const showToast = (severity) => {
+  toast.add({
+    severity,
+    summary: 'Заголовок сообщения',
+    detail: 'Дополнительная информация',
+    life: 5_000, // мс
+  });
+};
+</script>
+
+<template>
+  <div>
+    <ExtraToast />
+    <ExtraButton label="Показать toast: Успех" @click="showToast('success')" />
+    <ExtraButton label="Показать toast: Информация" @click="showToast('info')" />
+    <ExtraButton label="Показать toast: Предупреждение" @click="showToast('warn')" />
+    <ExtraButton label="Показать toast: Ошибка" @click="showToast('error')" />
+  </div>
+</template>
+        `,
+      },
+    },
+  },
+};
+
+export const Sticky = {
+  render: TemplateSticky,
+  args: {
+    group: 'sticky',
+    position: 'top-right',
+  },
+  parameters: {
+    docs: {
+      source: {
+        language: 'html',
+        code: `
+<script setup lang="ts">
+import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
+
+const toast = useExtraToast();
+
+const showToast = () => {
+  toast.add({
+    severity: 'success',
+    summary: 'Несгораемое уведомление',
+    detail: 'Не закроется само — закройте кнопкой справа',
+    closable: true, // обязательно: иначе sticky-уведомление нельзя закрыть
+    // life не передаётся — сообщение остаётся на экране до закрытия пользователем
+  });
+};
+</script>
+
+<template>
+  <div>
+    <ExtraToast />
+    <ExtraButton label="Показать несгораемый toast" @click="showToast" />
   </div>
 </template>
         `,

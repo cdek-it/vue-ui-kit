@@ -2,10 +2,10 @@ import type { ExtraStorySpec } from '../storybook/storyMeta';
 
 export const extraToastSpec: ExtraStorySpec = {
   description:
-    '`Toast` используется для отображения всплывающих уведомлений поверх интерфейса. Требует подключения `toastService` при инициализации приложения. Слот messageicon заменяет иконку стандартного сообщения; message и container полностью заменяют соответствующее содержимое и имеют приоритет.',
+    '`Toast` используется для отображения всплывающих уведомлений поверх интерфейса. Требует подключения `toastService` при инициализации приложения. Сообщение без поля `life` не получает таймер автозакрытия (sticky) и остаётся на экране до закрытия пользователем. Слот messageicon заменяет иконку стандартного сообщения; message и container полностью заменяют соответствующее содержимое и имеют приоритет.',
   importName: 'ExtraToast',
   figmaUrl:
-    'https://www.figma.com/design/Khh7arsuXss3ncqy1Dz3OZ/UI-Kit--DS--v2.0?node-id=15953-4478',
+    'https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=15953-4475&m=dev',
   designTokensPrefix: '--p-toast',
   usageSnippet: `import { createApp } from 'vue';
 import { toastService } from '@cdek-it/vue-ui-kit';

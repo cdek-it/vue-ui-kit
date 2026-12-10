@@ -414,6 +414,103 @@ export const TemplateWidth = (args) => ({
   `,
 });
 
+export const TemplateBasic = (args) => ({
+  components: { ExtraToast, ExtraButton },
+  setup() {
+    const toast = useExtraToast();
+    const group = args.group || 'basic';
+
+    const showToast = () => {
+      toast.removeGroup(group);
+      toast.add({
+        group,
+        severity: 'info',
+        ...commonToastConfig,
+        life: args.life ?? 5_000,
+        closable: true,
+      });
+    };
+
+    return { args, showToast };
+  },
+  template: `
+    <div class="extra-toast">
+      <ExtraToast
+        :position="args.position"
+        :group="args.group || 'basic'"
+        :width="args.width"
+        style="z-index:1"
+      />
+      <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
+        <div class="p-toast-message-content">
+          <div class="extra-toast__accent-line"></div>
+          <i class="p-toast-message-icon ti ti-info-circle"></i>
+          <div class="p-toast-message-text">
+            <span class="p-toast-summary">Заголовок сообщения</span>
+            <div class="p-toast-detail">Дополнительная информация</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-6">
+        <ExtraButton label="Показать toast" @click="showToast" />
+      </div>
+    </div>
+  `,
+});
+
+export const TemplateSticky = (args) => ({
+  components: { ExtraToast, ExtraButton },
+  setup() {
+    const toast = useExtraToast();
+    const group = args.group || 'sticky';
+
+    const showSticky = () => {
+      toast.removeGroup(group);
+      // Без поля life сообщение не получает таймер автозакрытия (sticky):
+      // закрывается только кнопкой закрытия, поэтому передаём closable: true.
+      toast.add({
+        group,
+        severity: 'success',
+        summary: 'Несгораемое уведомление',
+        detail: 'Не закроется само — закройте кнопкой справа',
+        closable: true,
+      });
+    };
+
+    const showAuto = () => {
+      toast.removeGroup(group);
+      toast.add({
+        group,
+        severity: 'info',
+        summary: 'Обычное уведомление',
+        detail: 'Закроется само через 3 секунды',
+        closable: true,
+        life: 3_000,
+      });
+    };
+
+    return { args, showSticky, showAuto };
+  },
+  template: `
+    <div class="extra-toast">
+      <ExtraToast
+        :group="args.group || 'sticky'"
+        :width="args.width"
+        style="z-index:1"
+      />
+      <p class="text-sm mb-4">
+        Sticky-уведомление не получает таймер автозакрытия (поле <code>life</code> не передаётся)
+        и остаётся на экране до закрытия пользователем. Кнопка закрытия обязательна,
+        иначе уведомление нельзя убрать.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <ExtraButton label="Показать несгораемый toast" severity="success" @click="showSticky" />
+        <ExtraButton label="Показать сгораемый toast (3 с)" @click="showAuto" />
+      </div>
+    </div>
+  `,
+});
+
 export const TemplatePosition = (args) => ({
   components: { ExtraToast, ExtraButton },
   setup() {
