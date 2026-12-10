@@ -251,6 +251,23 @@ it('не показывает подсказку при tooltipDisabled и по�
   expect(overlay()?.textContent).toBe('Текст подсказки');
 });
 
+it('директива vExtraTooltip принимает строковое значение', async () => {
+  vi.useFakeTimers();
+  const wrapper = mount(
+    {
+      directives: { extraTooltip: primeBlocks.vExtraTooltip },
+      template: '<button v-extra-tooltip="\'Просто строка\'">Триггер</button>',
+    },
+    { attachTo: document.body, global: { plugins: [PrimeVue] } }
+  );
+  cleanup = () => wrapper.unmount();
+
+  await wrapper.get('button').trigger('mouseenter');
+  vi.advanceTimersByTime(0);
+  expect(overlay()?.textContent).toBe('Просто строка');
+  expect(overlay()?.classList.contains('extra-tooltip')).toBe(true);
+});
+
 it('директива vExtraTooltip экспортируется и показывает подсказку', async () => {
   vi.useFakeTimers();
   expect(primeBlocks).toHaveProperty('vExtraTooltip');

@@ -36,10 +36,30 @@ export const storySpecs = {
     args: { text: 'Подсказка с задержкой', showDelay: 1000, hideDelay: 500 },
   },
   Directive: {
-    description: `Использование через директиву \`vExtraTooltip\`, когда оборачивать элемент компонентом неудобно (элементы в цикле, ячейки таблицы). Текст и задержки передаются объектом, позиция и событие — модификаторами: \`v-extra-tooltip.top.focus\`.
+    description: `Использование через директиву \`vExtraTooltip\`, когда оборачивать элемент компонентом неудобно (элементы в цикле, ячейки таблицы).
+
+Регистрация — локально в компоненте или глобально в приложении:
 
 \`\`\`js
+// локально (<script setup>: переменная vExtraTooltip доступна в шаблоне как v-extra-tooltip)
 import { vExtraTooltip } from '@cdek-it/vue-ui-kit';
+
+// либо глобально
+app.directive('extra-tooltip', vExtraTooltip);
+\`\`\`
+
+Значение — строка или объект опций; позиция и событие — модификаторы:
+
+\`\`\`html
+<!-- строка: подсказка справа по наведению (дефолты) -->
+<button v-extra-tooltip="'Текст подсказки'">…</button>
+
+<!-- позиция .top|.bottom|.left|.right, фокус .focus, оба события .focus.both -->
+<button v-extra-tooltip.top="'Сверху'">…</button>
+<input v-extra-tooltip.focus="'При фокусе'" />
+
+<!-- объект: текст + задержки + отключение -->
+<button v-extra-tooltip.top="{ value: 'Текст', showDelay: 300, hideDelay: 100, disabled: false }">…</button>
 \`\`\``,
     args: { text: 'Подсказка из директивы', position: 'top' },
   },

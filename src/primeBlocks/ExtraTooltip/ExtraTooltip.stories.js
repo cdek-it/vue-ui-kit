@@ -163,10 +163,12 @@ export const Directive = {
     directives: { extraTooltip: vExtraTooltip },
     setup: () => ({ args }),
     template: `
-      <div class="flex items-center justify-center p-10">
+      <div class="flex items-center justify-center gap-4 p-10">
+        <ExtraButton v-extra-tooltip="'Строка: справа по наведению'" label="Строка" />
+        <ExtraButton v-extra-tooltip.top="args.text" label="Модификатор .top" />
         <ExtraButton
-          v-extra-tooltip.top="{ value: args.text }"
-          :label="args.label"
+          v-extra-tooltip.top="{ value: 'Объект: задержка 300/100', showDelay: 300, hideDelay: 100 }"
+          label="Объект опций"
         />
       </div>
     `,
@@ -177,7 +179,12 @@ export const Directive = {
       source: {
         type: 'code',
         language: 'html',
-        code: `<ExtraButton v-extra-tooltip.top="{ value: 'Подсказка из директивы' }" label="Label" />`,
+        code: `<ExtraButton v-extra-tooltip="'Строка: справа по наведению'" label="Строка" />
+<ExtraButton v-extra-tooltip.top="'Подсказка из директивы'" label="Модификатор .top" />
+<ExtraButton
+  v-extra-tooltip.top="{ value: 'Объект: задержка 300/100', showDelay: 300, hideDelay: 100 }"
+  label="Объект опций"
+/>`,
       },
     },
   },
