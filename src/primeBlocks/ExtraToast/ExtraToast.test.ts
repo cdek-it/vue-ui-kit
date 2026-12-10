@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 import PrimeVue from 'primevue/config';
 import ToastService, { type ToastServiceMethods } from 'primevue/toastservice';
 import ExtraToast from './ExtraToast.vue';
+import { toastService } from '@/services';
 
 const addMessage = (
   wrapper: ReturnType<typeof mount<typeof ExtraToast>>,
@@ -52,6 +53,15 @@ describe('ExtraToast template precedence', () => {
     expect(custom.get('[data-message]').text()).toBe('Custom message');
     expect(custom.find('[data-custom-icon]').exists()).toBe(false);
     custom.unmount();
+  });
+});
+
+describe('toastService export', () => {
+  test('toastService реэкспортируется из пакета как Vue-плагин PrimeVue', () => {
+    expect(toastService).toBe(ToastService);
+    expect(typeof (toastService as { install?: unknown }).install).toBe(
+      'function'
+    );
   });
 });
 
