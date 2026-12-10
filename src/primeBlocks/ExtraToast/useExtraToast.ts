@@ -48,7 +48,7 @@ export interface ExtraToastMessageOptions {
   showTimer?: boolean;
   /** Длительность таймера (мс); учитывается только при `showTimer !== false`. */
   life?: number;
-  /** Ключ очереди: контейнер показывает сообщения с тем же `group`. */
+  /** Ключ очереди: `<ExtraToast>` показывает только сообщения с тем же `group`. */
   group?: string;
   /** Событие close этого сообщения: срабатывает при закрытии крестиком или по таймеру. */
   onClose?: () => void;

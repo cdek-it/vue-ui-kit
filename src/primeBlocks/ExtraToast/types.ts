@@ -11,7 +11,7 @@ export type ExtraToastPosition =
 
 export interface ExtraToastProps {
   /**
-   * Ключ очереди уведомлений (спека: `key` контейнера; во Vue `key` —
+   * Ключ очереди уведомлений (спека: проп `key`; во Vue `key` —
    * зарезервированный атрибут, поэтому используется `group`).
    */
   group?: string;
