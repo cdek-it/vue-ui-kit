@@ -203,3 +203,69 @@ it('не открывает подсказку снова, когда тригг
   vi.advanceTimersByTime(200);
   expect(overlay()).toBeNull();
 });
+
+it('при event=both показывает подсказку и по наведению, и по фокусу', async () => {
+  vi.useFakeTimers();
+  const wrapper = mount(primeBlocks.ExtraTooltip, {
+    attachTo: document.body,
+    global: { plugins: [PrimeVue] },
+    props: { text: 'Текст подсказки', event: 'both' },
+    slots: { default: () => h('button', 'Триггер') },
+  });
+  cleanup = () => wrapper.unmount();
+  const trigger = wrapper.get('button');
+
+  await trigger.trigger('mouseenter');
+  vi.advanceTimersByTime(0);
+  expect(overlay()?.textContent).toBe('Текст подсказки');
+  await trigger.trigger('mouseleave');
+  vi.advanceTimersByTime(0);
+  expect(overlay()).toBeNull();
+
+  await trigger.trigger('focus');
+  vi.advanceTimersByTime(0);
+  expect(overlay()?.textContent).toBe('Текст подсказки');
+  await trigger.trigger('blur');
+  vi.advanceTimersByTime(0);
+  expect(overlay()).toBeNull();
+});
+
+it('не показывает подсказку при tooltipDisabled и показывает после включения', async () => {
+  vi.useFakeTimers();
+  const wrapper = mount(primeBlocks.ExtraTooltip, {
+    attachTo: document.body,
+    global: { plugins: [PrimeVue] },
+    props: { text: 'Текст подсказки', tooltipDisabled: true },
+    slots: { default: () => h('button', 'Триггер') },
+  });
+  cleanup = () => wrapper.unmount();
+  const trigger = wrapper.get('button');
+
+  await trigger.trigger('mouseenter');
+  vi.advanceTimersByTime(0);
+  expect(overlay()).toBeNull();
+
+  await wrapper.setProps({ tooltipDisabled: false });
+  await trigger.trigger('mouseenter');
+  vi.advanceTimersByTime(0);
+  expect(overlay()?.textContent).toBe('Текст подсказки');
+});
+
+it('директива vExtraTooltip экспортируется и показывает подсказку', async () => {
+  vi.useFakeTimers();
+  expect(primeBlocks).toHaveProperty('vExtraTooltip');
+  const wrapper = mount(
+    {
+      directives: { extraTooltip: primeBlocks.vExtraTooltip },
+      template:
+        '<button v-extra-tooltip.top="{ value: \'Из директивы\' }">Триггер</button>',
+    },
+    { attachTo: document.body, global: { plugins: [PrimeVue] } }
+  );
+  cleanup = () => wrapper.unmount();
+
+  await wrapper.get('button').trigger('mouseenter');
+  vi.advanceTimersByTime(0);
+  expect(overlay()?.textContent).toBe('Из директивы');
+  expect(overlay()?.classList.contains('p-tooltip-top')).toBe(true);
+});

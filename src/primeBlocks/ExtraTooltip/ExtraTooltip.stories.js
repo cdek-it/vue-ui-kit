@@ -6,7 +6,7 @@ import {
   Stories,
   Title,
 } from '@storybook/addon-docs/blocks';
-import { ExtraButton, ExtraTooltip } from '@/primeBlocks';
+import { ExtraButton, ExtraTooltip, vExtraTooltip } from '@/primeBlocks';
 import {
   defaultArgs,
   description,
@@ -23,13 +23,23 @@ const escapeAttribute = (value) =>
     .replaceAll('>', '&gt;');
 
 function renderSource(_, { args }) {
-  const { text, label, position, event, showDelay, hideDelay } = args;
+  const {
+    text,
+    label,
+    position,
+    event,
+    showDelay,
+    hideDelay,
+    tooltipDisabled,
+  } = args;
   return `<ExtraTooltip
   text="${escapeAttribute(text)}"
   position="${escapeAttribute(position)}"
   event="${escapeAttribute(event)}"
   :show-delay="${showDelay}"
-  :hide-delay="${hideDelay}"
+  :hide-delay="${hideDelay}"${
+    tooltipDisabled ? '\n  :tooltip-disabled="true"' : ''
+  }
 >
   <ExtraButton label="${escapeAttribute(label)}" />
 </ExtraTooltip>`;
@@ -66,7 +76,8 @@ export default {
     event: {
       control: 'select',
       options: events,
-      description: 'Событие открытия: наведение или получение фокуса.',
+      description:
+        'Событие открытия: наведение, получение фокуса или оба сразу.',
       table: { defaultValue: defaultValue(defaultArgs.event) },
     },
     showDelay: {
@@ -78,6 +89,12 @@ export default {
       control: { type: 'number', min: 0 },
       description: 'Задержка скрытия в миллисекундах.',
       table: { defaultValue: defaultValue(defaultArgs.hideDelay) },
+    },
+    tooltipDisabled: {
+      control: 'boolean',
+      description:
+        'Отключает подсказку. Названо не `disabled`, чтобы не конфликтовать с одноимённым свойством триггера.',
+      table: { defaultValue: defaultValue(defaultArgs.tooltipDisabled) },
     },
     default: {
       control: false,
@@ -120,6 +137,7 @@ import { ExtraButton, ExtraTooltip } from '@cdek-it/vue-ui-kit';
           :event="args.event"
           :show-delay="args.showDelay"
           :hide-delay="args.hideDelay"
+          :tooltip-disabled="args.tooltipDisabled"
         >
           <ExtraButton :label="args.label" />
         </ExtraTooltip>
@@ -139,3 +157,30 @@ export const Default = story(storySpecs.Default);
 export const Position = story(storySpecs.Position);
 export const Event = story(storySpecs.Event);
 export const Delay = story(storySpecs.Delay);
+
+export const Directive = {
+  args: storySpecs.Directive.args,
+  render: (args) => ({
+    components: { ExtraButton },
+    directives: { extraTooltip: vExtraTooltip },
+    setup: () => ({ args }),
+    template: `
+      <div class="flex items-center justify-center p-10">
+        <ExtraButton
+          v-extra-tooltip.top="{ value: args.text }"
+          :label="args.label"
+        />
+      </div>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: { story: storySpecs.Directive.description },
+      source: {
+        type: 'code',
+        language: 'html',
+        code: `<ExtraButton v-extra-tooltip.top="{ value: 'Подсказка из директивы' }" label="Label" />`,
+      },
+    },
+  },
+};

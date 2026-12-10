@@ -12,14 +12,21 @@ interface PrimeTooltip {
   isHiding?: () => boolean;
   getTarget(el: HTMLElement): HTMLElement;
   getTooltipElement(el: HTMLElement): HTMLElement | null;
+  bindEvents(el: HTMLElement, options: Binding): void;
   unbindEvents(el: HTMLElement): void;
+  onMouseEnter(event: MouseEvent, options: Binding): void;
+  onMouseLeave(event: MouseEvent): void;
+  onClick(event: MouseEvent): void;
   show(el: HTMLElement, binding: Binding, delay: number): void;
   hide(el: HTMLElement, delay?: number): void;
   create(el: HTMLElement): HTMLElement;
   remove(el: HTMLElement): void;
 }
 
-type TooltipHost = HTMLElement & { $tooltip?: PrimeTooltip };
+type TooltipHost = HTMLElement & {
+  $tooltip?: PrimeTooltip;
+  $_ptooltipModifiers?: Record<string, boolean>;
+};
 
 function descriptionIds(target: HTMLElement) {
   return (
@@ -28,11 +35,45 @@ function descriptionIds(target: HTMLElement) {
 }
 
 function adaptInstance(instance: PrimeTooltip) {
-  const { show, hide, create, remove } = instance;
+  const { show, hide, create, remove, bindEvents, unbindEvents } = instance;
   let showTimer: Timer | undefined;
   let hideTimer: Timer | undefined;
   let addedDescription: string | undefined;
+  let mouseHandlers:
+    | {
+        enter: (e: MouseEvent) => void;
+        leave: (e: MouseEvent) => void;
+        click: (e: MouseEvent) => void;
+      }
+    | undefined;
   instance.isHiding = () => hideTimer !== undefined;
+
+  // Модификатор `both`: PrimeVue вешает либо mouse-, либо focus-события.
+  // С `focus: true` он биндит focus/blur/keydown, а mouse-набор добавляем сами.
+  instance.bindEvents = function (el, options) {
+    bindEvents.call(this, el, options);
+    const host = el as TooltipHost;
+    if (host.$_ptooltipModifiers?.both && !mouseHandlers) {
+      mouseHandlers = {
+        enter: (event) => this.onMouseEnter(event, options),
+        leave: (event) => this.onMouseLeave(event),
+        click: (event) => this.onClick(event),
+      };
+      el.addEventListener('mouseenter', mouseHandlers.enter);
+      el.addEventListener('mouseleave', mouseHandlers.leave);
+      el.addEventListener('click', mouseHandlers.click);
+    }
+  };
+
+  instance.unbindEvents = function (el) {
+    unbindEvents.call(this, el);
+    if (mouseHandlers) {
+      el.removeEventListener('mouseenter', mouseHandlers.enter);
+      el.removeEventListener('mouseleave', mouseHandlers.leave);
+      el.removeEventListener('click', mouseHandlers.click);
+      mouseHandlers = undefined;
+    }
+  };
 
   instance.show = function (target, binding, delay) {
     clearTimeout(hideTimer);
@@ -98,10 +139,13 @@ export const tooltipDirective: ObjectDirective<TooltipHost, TooltipOptions> = {
     );
     const old = binding.oldValue;
     const current = binding.value;
-    const eventChanged = previous?.modifiers.focus !== binding.modifiers.focus;
+    const eventChanged =
+      previous?.modifiers.focus !== binding.modifiers.focus ||
+      previous?.modifiers.both !== binding.modifiers.both;
     if (
       !eventChanged &&
       old?.value === current.value &&
+      old?.disabled === current.disabled &&
       old?.showDelay === current.showDelay &&
       old?.hideDelay === current.hideDelay &&
       ['top', 'bottom', 'left', 'right'].every(
@@ -129,6 +173,7 @@ export const tooltipDirective: ObjectDirective<TooltipHost, TooltipOptions> = {
       target &&
       keepOpen &&
       !eventChanged &&
+      !current.disabled &&
       current.value?.trim()
     ) {
       el.$tooltip?.show(target, binding, 0);

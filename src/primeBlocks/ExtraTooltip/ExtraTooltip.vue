@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<ExtraTooltipProps>(), {
   event: 'hover',
   showDelay: 0,
   hideDelay: 0,
+  tooltipDisabled: false,
 });
 
 const slots = defineSlots<{ default(): VNode[] }>();
@@ -45,10 +46,15 @@ const RenderTrigger = defineComponent({
           value: props.text,
           showDelay: props.showDelay,
           hideDelay: props.hideDelay,
+          disabled: props.tooltipDisabled,
           class: 'extra-tooltip',
         },
         undefined,
-        { [props.position]: true, focus: props.event === 'focus' },
+        {
+          [props.position]: true,
+          focus: props.event !== 'hover',
+          both: props.event === 'both',
+        },
       ],
     ]);
   },
