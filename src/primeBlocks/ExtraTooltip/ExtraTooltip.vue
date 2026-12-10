@@ -64,3 +64,16 @@ const RenderTrigger = defineComponent({
 <template>
   <RenderTrigger />
 </template>
+
+<style scoped>
+/* Оверлей телепортируется в body, поэтому scoped-контекст не сохраняется.
+   Документированный :global строго ограничен собственным классом .extra-tooltip
+   (правило AGENTS.md о teleport-компонентах). Component-level токенов
+   типографики у tooltip нет — используются semantic-токены напрямую. */
+:global(.extra-tooltip .p-tooltip-text) {
+  font-family: var(--p-fonts-font-family-base);
+  font-size: var(--p-fonts-font-size-200);
+  font-weight: var(--p-fonts-font-weight-regular);
+  line-height: var(--p-fonts-line-height-300);
+}
+</style>

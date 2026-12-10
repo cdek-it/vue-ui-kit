@@ -34,6 +34,20 @@ function descriptionIds(target: HTMLElement) {
   );
 }
 
+// Оверлей всегда помечается классом `extra-tooltip`: на него завязана
+// типографика в ExtraTooltip.vue (и при использовании директивы напрямую).
+function ensureExtraClass(binding: Binding) {
+  const value = binding.value as TooltipOptions | string | undefined;
+  if (typeof value === 'string' || value === undefined) {
+    binding.value = { value: value ?? '', class: 'extra-tooltip' };
+  } else if (!String(value.class ?? '').includes('extra-tooltip')) {
+    binding.value = {
+      ...value,
+      class: [value.class, 'extra-tooltip'].filter(Boolean).join(' '),
+    };
+  }
+}
+
 function adaptInstance(instance: PrimeTooltip) {
   const { show, hide, create, remove, bindEvents, unbindEvents } = instance;
   let showTimer: Timer | undefined;
@@ -128,12 +142,14 @@ function adaptInstance(instance: PrimeTooltip) {
 export const tooltipDirective: ObjectDirective<TooltipHost, TooltipOptions> = {
   ...Tooltip,
   created(el, binding, vnode, prevVNode) {
+    ensureExtraClass(binding);
     Tooltip.created?.(el, binding, vnode, prevVNode);
     if (el.$tooltip) {
       adaptInstance(el.$tooltip);
     }
   },
   updated(el, binding, vnode, prevVNode) {
+    ensureExtraClass(binding);
     const previous = prevVNode.dirs?.find(
       ({ dir }) => dir === tooltipDirective
     );

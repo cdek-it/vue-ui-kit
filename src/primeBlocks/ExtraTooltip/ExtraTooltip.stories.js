@@ -37,9 +37,7 @@ function renderSource(_, { args }) {
   position="${escapeAttribute(position)}"
   event="${escapeAttribute(event)}"
   :show-delay="${showDelay}"
-  :hide-delay="${hideDelay}"${
-    tooltipDisabled ? '\n  :tooltip-disabled="true"' : ''
-  }
+  :hide-delay="${hideDelay}"${tooltipDisabled ? '\n  tooltip-disabled' : ''}
 >
   <ExtraButton label="${escapeAttribute(label)}" />
 </ExtraTooltip>`;

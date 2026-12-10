@@ -268,4 +268,5 @@ it('директива vExtraTooltip экспортируется и показ�
   vi.advanceTimersByTime(0);
   expect(overlay()?.textContent).toBe('Из директивы');
   expect(overlay()?.classList.contains('p-tooltip-top')).toBe(true);
+  expect(overlay()?.classList.contains('extra-tooltip')).toBe(true);
 });
