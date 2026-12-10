@@ -21,43 +21,59 @@ const props = withDefaults(defineProps<ExtraTooltipProps>(), {
 
 const slots = defineSlots<{ default(): VNode[] }>();
 
-const RenderTrigger = defineComponent({
-  setup: () => () => {
-    const children = slots.default?.();
-    const targets = children?.filter(
-      (node) =>
-        node.type !== Comment &&
-        !(node.type === Text && !String(node.children ?? '').trim())
-    );
-    const target = targets?.[0];
-    if (
-      targets?.length !== 1 ||
-      !target ||
-      target.type === Text ||
-      target.type === Fragment
-    ) {
-      return children;
-    }
+/** Значимые узлы слота: без комментариев и пустых текстовых узлов. */
+function slotTargets(children?: VNode[]) {
+  return children?.filter(
+    (node) =>
+      node.type !== Comment &&
+      !(node.type === Text && !String(node.children ?? '').trim())
+  );
+}
 
-    return withDirectives(cloneVNode(target), [
-      [
-        tooltipDirective,
-        {
-          value: props.text,
-          showDelay: props.showDelay,
-          hideDelay: props.hideDelay,
-          disabled: props.tooltipDisabled,
-          class: 'extra-tooltip',
-        },
-        undefined,
-        {
-          [props.position]: true,
-          focus: props.event !== 'hover',
-          both: props.event === 'both',
-        },
-      ],
-    ]);
-  },
+/**
+ * Рендер без собственного DOM: клонирует единственный элемент слота и вешает
+ * на него директиву тултипа. Если в слоте не ровно один элемент (или это
+ * текст/фрагмент), содержимое рендерится как есть.
+ */
+function renderTrigger() {
+  const children = slots.default?.();
+  const targets = slotTargets(children);
+  const target = targets?.[0];
+  if (
+    targets?.length !== 1 ||
+    !target ||
+    target.type === Text ||
+    target.type === Fragment
+  ) {
+    return children;
+  }
+
+  return withDirectives(cloneVNode(target), [
+    [
+      tooltipDirective,
+      {
+        value: props.text,
+        showDelay: props.showDelay,
+        hideDelay: props.hideDelay,
+        disabled: props.tooltipDisabled,
+        class: 'extra-tooltip',
+      },
+      undefined,
+      {
+        [props.position]: true,
+        focus: props.event !== 'hover',
+        both: props.event === 'both',
+      },
+    ],
+  ]);
+}
+
+// Не функциональный компонент: директиве PrimeVue нужен инстанс
+// (BaseDirective читает binding.instance.$primevue), а у функциональных
+// компонентов binding.instance === null.
+const RenderTrigger = defineComponent({
+  name: 'ExtraTooltipTrigger',
+  setup: () => renderTrigger,
 });
 </script>
 
