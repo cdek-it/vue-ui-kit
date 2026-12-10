@@ -99,4 +99,26 @@ const RenderTrigger = defineComponent({
 :global(.extra-tooltip.p-tooltip .p-tooltip-text) {
   box-shadow: var(--p-effects-elevation-200);
 }
+
+/* Стрелка по макету (Figma 24:1369): 3.5×7px (0.21875rem при базе 16px).
+   PrimeVue выводит её размер из --p-tooltip-gutter (4px), который одновременно
+   задаёт отступ до триггера, — правка токена дала бы побочный эффект. Токена
+   номиналом 3.5px в теме нет, поэтому literal в rem по правилу о подтверждённом
+   отсутствии токена. Отступ (margin-отцентровка) остаётся на gutter-токене. */
+:global(.extra-tooltip.p-tooltip-right .p-tooltip-arrow) {
+  margin-top: -0.21875rem;
+  border-width: 0.21875rem 0.21875rem 0.21875rem 0;
+}
+:global(.extra-tooltip.p-tooltip-left .p-tooltip-arrow) {
+  margin-top: -0.21875rem;
+  border-width: 0.21875rem 0 0.21875rem 0.21875rem;
+}
+:global(.extra-tooltip.p-tooltip-top .p-tooltip-arrow) {
+  margin-left: -0.21875rem;
+  border-width: 0.21875rem 0.21875rem 0 0.21875rem;
+}
+:global(.extra-tooltip.p-tooltip-bottom .p-tooltip-arrow) {
+  margin-left: -0.21875rem;
+  border-width: 0 0.21875rem 0.21875rem 0.21875rem;
+}
 </style>
