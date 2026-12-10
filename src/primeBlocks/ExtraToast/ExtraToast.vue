@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defineComponent, type VNode } from 'vue';
 import { Toast, type ToastEvent } from 'primevue';
 import { ExtraToastMessageIcon } from './useExtraToast';
 import type { ExtraToastProps } from './types';
@@ -19,6 +20,30 @@ const emit = defineEmits<{
   (e: 'close', event: ToastEvent): void;
   (e: 'life-end', event: ToastEvent): void;
 }>();
+
+// Рендерит VNode/функцию-VNode из полей content/footer сообщения (спека).
+const ExtraToastSlot = defineComponent({
+  name: 'ExtraToastSlot',
+  props: {
+    node: { type: null, default: null },
+  },
+  render() {
+    const node =
+      typeof this.node === 'function'
+        ? (this.node as () => VNode)()
+        : (this.node as VNode);
+    return node ?? null;
+  },
+});
+
+// Диспетчеризует пользовательский onClose конкретного сообщения (крестик или таймер).
+const onClose = (event: ToastEvent) => {
+  emit('close', event);
+  const data = (
+    event.message as { data?: { onClose?: () => void } } | undefined
+  )?.data;
+  data?.onClose?.();
+};
 </script>
 
 <template>
@@ -27,8 +52,8 @@ const emit = defineEmits<{
     :group="group"
     :position="position"
     :class="['extra-toast', `extra-toast--${width}`]"
-    @close="emit('close', $event)"
-    @lifeEnd="emit('life-end', $event)"
+    @close="onClose"
+    @life-end="emit('life-end', $event)"
   >
     <template v-if="$slots.container" #container="slotProps">
       <slot name="container" v-bind="slotProps || {}" />
@@ -66,6 +91,13 @@ const emit = defineEmits<{
         </span>
         <div class="p-toast-detail">
           {{ slotProps.message.detail }}
+        </div>
+        <ExtraToastSlot
+          v-if="slotProps.message.data?.content"
+          :node="slotProps.message.data.content"
+        />
+        <div v-if="slotProps.message.data?.footer" class="p-toast-footer">
+          <ExtraToastSlot :node="slotProps.message.data.footer" />
         </div>
       </div>
     </template>

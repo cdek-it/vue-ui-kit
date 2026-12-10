@@ -10,7 +10,13 @@ export type ExtraToastPosition =
   | 'center';
 
 export interface ExtraToastProps {
+  /**
+   * Ключ очереди уведомлений (спека: `key` контейнера; во Vue `key` —
+   * зарезервированный атрибут, поэтому используется `group`).
+   */
   group?: string;
+  /** Позиция группы уведомлений на экране. */
   position?: ExtraToastPosition;
+  /** Ширина уведомления (вне спеки, расширение Vue-кита). */
   width?: ExtraToastWidth;
 }

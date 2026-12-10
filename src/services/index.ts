@@ -6,4 +6,4 @@ export {
 
 export { default as useServiceFactory } from './useServiceFactory';
 
-export { ToastService as toastService } from './toastService';
+export { ToastService as ExtraToastService } from './toastService';

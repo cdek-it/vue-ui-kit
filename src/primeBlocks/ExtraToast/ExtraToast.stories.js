@@ -102,9 +102,10 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    life: 5_000, // мс
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true,
+    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
   });
 };
 </script>
@@ -138,13 +139,14 @@ import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
 
 const toast = useExtraToast();
 
-// severity: 'success' | 'info' | 'warn' | 'error'
+// severity: 'success' | 'info' | 'warning' | 'danger'
 const showToast = (severity) => {
   toast.add({
     severity,
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    life: 5_000, // мс
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true,
+    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
   });
 };
 </script>
@@ -154,8 +156,8 @@ const showToast = (severity) => {
     <ExtraToast />
     <ExtraButton label="Показать toast: Успех" @click="showToast('success')" />
     <ExtraButton label="Показать toast: Информация" @click="showToast('info')" />
-    <ExtraButton label="Показать toast: Предупреждение" @click="showToast('warn')" />
-    <ExtraButton label="Показать toast: Ошибка" @click="showToast('error')" />
+    <ExtraButton label="Показать toast: Предупреждение" @click="showToast('warning')" />
+    <ExtraButton label="Показать toast: Ошибка" @click="showToast('danger')" />
   </div>
 </template>
         `,
@@ -183,10 +185,10 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'success',
-    summary: 'Несгораемое уведомление',
-    detail: 'Не закроется само — закройте кнопкой справа',
-    closable: true, // обязательно: иначе sticky-уведомление нельзя закрыть
-    // life не передаётся — сообщение остаётся на экране до закрытия пользователем
+    message: 'Несгораемое уведомление',
+    caption: 'Не закроется само — закройте кнопкой справа',
+    showClose: true, // обязательно: иначе sticky-уведомление нельзя закрыть
+    showTimer: false, // sticky: сообщение остаётся до закрытия пользователем
   });
 };
 </script>
@@ -224,10 +226,10 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    life: 5_000,
-    closable: true, // по умолчанию false
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true, // по умолчанию false
+    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
   });
 };
 </script>
@@ -257,45 +259,26 @@ export const WithContent = {
         language: 'html',
         code: `
 <script setup lang="ts">
+import { h } from 'vue';
 import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
-import { IconCircleCheck } from '@tabler/icons-vue'; // Указано для примера.
 
 const toast = useExtraToast();
 
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    icon: 'ti-circle-info',
-    life: 5_000,
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true,
+    content: h('div', 'Дополнительный контент'), // VNode или () => VNode
+    footer: h('div', 'Футер уведомления'),
   });
 };
 </script>
 
 <template>
   <div>
-    <ExtraToast>
-      <template #container="{ message }">
-        <div class="p-toast-message-content">
-          <div class="extra-toast__accent-line"></div>
-          <!-- Можно указать через icon или через как IconCircleCheck. -->
-          <!-- В случае использования иконки как IconCircleCheck, то icon в конфиге не указываем. -->
-          <i :class="'p-toast-message-icon ti ' + message.icon"></i>
-          <div class="p-toast-message-text">
-            <span class="p-toast-summary">{{ message.summary }}</span>
-            <div class="p-toast-detail">{{ message.detail }}</div>
-            <div class="mt-4">
-              <div class="text-sm">Дополнительный контент</div>
-            </div>
-            <div class="flex gap-2 mt-2">
-              <div class="text-sm">Ячейка 1</div>
-              <div class="text-sm">Ячейка 2</div>
-            </div>
-          </div>
-        </div>
-      </template>
-    </ExtraToast>
+    <ExtraToast />
     <ExtraButton label="Показать toast" @click="showToast" />
   </div>
 </template>
@@ -324,10 +307,11 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
     icon: 'ti-circle-info',
-    life: 5_000,
+    showClose: true,
+    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
   });
 };
 </script>
@@ -382,9 +366,9 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    life: 5_000,
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
   });
 };
 </script>
@@ -416,9 +400,9 @@ const toast = useExtraToast();
 const showToast = (position) => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Позиция: ' + position,
-    life: 5_000,
+    message: 'Заголовок сообщения',
+    caption: 'Позиция: ' + position,
+    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
     group: position,
   });
 };
@@ -455,9 +439,10 @@ export const MessageIconSlot = {
         toast.add({
           group: 'custom-message-icon',
           severity: 'success',
-          summary: 'Сохранено',
-          detail: 'Пользовательская иконка со стандартным содержимым',
-          closable: true,
+          message: 'Сохранено',
+          caption: 'Пользовательская иконка со стандартным содержимым',
+          showClose: true,
+          showTimer: true,
           life: 60000,
         });
       };

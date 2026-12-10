@@ -1,20 +1,28 @@
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import { defineComponent, h, nextTick } from 'vue';
 import { describe, expect, test, vi } from 'vitest';
 import PrimeVue from 'primevue/config';
-import ToastService, { type ToastServiceMethods } from 'primevue/toastservice';
+import ToastService from 'primevue/toastservice';
 import ExtraToast from './ExtraToast.vue';
-import { toastService } from '@/services';
+import { useExtraToast } from './useExtraToast';
+import { ExtraToastService } from '@/services';
 
-const addMessage = (
-  wrapper: ReturnType<typeof mount<typeof ExtraToast>>,
-  message: Record<string, unknown>
-) => {
-  (
-    wrapper.vm.$.appContext.config.globalProperties
-      .$toast as ToastServiceMethods
-  ).add(message);
-};
+// Хост для вызова useExtraToast из setup-контекста (composable требует инстанс).
+const ToastHost = defineComponent({
+  components: { ExtraToast },
+  props: { group: { type: String, default: 'test' } },
+  setup() {
+    const toast = useExtraToast();
+    return { toast };
+  },
+  template: `<ExtraToast :group="group" />`,
+});
+
+const mountHost = (group = 'test') =>
+  mount(ToastHost, {
+    props: { group },
+    global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
+  });
 
 describe('ExtraToast template precedence', () => {
   test('renders messageicon inside the default message and preserves message override', async () => {
@@ -23,10 +31,16 @@ describe('ExtraToast template precedence', () => {
       slots: { messageicon: '<span data-custom-icon>★</span>' },
       global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
     });
-    (
-      wrapper.vm.$.appContext.config.globalProperties
-        .$toast as ToastServiceMethods
-    ).add({
+    const custom = mount(ExtraToast, {
+      props: { group: 'message-test' },
+      slots: {
+        message: '<span data-message>Custom message</span>',
+        messageicon: '<span data-custom-icon>★</span>',
+      },
+      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
+    });
+
+    wrapper.vm.$.appContext.config.globalProperties.$toast.add({
       group: 'icon-test',
       severity: 'success',
       summary: 'Saved',
@@ -37,18 +51,11 @@ describe('ExtraToast template precedence', () => {
     expect(wrapper.get('.p-toast-summary').text()).toBe('Saved');
     expect(wrapper.find('.extra-toast__accent-line').exists()).toBe(true);
     wrapper.unmount();
-    const custom = mount(ExtraToast, {
-      props: { group: 'message-test' },
-      slots: {
-        message: '<span data-message>Custom message</span>',
-        messageicon: '<span data-custom-icon>★</span>',
-      },
-      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
+
+    custom.vm.$.appContext.config.globalProperties.$toast.add({
+      group: 'message-test',
+      summary: 'Saved',
     });
-    (
-      custom.vm.$.appContext.config.globalProperties
-        .$toast as ToastServiceMethods
-    ).add({ group: 'message-test', summary: 'Saved' });
     await nextTick();
     expect(custom.get('[data-message]').text()).toBe('Custom message');
     expect(custom.find('[data-custom-icon]').exists()).toBe(false);
@@ -56,28 +63,83 @@ describe('ExtraToast template precedence', () => {
   });
 });
 
-describe('toastService export', () => {
-  test('toastService реэкспортируется из пакета как Vue-плагин PrimeVue', () => {
-    expect(toastService).toBe(ToastService);
-    expect(typeof (toastService as { install?: unknown }).install).toBe(
+describe('ExtraToastService export', () => {
+  test('ExtraToastService реэкспортируется из пакета как Vue-плагин PrimeVue', () => {
+    expect(ExtraToastService).toBe(ToastService);
+    expect(typeof (ExtraToastService as { install?: unknown }).install).toBe(
       'function'
     );
   });
 });
 
-describe('ExtraToast sticky и автозакрытие', () => {
-  test('сообщение без life не автозакрывается, с life закрывается по таймеру', async () => {
-    vi.useFakeTimers();
-    const wrapper = mount(ExtraToast, {
-      props: { group: 'life-test' },
-      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
-    });
+describe('ExtraToast спека: severity и текст', () => {
+  test('спековые warning/danger маппятся на внутренние warn/error', async () => {
+    const wrapper = mountHost('severity-map');
 
-    addMessage(wrapper, {
-      group: 'life-test',
+    wrapper.vm.toast.add({
+      group: 'severity-map',
+      severity: 'warning',
+      message: 'W',
+    });
+    await nextTick();
+    expect(wrapper.get('.p-toast-message').classes()).toContain(
+      'p-toast-message-warn'
+    );
+
+    wrapper.vm.toast.add({
+      group: 'severity-map',
+      severity: 'danger',
+      message: 'D',
+    });
+    await nextTick();
+    expect(wrapper.findAll('.p-toast-message')[1].classes()).toContain(
+      'p-toast-message-error'
+    );
+    wrapper.unmount();
+  });
+
+  test('message/caption рендерятся в summary/detail', async () => {
+    const wrapper = mountHost('text');
+    wrapper.vm.toast.add({
+      group: 'text',
+      severity: 'info',
+      message: 'Заголовок',
+      caption: 'Подробности',
+    });
+    await nextTick();
+    expect(wrapper.get('.p-toast-summary').text()).toBe('Заголовок');
+    expect(wrapper.get('.p-toast-detail').text()).toBe('Подробности');
+    wrapper.unmount();
+  });
+
+  test('upstream-имена summary/detail/closable/severity принимаются молча', async () => {
+    const wrapper = mountHost('compat');
+    wrapper.vm.toast.add({
+      group: 'compat',
+      severity: 'warn',
+      summary: 'S',
+      detail: 'D',
+      closable: true,
+    } as never);
+    await nextTick();
+    expect(wrapper.get('.p-toast-summary').text()).toBe('S');
+    expect(wrapper.get('.p-toast-detail').text()).toBe('D');
+    expect(wrapper.find('.p-toast-close-button').exists()).toBe(true);
+    wrapper.unmount();
+  });
+});
+
+describe('ExtraToast спека: showTimer/showClose/onClose', () => {
+  test('showTimer: false — sticky; по умолчанию таймер 5000 мс', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountHost('timer');
+
+    wrapper.vm.toast.add({
+      group: 'timer',
       severity: 'success',
-      summary: 'Sticky',
-      detail: 'Без таймера',
+      message: 'Sticky',
+      showClose: true,
+      showTimer: false,
     });
     await nextTick();
     expect(wrapper.get('.p-toast-summary').text()).toBe('Sticky');
@@ -86,16 +148,15 @@ describe('ExtraToast sticky и автозакрытие', () => {
     await nextTick();
     expect(wrapper.get('.p-toast-summary').text()).toBe('Sticky');
 
-    addMessage(wrapper, {
-      group: 'life-test',
-      severity: 'info',
-      summary: 'Auto',
-      life: 1_000,
-    });
+    wrapper.vm.toast.add({ group: 'timer', severity: 'info', message: 'Auto' });
     await nextTick();
     expect(wrapper.findAll('.p-toast-summary')).toHaveLength(2);
 
-    await vi.advanceTimersByTime(1_100);
+    await vi.advanceTimersByTime(4_999);
+    await nextTick();
+    expect(wrapper.findAll('.p-toast-summary')).toHaveLength(2);
+
+    await vi.advanceTimersByTime(2);
     await nextTick();
     expect(wrapper.findAll('.p-toast-summary')).toHaveLength(1);
     expect(wrapper.get('.p-toast-summary').text()).toBe('Sticky');
@@ -104,17 +165,17 @@ describe('ExtraToast sticky и автозакрытие', () => {
     vi.useRealTimers();
   });
 
-  test('sticky-сообщение закрывается кнопкой при closable: true', async () => {
-    const wrapper = mount(ExtraToast, {
-      props: { group: 'close-test' },
-      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
-    });
+  test('showClose: true рисует кнопку закрытия; onClose срабатывает при закрытии', async () => {
+    const wrapper = mountHost('close-cb');
+    const onClose = vi.fn();
 
-    addMessage(wrapper, {
-      group: 'close-test',
+    wrapper.vm.toast.add({
+      group: 'close-cb',
       severity: 'success',
-      summary: 'Sticky',
-      closable: true,
+      message: 'Closable',
+      showClose: true,
+      showTimer: false,
+      onClose,
     });
     await nextTick();
     expect(wrapper.find('.p-toast-close-button').exists()).toBe(true);
@@ -122,7 +183,40 @@ describe('ExtraToast sticky и автозакрытие', () => {
     await wrapper.get('.p-toast-close-button').trigger('click');
     await nextTick();
     expect(wrapper.find('.p-toast-summary').exists()).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+});
 
+describe('ExtraToast спека: content/footer', () => {
+  test('content и footer (VNode) рендерятся в сообщении', async () => {
+    const wrapper = mountHost('content');
+    wrapper.vm.toast.add({
+      group: 'content',
+      severity: 'info',
+      message: 'M',
+      caption: 'C',
+      content: h('div', { 'data-content': true }, 'Контент'),
+      footer: h('div', { 'data-footer': true }, 'Футер'),
+    });
+    await nextTick();
+    expect(wrapper.get('[data-content]').text()).toBe('Контент');
+    const footer = wrapper.get('.p-toast-footer');
+    expect(footer.find('[data-footer]').text()).toBe('Футер');
+    wrapper.unmount();
+  });
+
+  test('content и footer принимают функцию, возвращающую VNode', async () => {
+    const wrapper = mountHost('content-fn');
+    wrapper.vm.toast.add({
+      group: 'content-fn',
+      severity: 'info',
+      message: 'M',
+      content: () => h('span', { 'data-content-fn': true }, 'Из функции'),
+    });
+    await nextTick();
+    expect(wrapper.get('[data-content-fn]').text()).toBe('Из функции');
+    expect(wrapper.find('.p-toast-footer').exists()).toBe(false);
     wrapper.unmount();
   });
 });

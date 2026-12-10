@@ -16,13 +16,14 @@ export const liveToastVisualAudit = {
       const show = () => {
         widths.forEach((width) => {
           toast.removeGroup(`audit-${width}`);
-          ['info', 'success', 'warn', 'error'].forEach((severity) => {
+          ['info', 'success', 'warning', 'danger'].forEach((severity) => {
             toast.add({
               group: `audit-${width}`,
               severity,
-              summary: 'Заголовок сообщения',
-              detail: 'Дополнительная информация',
-              closable: true,
+              message: 'Заголовок сообщения',
+              caption: 'Дополнительная информация',
+              showClose: true,
+              showTimer: true,
               life: 60000,
             });
           });
