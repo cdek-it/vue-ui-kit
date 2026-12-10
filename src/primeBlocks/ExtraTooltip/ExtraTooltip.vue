@@ -92,4 +92,11 @@ const RenderTrigger = defineComponent({
   font-weight: var(--p-fonts-font-weight-regular);
   line-height: var(--p-fonts-line-height-300);
 }
+
+/* Design conflict DTC-TOOLTIP-001: макет (elevation/200) расходится с экспортом
+   (tooltip.root.shadow → effects.elevation.400). Адаптация semantic-токеном;
+   снять после исправления привязки в экспорте (см. docs/design-token-conflicts.md). */
+:global(.extra-tooltip.p-tooltip .p-tooltip-text) {
+  box-shadow: var(--p-effects-elevation-200);
+}
 </style>
