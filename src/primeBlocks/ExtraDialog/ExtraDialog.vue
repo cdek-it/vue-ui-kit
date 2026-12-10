@@ -128,23 +128,46 @@ function onShow() {
   box-shadow: var(--p-effects-elevation-300);
 }
 
-/* Заголовок: макет привязывает line-height к fonts/lineHeight/500 (24px),
+/* Заголовок: шрифт heading по макету; line-height — fonts/lineHeight/500 (24px),
    в экспорте и настройках PrimeVue токена dialog.title.lineHeight нет —
-   прямое использование semantic-токена. Специфичность (0,3,0) — чтобы
-   победить legacy-слой theme3.0/components/css/dialog.ts (его удалит
-   миграция ConfirmDialog). */
-:global(.p-dialog.extra-dialog .p-dialog-title) {
+   прямое использование semantic-токенов (legacy-слой css/dialog.ts удалён). */
+:global(.extra-dialog .p-dialog-title) {
+  font-family: var(--p-fonts-font-family-heading);
+  line-height: var(--p-fonts-line-height-500);
+}
+
+/* Разделитель между header и content — по макету (border 1px dialog/root/borderColor). */
+:global(.extra-dialog.p-dialog .p-dialog-header) {
+  border-bottom: var(--p-dialog-border-width) solid var(--p-dialog-border-color);
+}
+
+/* Типографика содержимого — Typography.Body по ДС (как в legacy-слое и angular-ui-kit);
+   в макете content — слот без собственной типографики. */
+:global(.extra-dialog .p-dialog-content) {
+  font-family: var(--p-fonts-font-family-base);
+  font-size: var(--p-fonts-font-size-300);
+  font-weight: var(--p-fonts-font-weight-regular);
   line-height: var(--p-fonts-line-height-500);
 }
 
 /* Маска: макет задаёт затемнение dialog/extend/backdrop (#0000004D ≈ 0.3),
    токен есть в теме (--p-dialog-backdrop), но PrimeVue красит маску общим
-   semantic mask.background. Фон маске ставит keyframes-анимация PrimeVue
-   (анимация в каскаде сильнее любой специфичности), поэтому переопределяем
-   саму переменную, которую она читает. */
-:global(.p-dialog-mask.p-overlay-mask:has(> .extra-dialog)) {
-  --p-mask-background: var(--p-dialog-backdrop);
+   semantic mask.background через keyframes-анимацию (p-overlay-mask-enter,
+   fill-mode forwards — бьёт любую специфичность). Переопределять --p-mask-background
+   в обёртке запрещено (check:css-vars), поэтому заменяем анимацию собственной
+   с тем же таймингом. */
+@keyframes extra-dialog-mask-enter {
+  from {
+    background: transparent;
+  }
 
+  to {
+    background: var(--p-dialog-backdrop);
+  }
+}
+
+:global(.p-dialog-mask.p-overlay-mask:has(> .extra-dialog)) {
   background: var(--p-dialog-backdrop);
+  animation-name: extra-dialog-mask-enter;
 }
 </style>
