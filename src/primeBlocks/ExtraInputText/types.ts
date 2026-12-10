@@ -2,6 +2,13 @@ export type ExtraInputTextLabelPosition = 'default' | 'float' | 'left';
 
 export type ExtraInputTextSize = 'sm' | 'base' | 'lg' | 'xlg';
 
+export type ExtraInputTextCaptionSeverity =
+  | 'base'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info';
+
 // Публичный API обёртки.
 export interface ExtraInputTextSpecProps {
   placeholder?: string;
@@ -9,6 +16,8 @@ export interface ExtraInputTextSpecProps {
   labelPosition?: ExtraInputTextLabelPosition;
   clearable?: boolean;
   caption?: string;
+  captionSeverity?: ExtraInputTextCaptionSeverity;
+  showCaptionIcon?: boolean;
   info?: string;
   size?: ExtraInputTextSize;
   type?: 'text' | 'password';

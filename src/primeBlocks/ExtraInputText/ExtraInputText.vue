@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, useAttrs, useId } from 'vue';
-import { IconAlertCircle, IconInfoCircle } from '@tabler/icons-vue';
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconCircleX,
+  IconInfoCircle,
+} from '@tabler/icons-vue';
 import { FloatLabel } from 'primevue';
 import { getValidators } from '@/components/form/services/Validators';
 import ExtraInputTextField from './ExtraInputTextField.vue';
@@ -11,6 +17,8 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ExtraInputTextProps>(), {
   clearable: true,
   labelPosition: 'default',
+  captionSeverity: 'base',
+  showCaptionIcon: true,
 });
 
 const attrs = useAttrs();
@@ -28,6 +36,25 @@ const isInvalid = computed(
       !props.readonly &&
       validateRequired(props.modelValue ?? '') !== true)
 );
+
+const captionSeverity = computed(() =>
+  isInvalid.value ? 'danger' : props.captionSeverity
+);
+
+const captionIcon = computed(() => {
+  switch (captionSeverity.value) {
+    case 'info':
+      return IconInfoCircle;
+    case 'success':
+      return IconCircleCheck;
+    case 'warning':
+      return IconAlertTriangle;
+    case 'danger':
+      return IconCircleX;
+    default:
+      return IconAlertCircle;
+  }
+});
 
 const inputId = computed(() => {
   if (typeof attrs.id === 'string' && attrs.id) {
@@ -119,15 +146,27 @@ defineEmits<{
       class="extra-inputtext__meta"
       :class="{ 'extra-inputtext__meta--invalid': isInvalid }"
     >
-      <slot name="caption">
-        <span v-if="caption" class="extra-inputtext__caption">
-          <IconAlertCircle
-            class="extra-inputtext__caption-icon"
-            aria-hidden="true"
-          />
+      <span
+        v-if="caption || $slots.caption"
+        class="extra-inputtext__caption"
+        :class="[
+          `extra-inputtext__caption--${captionSeverity}`,
+          { 'extra-inputtext__caption--invalid': isInvalid },
+        ]"
+      >
+        <slot name="caption">
+          <template v-if="showCaptionIcon">
+            <slot name="captionIcon">
+              <component
+                :is="captionIcon"
+                class="extra-inputtext__caption-icon"
+                aria-hidden="true"
+              />
+            </slot>
+          </template>
           <span>{{ caption }}</span>
-        </span>
-      </slot>
+        </slot>
+      </span>
       <span
         v-if="info && !label"
         class="extra-inputtext__info"
@@ -241,9 +280,28 @@ defineEmits<{
   // Keep the design's leading icon inside the fallback, so a slot replaces it.
   &__caption {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--p-dimension-space-50);
     min-width: 0;
+    font-size: var(--p-fonts-font-size-200);
+    line-height: var(--p-fonts-line-height-200);
+  }
+
+  &__caption--info {
+    color: var(--p-color-fg-status-info-default);
+  }
+
+  &__caption--success {
+    color: var(--p-color-fg-status-success-default);
+  }
+
+  &__caption--warning {
+    color: var(--p-color-fg-status-warning-default);
+  }
+
+  &__caption--danger,
+  &__caption--invalid {
+    color: var(--p-color-fg-status-danger-default);
   }
 
   &__caption-icon {
