@@ -37,13 +37,19 @@ function descriptionIds(target: HTMLElement) {
 // Оверлей всегда помечается классом `extra-tooltip`: на него завязана
 // типографика в ExtraTooltip.vue (и при использовании директивы напрямую).
 function ensureExtraClass(binding: Binding) {
-  const value = binding.value as TooltipOptions | string | undefined;
-  if (typeof value === 'string' || value === undefined) {
-    binding.value = { value: value ?? '', class: 'extra-tooltip' };
-  } else if (!String(value.class ?? '').includes('extra-tooltip')) {
+  const raw = binding.value as TooltipOptions | string | undefined;
+  if (typeof raw === 'string') {
+    binding.value = { value: raw, class: 'extra-tooltip' };
+    return;
+  }
+  if (!raw) {
+    binding.value = { value: '', class: 'extra-tooltip' };
+    return;
+  }
+  if (!String(raw.class ?? '').includes('extra-tooltip')) {
     binding.value = {
-      ...value,
-      class: [value.class, 'extra-tooltip'].filter(Boolean).join(' '),
+      ...raw,
+      class: [raw.class, 'extra-tooltip'].filter(Boolean).join(' '),
     };
   }
 }
