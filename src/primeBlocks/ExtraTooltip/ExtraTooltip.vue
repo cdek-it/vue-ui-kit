@@ -93,25 +93,9 @@ const RenderTrigger = defineComponent({
   line-height: var(--p-fonts-line-height-300);
 }
 
-/* Стрелка по макету (Figma 24:1369): 3.5×7px (0.21875rem при базе 16px).
-   PrimeVue выводит её размер из --p-tooltip-gutter (4px), который одновременно
-   задаёт отступ до триггера, — правка токена дала бы побочный эффект. Токена
-   номиналом 3.5px в теме нет, поэтому literal в rem по правилу о подтверждённом
-   отсутствии токена. Отступ (margin-отцентровка) остаётся на gutter-токене. */
-:global(.extra-tooltip.p-tooltip-right .p-tooltip-arrow) {
-  margin-top: -0.21875rem;
-  border-width: 0.21875rem 0.21875rem 0.21875rem 0;
-}
-:global(.extra-tooltip.p-tooltip-left .p-tooltip-arrow) {
-  margin-top: -0.21875rem;
-  border-width: 0.21875rem 0 0.21875rem 0.21875rem;
-}
-:global(.extra-tooltip.p-tooltip-top .p-tooltip-arrow) {
-  margin-left: -0.21875rem;
-  border-width: 0.21875rem 0.21875rem 0 0.21875rem;
-}
-:global(.extra-tooltip.p-tooltip-bottom .p-tooltip-arrow) {
-  margin-left: -0.21875rem;
-  border-width: 0 0.21875rem 0.21875rem 0.21875rem;
-}
+/* Стрелка остаётся на размере PrimeVue (gutter = 4px → 4×8). Макет задаёт
+   3.5×7 (Figma 24:1369), но контейнер резервирует под стрелку ровно gutter:
+   уменьшение стрелки оставляет субпиксельную щель между ней и контейнером
+   (видимый артефакт), а правка gutter-токена меняет и отступ до триггера.
+   Отклонение 0.5px задокументировано в PR как осознанное. */
 </style>
