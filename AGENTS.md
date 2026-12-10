@@ -9,6 +9,7 @@
 - Коммиты и заголовок PR: `[DS-<номер>] <описание по-русски>`.
 - Тело PR: первой строкой ссылка `[DS-<номер>](https://project.cdek.ru/issues/DS-<номер>)`, затем маркированный список изменений, в конце строка `Проверки: ...` и явный список непроверенного (по разделу 9).
 - Эталон общей спецификации API — репозиторий `angular-ui-kit`: `docs/components-api/<name>.md` (таблица API) и `src/lib/components/<name>/<name>.figma.md` (маппинг Figma, варианты, Do/Don't). Требования задачи сверять со спекой: состав пропсов в задаче может быть неполным.
+- Актуальный макет — Figma-файл [Extra UI Kit (DS) [alpha]](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-) (`fileKey Q1BWgZ7zoV5UzlBOnjW0cM`). Целевые узлы искать в нём; старый файл v2.0 (`Khh7arsuXss3ncqy1Dz3OZ`, на него ссылаются figma.md angular-кита) отдаёт значения в legacy-масштабе 14px — для сверки не использовать.
 
 Команды проверок:
 
