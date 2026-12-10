@@ -99,4 +99,52 @@ function onShow() {
 :global(.extra-dialog--xlg.p-dialog:not(.p-dialog-maximized)) {
   width: var(--p-sizing-315x);
 }
+
+/* Design conflict DTC-DIALOG-001: макет (Figma 520:6572) задаёт паддинги
+   header/footer через dimension/space/600 (20px), экспорт привязал
+   dialog.header.padding / dialog.footer.padding к space.700 (24px).
+   Адаптация semantic-токенами; снять после исправления привязки в экспорте. */
+:global(.extra-dialog.p-dialog .p-dialog-header) {
+  padding: var(--p-dimension-space-600) var(--p-dimension-space-600)
+    var(--p-dimension-space-400);
+}
+:global(.extra-dialog.p-dialog .p-dialog-footer) {
+  padding: var(--p-dimension-space-none) var(--p-dimension-space-600)
+    var(--p-dimension-space-600);
+}
+
+/* Design conflict DTC-DIALOG-002: в тёмной теме макет использует
+   dialog/root/background → surface.raised (zinc.700 #56595f), экспорт
+   привязал colorScheme.dark.root.background к canvas.default (#2b2e33).
+   Semantic-токен сам резолвится по теме (light → #fff, как у dialog.background). */
+:global(.extra-dialog.p-dialog) {
+  background: var(--p-color-bg-surface-raised-default);
+}
+
+/* Design conflict DTC-DIALOG-003: тень по макету — elevation/300
+   (0 0 2px 5%, 0 8px 16px 10%), экспорт привязал dialog.root.shadow
+   к elevation.400. Адаптация semantic-токеном. */
+:global(.extra-dialog.p-dialog) {
+  box-shadow: var(--p-effects-elevation-300);
+}
+
+/* Заголовок: макет привязывает line-height к fonts/lineHeight/500 (24px),
+   в экспорте и настройках PrimeVue токена dialog.title.lineHeight нет —
+   прямое использование semantic-токена. Специфичность (0,3,0) — чтобы
+   победить legacy-слой theme3.0/components/css/dialog.ts (его удалит
+   миграция ConfirmDialog). */
+:global(.p-dialog.extra-dialog .p-dialog-title) {
+  line-height: var(--p-fonts-line-height-500);
+}
+
+/* Маска: макет задаёт затемнение dialog/extend/backdrop (#0000004D ≈ 0.3),
+   токен есть в теме (--p-dialog-backdrop), но PrimeVue красит маску общим
+   semantic mask.background. Фон маске ставит keyframes-анимация PrimeVue
+   (анимация в каскаде сильнее любой специфичности), поэтому переопределяем
+   саму переменную, которую она читает. */
+:global(.p-dialog-mask.p-overlay-mask:has(> .extra-dialog)) {
+  --p-mask-background: var(--p-dialog-backdrop);
+
+  background: var(--p-dialog-backdrop);
+}
 </style>
