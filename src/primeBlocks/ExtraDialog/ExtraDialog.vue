@@ -100,34 +100,6 @@ function onShow() {
   width: var(--p-sizing-315x);
 }
 
-/* Design conflict DTC-DIALOG-001: макет (Figma 520:6572) задаёт паддинги
-   header/footer через dimension/space/600 (20px), экспорт привязал
-   dialog.header.padding / dialog.footer.padding к space.700 (24px).
-   Адаптация semantic-токенами; снять после исправления привязки в экспорте. */
-:global(.extra-dialog.p-dialog .p-dialog-header) {
-  padding: var(--p-dimension-space-600) var(--p-dimension-space-600)
-    var(--p-dimension-space-400);
-}
-:global(.extra-dialog.p-dialog .p-dialog-footer) {
-  padding: var(--p-dimension-space-none) var(--p-dimension-space-600)
-    var(--p-dimension-space-600);
-}
-
-/* Design conflict DTC-DIALOG-002: в тёмной теме макет использует
-   dialog/root/background → surface.raised (zinc.700 #56595f), экспорт
-   привязал colorScheme.dark.root.background к canvas.default (#2b2e33).
-   Semantic-токен сам резолвится по теме (light → #fff, как у dialog.background). */
-:global(.extra-dialog.p-dialog) {
-  background: var(--p-color-bg-surface-raised-default);
-}
-
-/* Design conflict DTC-DIALOG-003: тень по макету — elevation/300
-   (0 0 2px 5%, 0 8px 16px 10%), экспорт привязал dialog.root.shadow
-   к elevation.400. Адаптация semantic-токеном. */
-:global(.extra-dialog.p-dialog) {
-  box-shadow: var(--p-effects-elevation-300);
-}
-
 /* Заголовок: шрифт heading по макету; line-height — fonts/lineHeight/500 (24px),
    в экспорте и настройках PrimeVue токена dialog.title.lineHeight нет —
    прямое использование semantic-токенов (legacy-слой css/dialog.ts удалён). */
