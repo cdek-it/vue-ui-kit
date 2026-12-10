@@ -93,13 +93,6 @@ const RenderTrigger = defineComponent({
   line-height: var(--p-fonts-line-height-300);
 }
 
-/* Design conflict DTC-TOOLTIP-001: макет (elevation/200) расходится с экспортом
-   (tooltip.root.shadow → effects.elevation.400). Адаптация semantic-токеном;
-   снять после исправления привязки в экспорте (см. docs/design-token-conflicts.md). */
-:global(.extra-tooltip.p-tooltip .p-tooltip-text) {
-  box-shadow: var(--p-effects-elevation-200);
-}
-
 /* Стрелка по макету (Figma 24:1369): 3.5×7px (0.21875rem при базе 16px).
    PrimeVue выводит её размер из --p-tooltip-gutter (4px), который одновременно
    задаёт отступ до триггера, — правка токена дала бы побочный эффект. Токена
