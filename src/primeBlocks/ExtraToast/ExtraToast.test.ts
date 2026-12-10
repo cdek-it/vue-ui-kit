@@ -112,19 +112,24 @@ describe('ExtraToast спека: severity и текст', () => {
     wrapper.unmount();
   });
 
-  test('upstream-имена summary/detail/closable/severity принимаются молча', async () => {
-    const wrapper = mountHost('compat');
-    wrapper.vm.toast.add({
+  test('upstream-имена не входят в публичный API', async () => {
+    // Проверка типом: объект с upstream-полями не соответствует
+    // ExtraToastMessageOptions (summary/detail/closable/timer убраны).
+    const invalid = {
       group: 'compat',
       severity: 'warn',
       summary: 'S',
       detail: 'D',
       closable: true,
-    } as never);
+    } as never as Parameters<ReturnType<typeof useExtraToast>['add']>[0];
+    const wrapper = mountHost('compat');
+    wrapper.vm.toast.add(invalid);
     await nextTick();
-    expect(wrapper.get('.p-toast-summary').text()).toBe('S');
-    expect(wrapper.get('.p-toast-detail').text()).toBe('D');
-    expect(wrapper.find('.p-toast-close-button').exists()).toBe(true);
+    // severity 'warn' не входит в спеку — upstream-имена не принимаются.
+    expect(wrapper.get('.p-toast-message').classes()).not.toContain(
+      'p-toast-message-warn'
+    );
+    expect(wrapper.get('.p-toast-summary').text()).not.toBe('S');
     wrapper.unmount();
   });
 });

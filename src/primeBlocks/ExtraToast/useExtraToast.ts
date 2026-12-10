@@ -19,16 +19,12 @@ export type ExtraToastMessageSeverity =
   | 'warning'
   | 'danger';
 
-/** Спековые severity → внутренние PrimeVue-имена; upstream-имена принимаются молча. */
-const PRIME_SEVERITY: Record<string, string> = {
+/** Спековые severity → внутренние PrimeVue-имена. */
+const PRIME_SEVERITY: Record<ExtraToastMessageSeverity, string> = {
   info: 'info',
   success: 'success',
   warning: 'warn',
-  warn: 'warn',
   danger: 'error',
-  error: 'error',
-  secondary: 'secondary',
-  contrast: 'contrast',
 };
 
 /** Дефолтная длительность таймера (мс) — life из спецификации. */
@@ -38,17 +34,17 @@ const DEFAULT_LIFE = 5_000;
 export type ExtraToastContent = VNode | (() => VNode);
 
 export interface ExtraToastMessageOptions {
-  /** Тип сообщения (спека): 'info' | 'success' | 'warning' | 'danger'. */
-  severity?: ExtraToastMessageSeverity | (string & {});
-  /** Заголовок сообщения (спека). Совместимость: upstream-имя `summary`. */
+  /** Тип сообщения: 'info' | 'success' | 'warning' | 'danger'. */
+  severity?: ExtraToastMessageSeverity;
+  /** Заголовок сообщения. */
   message?: string;
-  /** Подробности сообщения (спека). Совместимость: upstream-имя `detail`. */
+  /** Подробности сообщения. */
   caption?: string;
   /** Класс иконки tabler; по умолчанию подбирается по severity. */
   icon?: string;
-  /** Кнопка закрытия (спека), по умолчанию `false`. Совместимость: upstream-имя `closable`. */
+  /** Кнопка закрытия, по умолчанию `false`. */
   showClose?: boolean;
-  /** Таймер автоскрытия (спека), по умолчанию `true`; `false` — несгораемое (sticky). Совместимость: upstream-имя `timer`. */
+  /** Таймер автоскрытия, по умолчанию `true`; `false` — несгораемое (sticky). */
   showTimer?: boolean;
   /** Длительность таймера (мс); учитывается только при `showTimer !== false`. */
   life?: number;
@@ -60,13 +56,10 @@ export interface ExtraToastMessageOptions {
   content?: ExtraToastContent;
   /** Слот footer — контент футера. */
   footer?: ExtraToastContent;
-  /** Совместимость с upstream-именами PrimeVue. */
-  summary?: string;
-  detail?: unknown;
-  closable?: boolean;
-  timer?: boolean;
-  styleClass?: unknown;
-  contentStyleClass?: unknown;
+  /** CSS-класс сообщения (вне спеки, стилевой хук обёртки). */
+  styleClass?: string;
+  /** CSS-класс контента сообщения (вне спеки, стилевой хук обёртки). */
+  contentStyleClass?: string;
 }
 
 interface ExtraToastMessageData {
@@ -85,14 +78,14 @@ export function useExtraToast() {
 
   const add = (config: ExtraToastMessageOptions) => {
     const severity = PRIME_SEVERITY[config.severity ?? 'info'] ?? 'info';
-    const showTimer = config.showTimer ?? config.timer ?? true;
+    const showTimer = config.showTimer ?? true;
 
     const payload: ExtraToastPayload = {
       group: config.group,
       severity,
-      summary: config.message ?? config.summary,
-      detail: config.caption ?? config.detail,
-      closable: config.showClose ?? config.closable ?? false,
+      summary: config.message,
+      detail: config.caption,
+      closable: config.showClose ?? false,
       life: showTimer ? config.life ?? DEFAULT_LIFE : undefined,
       icon: config.icon || severity,
       styleClass: config.styleClass,
