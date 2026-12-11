@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineComponent, type VNode } from 'vue';
+import { defineComponent, onMounted, ref, type VNode } from 'vue';
 import { Toast, type ToastEvent } from 'primevue';
 import { ExtraToastMessageIcon } from './useExtraToast';
 import type { ExtraToastProps } from './types';
@@ -12,14 +12,34 @@ import {
   IconX,
 } from '@tabler/icons-vue';
 
-withDefaults(defineProps<ExtraToastProps>(), {
+const props = withDefaults(defineProps<ExtraToastProps>(), {
   width: 'md',
+  life: 5_000,
 });
 
 const emit = defineEmits<{
   (e: 'close', event: ToastEvent): void;
   (e: 'life-end', event: ToastEvent): void;
 }>();
+
+const toastRef = ref();
+
+// PrimeVue Toast не имеет пропа life (таймер есть только у сообщения).
+// Применяем дефолт компонента адаптацией инстанса: add() подставляет
+// props.life сообщениям без явного life; life: 0 (sticky) не трогается.
+onMounted(() => {
+  const toast = toastRef.value as
+    | { add?: (message: Record<string, unknown>) => void }
+    | undefined;
+  if (typeof toast?.add !== 'function') {
+    return;
+  }
+
+  const originalAdd = toast.add.bind(toast);
+  toast.add = (message) => {
+    originalAdd({ ...message, life: message.life ?? props.life });
+  };
+});
 
 // Рендерит VNode/функцию-VNode из полей content/footer сообщения (спека).
 const ExtraToastSlot = defineComponent({
@@ -48,6 +68,7 @@ const onClose = (event: ToastEvent) => {
 
 <template>
   <Toast
+    ref="toastRef"
     v-bind="$attrs"
     :group="group"
     :position="position"

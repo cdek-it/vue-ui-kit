@@ -17,6 +17,11 @@ export interface ExtraToastProps {
   group?: string;
   /** Позиция группы уведомлений на экране. */
   position?: ExtraToastPosition;
+  /**
+   * Дефолтная длительность таймера (мс) для сообщений без явного `life`.
+   * Сообщение переопределяет её полем `life` при показе.
+   */
+  life?: number;
   /** Ширина уведомления (вне спеки, расширение Vue-кита). */
   width?: ExtraToastWidth;
 }

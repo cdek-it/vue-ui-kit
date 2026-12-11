@@ -53,9 +53,11 @@ const meta = {
     },
     life: {
       control: 'number',
-      description: 'Время (мс) до автоматического закрытия тоста.',
+      description:
+        'Дефолтная длительность таймера (мс) для сообщений без явного life. Переопределяется полем life при показе.',
       table: {
         category: 'Props',
+        defaultValue: { summary: '5000' },
         type: { summary: 'number' },
       },
     },
@@ -105,14 +107,15 @@ const showToast = () => {
     message: 'Заголовок сообщения',
     caption: 'Дополнительная информация',
     showClose: true,
-    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
+    showTimer: true, // по умолчанию
+    // life можно задать здесь — переопределяет дефолт <ExtraToast :life="5000">
   });
 };
 </script>
 
 <template>
   <div>
-    <ExtraToast />
+    <ExtraToast :life="5000" />
     <ExtraButton label="Показать toast" @click="showToast" />
   </div>
 </template>
@@ -146,7 +149,7 @@ const showToast = (severity) => {
     message: 'Заголовок сообщения',
     caption: 'Дополнительная информация',
     showClose: true,
-    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
@@ -229,7 +232,7 @@ const showToast = () => {
     message: 'Заголовок сообщения',
     caption: 'Дополнительная информация',
     showClose: true, // по умолчанию false
-    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
@@ -311,7 +314,7 @@ const showToast = () => {
     caption: 'Дополнительная информация',
     icon: 'ti-circle-info',
     showClose: true,
-    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
@@ -368,7 +371,7 @@ const showToast = () => {
     severity: 'info',
     message: 'Заголовок сообщения',
     caption: 'Дополнительная информация',
-    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
@@ -402,7 +405,7 @@ const showToast = (position) => {
     severity: 'info',
     message: 'Заголовок сообщения',
     caption: 'Позиция: ' + position,
-    showTimer: true, // по умолчанию; life по умолчанию 5000 мс
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
     group: position,
   });
 };

@@ -92,7 +92,7 @@ export const Template = (args) => ({
       toast.add({
         severity,
         ...commonToastConfig,
-        life: args.life ?? 5_000,
+        showTimer: true,
         icon,
         group: args.group || `story_${Date.now()}`,
       });
@@ -109,6 +109,7 @@ export const Template = (args) => ({
       <ExtraToast
         :position="args.position"
         :group="args.group"
+        :life="args.life"
         :width="args.width"
         style="z-index:1"
       />
@@ -151,7 +152,7 @@ export const TemplateCloseButton = (args) => ({
       toast.add({
         severity,
         ...commonToastConfig,
-        life: args.life ?? 5_000,
+        showTimer: true,
         icon,
         group: args.group || `story_${Date.now()}`,
         showClose: true,
@@ -169,6 +170,7 @@ export const TemplateCloseButton = (args) => ({
       <ExtraToast
         :position="args.position"
         :group="args.group"
+        :life="args.life"
         :width="args.width"
         style="z-index:1"
       />
@@ -271,7 +273,7 @@ export const TemplateCustomContentWithCloseButton = (args) => ({
       toast.add({
         severity,
         ...commonToastConfig,
-        life: args.life ?? 5_000,
+        showTimer: true,
         icon,
         group: args.group,
       });
@@ -368,7 +370,7 @@ export const TemplateWidth = (args) => ({
         severity: 'info',
         ...commonToastConfig,
         caption: 'Ширина: ' + size.width,
-        life: args.life ?? 5_000,
+        showTimer: true,
         group,
       });
     };
@@ -427,7 +429,7 @@ export const TemplateBasic = (args) => ({
         group,
         severity: 'info',
         ...commonToastConfig,
-        life: args.life ?? 5_000,
+        showTimer: true,
         showClose: true,
       });
     };
@@ -436,12 +438,7 @@ export const TemplateBasic = (args) => ({
   },
   template: `
     <div class="extra-toast">
-      <ExtraToast
-        :position="args.position"
-        :group="args.group || 'basic'"
-        :width="args.width"
-        style="z-index:1"
-      />
+      <ExtraToast :group="args.group || 'basic'" :life="args.life" :width="args.width" style="z-index:1" />
       <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
         <div class="p-toast-message-content">
           <div class="extra-toast__accent-line"></div>

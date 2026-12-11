@@ -10,17 +10,20 @@ import { ExtraToastService } from '@/services';
 // Хост для вызова useExtraToast из setup-контекста (composable требует инстанс).
 const ToastHost = defineComponent({
   components: { ExtraToast },
-  props: { group: { type: String, default: 'test' } },
+  props: {
+    group: { type: String, default: 'test' },
+    life: { type: Number, default: undefined },
+  },
   setup() {
     const toast = useExtraToast();
     return { toast };
   },
-  template: `<ExtraToast :group="group" />`,
+  template: `<ExtraToast :group="group" :life="life" />`,
 });
 
-const mountHost = (group = 'test') =>
+const mountHost = (group = 'test', props = {}) =>
   mount(ToastHost, {
-    props: { group },
+    props: { group, ...props },
     global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
   });
 
@@ -135,6 +138,55 @@ describe('ExtraToast спека: severity и текст', () => {
 });
 
 describe('ExtraToast спека: showTimer/showClose/onClose', () => {
+  test('проп life компонента — дефолт таймера; переопределяется полем life', async () => {
+    vi.useFakeTimers();
+    const wrapper = mountHost('container-life', { life: 1_000 });
+
+    // Сообщение без явного life получает контейнерный дефолт 1000.
+    wrapper.vm.toast.add({
+      group: 'container-life',
+      severity: 'info',
+      message: 'Default',
+    });
+    await nextTick();
+    await vi.advanceTimersByTime(999);
+    await nextTick();
+    expect(wrapper.get('.p-toast-summary').text()).toBe('Default');
+    await vi.advanceTimersByTime(2);
+    await nextTick();
+    expect(wrapper.find('.p-toast-summary').exists()).toBe(false);
+
+    // Явный life сообщения переопределяет дефолт контейнера.
+    wrapper.vm.toast.add({
+      group: 'container-life',
+      severity: 'info',
+      message: 'Override',
+      life: 200,
+    });
+    await nextTick();
+    await vi.advanceTimersByTime(199);
+    await nextTick();
+    expect(wrapper.get('.p-toast-summary').text()).toBe('Override');
+    await vi.advanceTimersByTime(2);
+    await nextTick();
+    expect(wrapper.find('.p-toast-summary').exists()).toBe(false);
+
+    // showTimer: false — контейнерный дефолт не применяется (sticky).
+    wrapper.vm.toast.add({
+      group: 'container-life',
+      severity: 'success',
+      message: 'Sticky',
+      showTimer: false,
+    });
+    await nextTick();
+    await vi.advanceTimersByTime(10_000);
+    await nextTick();
+    expect(wrapper.get('.p-toast-summary').text()).toBe('Sticky');
+
+    wrapper.unmount();
+    vi.useRealTimers();
+  });
+
   test('showTimer: false — sticky; по умолчанию таймер 5000 мс', async () => {
     vi.useFakeTimers();
     const wrapper = mountHost('timer');
