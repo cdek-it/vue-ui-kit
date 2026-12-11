@@ -151,7 +151,7 @@ import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
 
 const toast = useExtraToast();
 
-// severity: 'success' | 'info' | 'warning' | 'danger'
+// severity: 'secondary' | 'info' | 'success' | 'warning' | 'danger' (по умолчанию secondary)
 const showToast = (severity) => {
   toast.add({
     severity,

@@ -2,6 +2,7 @@ import { useToast } from 'primevue/usetoast';
 import type { ToastMessageOptions } from 'primevue/toast';
 
 export const ExtraToastMessageIcon = {
+  secondary: 'secondary',
   success: 'success',
   info: 'info',
   warn: 'warn',
@@ -11,8 +12,12 @@ export const ExtraToastMessageIcon = {
 export type ExtraToastMessageIconValues =
   (typeof ExtraToastMessageIcon)[keyof typeof ExtraToastMessageIcon];
 
-/** Severity спецификации: info | success | warning | danger. */
+/**
+ * Severity макета (Figma 27697-170415): secondary | info | success | warning | danger.
+ * `secondary` — нейтральное уведомление и значение по умолчанию.
+ */
 export type ExtraToastMessageSeverity =
+  | 'secondary'
   | 'info'
   | 'success'
   | 'warning'
@@ -20,6 +25,7 @@ export type ExtraToastMessageSeverity =
 
 /** Спековые severity → внутренние PrimeVue-имена. */
 const PRIME_SEVERITY: Record<ExtraToastMessageSeverity, string> = {
+  secondary: 'secondary',
   info: 'info',
   success: 'success',
   warning: 'warn',
@@ -27,7 +33,7 @@ const PRIME_SEVERITY: Record<ExtraToastMessageSeverity, string> = {
 };
 
 export interface ExtraToastMessageOptions {
-  /** Тип сообщения: 'info' | 'success' | 'warning' | 'danger'. */
+  /** Тип сообщения; по умолчанию `secondary` (нейтральное, макет). */
   severity?: ExtraToastMessageSeverity;
   /** Заголовок сообщения. */
   message?: string;
@@ -70,7 +76,8 @@ export function useExtraToast() {
   const toast = useToast();
 
   const add = (config: ExtraToastMessageOptions) => {
-    const severity = PRIME_SEVERITY[config.severity ?? 'info'] ?? 'info';
+    const severity =
+      PRIME_SEVERITY[config.severity ?? 'secondary'] ?? 'secondary';
     const showTimer = config.showTimer ?? true;
 
     const payload: ExtraToastPayload = {
@@ -83,7 +90,7 @@ export function useExtraToast() {
       // дефолт пропа life компонента не применяется (0 ?? props.life = 0).
       // Иначе life не задаём: контейнер подставит свой дефолт в адаптации add().
       life: showTimer ? config.life : 0,
-      icon: config.icon || severity,
+      icon: config.icon || config.severity || 'secondary',
       image: config.image,
       showIcon: config.showIcon ?? true,
       styleClass: config.styleClass,

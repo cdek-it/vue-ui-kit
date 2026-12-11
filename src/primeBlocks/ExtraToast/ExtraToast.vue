@@ -86,7 +86,10 @@ const onClose = (event: ToastEvent) => {
             class="p-toast-message-icon"
           />
           <IconInfoCircle
-            v-else-if="slotProps.message.icon === ExtraToastMessageIcon.info"
+            v-else-if="
+              slotProps.message.icon === ExtraToastMessageIcon.info ||
+              slotProps.message.icon === ExtraToastMessageIcon.secondary
+            "
             class="p-toast-message-icon"
           />
           <IconAlertTriangle
@@ -183,6 +186,12 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message) {
   display: flex;
+  /* Secondary (макет): нейтральные fg-цвета иконки/крестика; фон, бордер
+     и тексты приходят из toast.colorScheme.*.secondary токенов Prime.
+     extSecondary-блока в экспорте нет — цвета ведём через fg-токены. */
+  --extra-toast-accent-color: var(--p-color-fg-default);
+  --extra-toast-close-color: var(--p-color-fg-default);
+  --extra-toast-close-border-color: transparent;
   /* DTC-TOAST-003: secondary-полоса — zinc 100/300 из макета. */
   --extra-toast-timer-track: #f0f0f1;
   --extra-toast-timer-fill: #cecfd2;

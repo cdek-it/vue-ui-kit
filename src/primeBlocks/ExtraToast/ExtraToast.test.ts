@@ -283,6 +283,30 @@ describe('ExtraToast спека: слоты content/footer', () => {
   });
 });
 
+describe('ExtraToast severity secondary (макет)', () => {
+  test('secondary рендерит p-toast-message-secondary и дефолт иконки', async () => {
+    const wrapper = mountHost('secondary');
+    wrapper.vm.toast.add({
+      group: 'secondary',
+      severity: 'secondary',
+      message: 'S',
+    });
+    await nextTick();
+    expect(wrapper.find('.p-toast-message-secondary').exists()).toBe(true);
+    expect(wrapper.find('.p-toast-message-icon').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  test('severity по умолчанию — secondary (макет)', async () => {
+    const wrapper = mountHost('default-severity');
+    wrapper.vm.toast.add({ group: 'default-severity', message: 'D' });
+    await nextTick();
+    expect(wrapper.find('.p-toast-message-secondary').exists()).toBe(true);
+    expect(wrapper.find('.p-toast-message-info').exists()).toBe(false);
+    wrapper.unmount();
+  });
+});
+
 describe('ExtraToast макет 2026-12: полоса таймера, медиа, fluid', () => {
   test('полоса таймера рендерится для сообщения с life и отсутствует у sticky', async () => {
     const wrapper = mountHost('timer-bar');

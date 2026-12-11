@@ -3,15 +3,22 @@ import { ExtraToast, useExtraToast } from '@/primeBlocks';
 import { ExtraButton } from '@/primeBlocks';
 
 const MessageIcons = {
+  secondary: 'ti-info-circle',
   success: 'ti-circle-check',
   info: 'ti-info-circle',
   warn: 'ti-alert-triangle',
   error: 'ti-alert-circle',
 };
 
-// severity — спековые значения (info | success | warning | danger);
+// severity — значения макета (secondary | info | success | warning | danger);
 // cls — внутреннее PrimeVue-имя для превью и severity кнопки.
 const SEVERITIES = [
+  {
+    severity: 'secondary',
+    cls: 'secondary',
+    icon: MessageIcons.secondary,
+    label: 'Нейтральное',
+  },
   {
     severity: 'success',
     cls: 'success',
