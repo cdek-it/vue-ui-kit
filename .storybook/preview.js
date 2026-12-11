@@ -5,7 +5,7 @@ import PrimeVue from 'primevue/config';
 import { getPrimeVueConfig } from '@/plugins/prime';
 import Tooltip from 'primevue/tooltip';
 import ConfirmationService from 'primevue/confirmationservice';
-import { ToastService } from '@/services/toastService.ts';
+import { ExtraToastService } from '@/services';
 
 import '../src/tailwind.css';
 import './themes/base.css';
@@ -46,7 +46,7 @@ setup((app) => {
   registerToastification(app);
   app.use(PrimeVue, mergedConfig);
   app.use(ConfirmationService);
-  app.use(ToastService);
+  app.use(ExtraToastService);
   app.directive('tooltip', Tooltip);
 });
 

@@ -1,4 +1,4 @@
-export type ExtraToastWidth = 'sm' | 'md' | 'lg' | 'xlg';
+export type ExtraToastSize = 'small' | 'base' | 'large' | 'xlarge';
 
 export type ExtraToastPosition =
   | 'top-left'
@@ -10,7 +10,21 @@ export type ExtraToastPosition =
   | 'center';
 
 export interface ExtraToastProps {
+  /**
+   * Ключ очереди уведомлений (спека: проп `key`; во Vue `key` —
+   * зарезервированный атрибут, поэтому используется `group`).
+   */
   group?: string;
+  /** Позиция группы уведомлений на экране. */
   position?: ExtraToastPosition;
-  width?: ExtraToastWidth;
+  /**
+   * Дефолтная длительность таймера (мс) для сообщений без явного `life`.
+   * Сообщение переопределяет её полем `life` при показе.
+   */
+  life?: number;
+  /**
+   * Размер (ширина) уведомления по макету (узел sizes 27722:152848):
+   * small 272px, base 304px (токен toast.root.width), large 336px, xlarge 400px.
+   */
+  size?: ExtraToastSize;
 }
