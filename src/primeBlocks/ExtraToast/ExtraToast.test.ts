@@ -338,7 +338,7 @@ describe('ExtraToast severity secondary (макет)', () => {
   });
 });
 
-describe('ExtraToast макет 2026-12: полоса таймера, медиа, fluid', () => {
+describe('ExtraToast макет 2026-12: полоса таймера, медиа', () => {
   test('полоса таймера рендерится для сообщения с life и отсутствует у sticky', async () => {
     const wrapper = mountHost('timer-bar');
     wrapper.vm.toast.add({
