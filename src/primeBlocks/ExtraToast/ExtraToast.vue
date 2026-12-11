@@ -13,7 +13,7 @@ import {
 } from '@tabler/icons-vue';
 
 const props = withDefaults(defineProps<ExtraToastProps>(), {
-  width: 'md',
+  size: 'base',
   life: 5_000,
   fluid: false,
 });
@@ -60,7 +60,7 @@ const onClose = (event: ToastEvent) => {
     :position="position"
     :class="[
       'extra-toast',
-      `extra-toast--${width}`,
+      `extra-toast--${size}`,
       { 'extra-toast--fluid': fluid },
     ]"
     @close="onClose"
@@ -140,17 +140,19 @@ const onClose = (event: ToastEvent) => {
 </template>
 
 <style scoped lang="scss">
-:global(.p-toast.extra-toast--sm) {
+/* Лестница размеров макета (узел sizes): small 272 / base 304 / large 336 /
+   xlarge 400. base — дизайн-токен toast.root.width; остальные — dimension-ступени. */
+:global(.p-toast.extra-toast--small) {
   width: var(--p-dimension-size-1700);
 }
-:global(.p-toast.extra-toast--md) {
+:global(.p-toast.extra-toast--base) {
+  width: var(--p-toast-width);
+}
+:global(.p-toast.extra-toast--large) {
   width: var(--p-dimension-size-1900);
 }
-:global(.p-toast.extra-toast--lg) {
+:global(.p-toast.extra-toast--xlarge) {
   width: var(--p-dimension-size-2000);
-}
-:global(.p-toast.extra-toast--xlg) {
-  width: var(--p-sizing-315x);
 }
 // fluid (макет): тост position: fixed и телепортируется в body,
 // поэтому width: 100% = ширина вьюпорта (минус отступы позиции из max-width).
@@ -287,15 +289,17 @@ const onClose = (event: ToastEvent) => {
   padding-top: var(--p-dimension-space-150);
 }
 // DTC-TOAST-001: токен toast.closeButton.width/height (dimension.size.900 = 32px)
-// не совпадает с макетом (кнопка 18×18, иконка 16×16, padding 1px) — локальная адаптация.
+// и borderRadius (литерал 8px) не совпадают с макетом (кнопка 24×24,
+// иконка 16×16, radius 4px) — локальная адаптация.
 :global(.extra-toast .p-toast-close-button) {
   color: var(--extra-toast-close-color);
   border: var(--p-toast-ext-close-button-width) solid
     var(--extra-toast-close-border-color);
   margin: 0;
   right: 0;
-  width: var(--p-dimension-size-500);
-  height: var(--p-dimension-size-500);
+  width: var(--p-dimension-size-700);
+  height: var(--p-dimension-size-700);
+  border-radius: var(--p-dimension-border-radius-100);
   flex-shrink: 0;
   // 1px: space-ступени в 1px нет — используем border-width (0.0625rem).
   padding: var(--p-dimension-border-width-100);
@@ -305,7 +309,7 @@ const onClose = (event: ToastEvent) => {
 }
 
 // The four design severities replace the normal stroke with the focus ring.
-// Keep its layout width so the icon remains centered in the same 18px button.
+// Keep its layout width so the icon remains centered in the same 24px button.
 :global(
     .extra-toast
       :is(

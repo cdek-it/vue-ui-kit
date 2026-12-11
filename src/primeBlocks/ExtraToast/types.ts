@@ -1,4 +1,4 @@
-export type ExtraToastWidth = 'sm' | 'md' | 'lg' | 'xlg';
+export type ExtraToastSize = 'small' | 'base' | 'large' | 'xlarge';
 
 export type ExtraToastPosition =
   | 'top-left'
@@ -22,8 +22,11 @@ export interface ExtraToastProps {
    * Сообщение переопределяет её полем `life` при показе.
    */
   life?: number;
-  /** Ширина уведомления (вне спеки, расширение Vue-кита). */
-  width?: ExtraToastWidth;
+  /**
+   * Размер (ширина) уведомления по макету (узел sizes 27722:152848):
+   * small 272px, base 304px (токен toast.root.width), large 336px, xlarge 400px.
+   */
+  size?: ExtraToastSize;
   /**
    * Растянуть уведомление на всю ширину экрана (вьюпорта, минус отступы
    * позиции) вместо фиксированной ширины (макет: fluid; в т.ч. мобильный режим).

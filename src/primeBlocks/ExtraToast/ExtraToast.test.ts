@@ -283,6 +283,37 @@ describe('ExtraToast спека: слоты content/footer', () => {
   });
 });
 
+describe('ExtraToast size (макет: sizes 27722:152848)', () => {
+  test('дефолт — base (304px, токен toast.root.width)', async () => {
+    const wrapper = mount(ExtraToast, {
+      props: { group: 'size-default' },
+      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
+    });
+    wrapper.vm.$.appContext.config.globalProperties.$toast.add({
+      group: 'size-default',
+      summary: 'B',
+    });
+    await nextTick();
+    expect(wrapper.find('.extra-toast--base').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  test('size=small переключает класс extra-toast--small', async () => {
+    const wrapper = mount(ExtraToast, {
+      props: { group: 'size-small', size: 'small' },
+      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
+    });
+    wrapper.vm.$.appContext.config.globalProperties.$toast.add({
+      group: 'size-small',
+      summary: 'S',
+    });
+    await nextTick();
+    expect(wrapper.find('.extra-toast--small').exists()).toBe(true);
+    expect(wrapper.find('.extra-toast--base').exists()).toBe(false);
+    wrapper.unmount();
+  });
+});
+
 describe('ExtraToast severity secondary (макет)', () => {
   test('secondary рендерит p-toast-message-secondary и дефолт иконки', async () => {
     const wrapper = mountHost('secondary');

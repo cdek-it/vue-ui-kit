@@ -58,30 +58,31 @@ const POSITIONS = [
   { position: 'bottom-right', label: 'Вниз справа', group: 'pos-bottom-right' },
 ];
 
+// Размеры макета (узел sizes 27722:152848): small 272 / base 304 / large 336 / xlarge 400.
 const SIZES = [
   {
-    key: 'sm',
-    label: 'Small (17rem)',
+    key: 'small',
+    label: 'Small (272px)',
     width: '17rem',
-    group: 'width-sm',
+    group: 'size-small',
   },
   {
-    key: 'md',
-    label: 'Medium (21rem)',
+    key: 'base',
+    label: 'Base (304px)',
+    width: '19rem',
+    group: 'size-base',
+  },
+  {
+    key: 'large',
+    label: 'Large (336px)',
     width: '21rem',
-    group: 'width-md',
+    group: 'size-large',
   },
   {
-    key: 'lg',
-    label: 'Large (25rem)',
+    key: 'xlarge',
+    label: 'X-Large (400px)',
     width: '25rem',
-    group: 'width-lg',
-  },
-  {
-    key: 'xlg',
-    label: 'X-Large (39.375rem)',
-    width: '39.375rem',
-    group: 'width-xlg',
+    group: 'size-xlarge',
   },
 ];
 
@@ -117,7 +118,7 @@ export const Template = (args) => ({
         :position="args.position"
         :group="args.group"
         :life="args.life"
-        :width="args.width"
+        :size="args.size"
         style="z-index:1"
       />
 
@@ -178,7 +179,7 @@ export const TemplateCloseButton = (args) => ({
         :position="args.position"
         :group="args.group"
         :life="args.life"
-        :width="args.width"
+        :size="args.size"
         style="z-index:1"
       />
 
@@ -236,7 +237,7 @@ export const TemplateWithContent = (args) => ({
   },
   template: `
     <div class="extra-toast">
-      <ExtraToast :group="args.group || 'content'" :width="args.width" style="z-index:1">
+      <ExtraToast :group="args.group || 'content'" :size="args.size" style="z-index:1">
         <template #content="{ message }">
           <div class="flex flex-col gap-2 mt-2">
             <div class="text-sm">Дополнительный контент</div>
@@ -278,12 +279,12 @@ export const TemplateWithContent = (args) => ({
   `,
 });
 
-export const TemplateWidth = (args) => ({
+export const TemplateSize = (args) => ({
   components: { ExtraToast, ExtraButton },
   setup() {
     const toast = useExtraToast();
     const currentSize = ref(SIZES[1]);
-    const group = args?.group || 'width-preview';
+    const group = args?.group || 'size-preview';
 
     const showToast = (size) => {
       toast.removeGroup(group);
@@ -292,7 +293,7 @@ export const TemplateWidth = (args) => ({
       toast.add({
         severity: 'info',
         ...commonToastConfig,
-        caption: 'Ширина: ' + size.width,
+        caption: 'Размер: ' + size.key + ' (' + size.width + ')',
         showTimer: true,
         group,
       });
@@ -307,8 +308,8 @@ export const TemplateWidth = (args) => ({
   template: `
     <div class="extra-toast">
       <ExtraToast
-        group="width-preview"
-        :width="currentSize.key"
+        group="size-preview"
+        :size="currentSize.key"
         style="z-index:1"
       />
       <div class="flex flex-col gap-4">
@@ -323,7 +324,7 @@ export const TemplateWidth = (args) => ({
             <i class="p-toast-message-icon ti ti-info-circle"></i>
             <div class="p-toast-message-text">
               <span class="p-toast-summary">Заголовок сообщения</span>
-              <div class="p-toast-detail">Ширина {{ key }}: {{ width }}</div>
+              <div class="p-toast-detail">Размер {{ key }}: {{ width }}</div>
             </div>
             <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
@@ -362,7 +363,7 @@ export const TemplateBasic = (args) => ({
   },
   template: `
     <div class="extra-toast">
-      <ExtraToast :group="args.group || 'basic'" :life="args.life" :width="args.width" :fluid="args.fluid" style="z-index:1" />
+      <ExtraToast :group="args.group || 'basic'" :life="args.life" :size="args.size" :fluid="args.fluid" style="z-index:1" />
       <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
         <div class="p-toast-message-content">
           
@@ -420,7 +421,7 @@ export const TemplateSticky = (args) => ({
     <div class="extra-toast">
       <ExtraToast
         :group="args.group || 'sticky'"
-        :width="args.width"
+        :size="args.size"
         style="z-index:1"
       />
       <p class="text-sm mb-4">
@@ -464,7 +465,7 @@ export const TemplatePosition = (args) => ({
         :key="group"
         :position="position"
         :group="group"
-        :width="args.width"
+        :size="args.size"
         style="z-index:1"
       />
       <div class="grid grid-cols-3 gap-2">

@@ -9,7 +9,7 @@ import {
   TemplateBasic,
   TemplateCloseButton,
   TemplateWithContent,
-  TemplateWidth,
+  TemplateSize,
   TemplatePosition,
   TemplateSticky,
 } from './ExtraToast.template';
@@ -69,13 +69,15 @@ const meta = {
         defaultValue: { summary: 'false' },
       },
     },
-    width: {
+    size: {
       control: 'select',
-      options: ['sm', 'md', 'lg', 'xlg'],
-      description: 'Ширина тоста на экране.',
+      options: ['small', 'base', 'large', 'xlarge'],
+      description:
+        'Размер (ширина) тоста: small 272, base 304, large 336, xlarge 400 (макет: sizes).',
       table: {
         category: 'Props',
-        type: { summary: "'sm' | 'md' | 'lg' | 'xlg'" },
+        type: { summary: "'small' | 'base' | 'large' | 'xlarge'" },
+        defaultValue: { summary: 'base' },
       },
     },
   },
@@ -83,7 +85,7 @@ const meta = {
     position: 'top-right',
     group: 'basic',
     life: 5000,
-    width: 'md',
+    size: 'base',
   },
 };
 
@@ -304,10 +306,10 @@ const showToast = () => {
   },
 };
 
-export const Width = {
-  render: TemplateWidth,
+export const Size = {
+  render: TemplateSize,
   args: {
-    group: 'width-preview',
+    group: 'size-preview',
     position: 'top-right',
     life: 5_000,
   },
@@ -333,7 +335,7 @@ const showToast = () => {
 
 <template>
   <div>
-    <ExtraToast width="sm" />
+    <ExtraToast size="small" />
     <ExtraButton label="Показать уведомление" @click="showToast" />
   </div>
 </template>
