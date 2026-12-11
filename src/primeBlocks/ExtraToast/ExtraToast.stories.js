@@ -8,7 +8,6 @@ import {
   Template,
   TemplateBasic,
   TemplateCloseButton,
-  TemplateCustomContentWithCloseButton,
   TemplateWithContent,
   TemplateWidth,
   TemplatePosition,
@@ -81,7 +80,7 @@ const meta = {
 
 export default meta;
 
-export const VisualAudit = liveToastVisualAudit;
+export const VisualAudit = { ...liveToastVisualAudit, tags: ['!autodocs'] };
 
 export const Default = {
   name: 'ExtraToast',
@@ -282,64 +281,6 @@ const showToast = () => {
 <template>
   <div>
     <ExtraToast />
-    <ExtraButton label="Показать toast" @click="showToast" />
-  </div>
-</template>
-        `,
-      },
-    },
-  },
-};
-
-export const WithContentAndCloseButton = {
-  render: TemplateCustomContentWithCloseButton,
-  args: {
-    group: 'content-close-button',
-    life: 5_000,
-  },
-  parameters: {
-    docs: {
-      source: {
-        language: 'html',
-        code: `
-<script setup lang="ts">
-import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
-
-const toast = useExtraToast();
-
-const showToast = () => {
-  toast.add({
-    severity: 'info',
-    message: 'Заголовок сообщения',
-    caption: 'Дополнительная информация',
-    icon: 'ti-circle-info',
-    showClose: true,
-    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
-  });
-};
-</script>
-
-<template>
-  <div>
-     <ExtraToast>
-      <template #container="{ message, closeCallback }">
-        <div class="p-toast-message-content">
-          <div class="extra-toast__accent-line"></div>
-          <i :class="'p-toast-message-icon ti ' + message.icon"></i>
-          <div class="p-toast-message-text">
-            <span class="p-toast-summary">{{ message.summary }}</span>
-            <div class="p-toast-detail">{{ message.detail }}</div>
-          </div>
-          <button
-            class="p-button p-component p-button-text p-toast-close-button"
-            type="button"
-            @click="closeCallback"
-            >
-              <span class="p-button-icon ti ti-x"></span>
-          </button>
-        </div>
-      </template>
-    </ExtraToast>
     <ExtraButton label="Показать toast" @click="showToast" />
   </div>
 </template>
