@@ -152,7 +152,8 @@ const onClose = (event: ToastEvent) => {
 :global(.p-toast.extra-toast--xlg) {
   width: var(--p-sizing-315x);
 }
-// fluid (макет): ширина по контейнеру вместо фиксированной.
+// fluid (макет): тост position: fixed и телепортируется в body,
+// поэтому width: 100% = ширина вьюпорта (минус отступы позиции из max-width).
 :global(.p-toast.extra-toast--fluid) {
   width: 100%;
 }

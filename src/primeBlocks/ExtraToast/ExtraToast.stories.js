@@ -62,8 +62,7 @@ const meta = {
     },
     fluid: {
       control: 'boolean',
-      description:
-        'Растянуть уведомление на всю ширину контейнера (макет: fluid).',
+      description: 'Растянуть уведомление на всю ширину экрана (макет: fluid).',
       table: {
         category: 'Props',
         type: { summary: 'boolean' },
