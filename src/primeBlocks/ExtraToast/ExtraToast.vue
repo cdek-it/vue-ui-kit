@@ -182,14 +182,10 @@ const onClose = (event: ToastEvent) => {
   min-block-size: 0;
 }
 :global(.extra-toast .p-toast-message-content) {
-  // Prime adds a border outside the design's content inset.
-  margin: calc(-1 * var(--p-dimension-border-width-100));
   flex: 1 1 auto;
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  // Макет: паддинги 14/14/10 (снизу меньше — над полосой таймера).
-  padding-bottom: var(--p-dimension-space-300);
 }
 :global(.extra-toast .p-toast-message) {
   display: flex;
@@ -199,6 +195,7 @@ const onClose = (event: ToastEvent) => {
   --extra-toast-accent-color: var(--p-color-fg-default);
   --extra-toast-close-color: var(--p-color-fg-default);
   --extra-toast-close-border-color: transparent;
+  --extra-toast-message-border-color: var(--p-toast-secondary-border-color);
   --extra-toast-timer-track: var(--p-toast-ext-timer-track-secondary);
   --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-secondary);
   flex-direction: column;
@@ -206,12 +203,23 @@ const onClose = (event: ToastEvent) => {
   min-block-size: 0;
   overflow: hidden;
   position: relative;
+  border-width: 0;
+}
+:global(.extra-toast .p-toast-message::after) {
+  border: var(--p-toast-border-width) solid
+    var(--extra-toast-message-border-color);
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
 }
 :global(.extra-toast .p-toast-message:not(:has(> .p-toast-message-content))) {
   overflow-y: auto;
 }
 :global(.extra-toast .p-toast-message-info) {
   --extra-toast-accent-color: var(--p-toast-ext-info-color);
+  --extra-toast-message-border-color: var(--p-toast-info-border-color);
   --extra-toast-timer-track: var(--p-toast-ext-timer-track-info);
   --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-info);
   --extra-toast-close-color: var(--p-toast-ext-info-close-button-color);
@@ -224,6 +232,7 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-success) {
   --extra-toast-accent-color: var(--p-toast-ext-success-color);
+  --extra-toast-message-border-color: var(--p-toast-success-border-color);
   --extra-toast-timer-track: var(--p-toast-ext-timer-track-success);
   --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-success);
   --extra-toast-close-color: var(--p-toast-ext-success-close-button-color);
@@ -236,6 +245,7 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-warn) {
   --extra-toast-accent-color: var(--p-toast-ext-warn-color);
+  --extra-toast-message-border-color: var(--p-toast-warn-border-color);
   --extra-toast-timer-track: var(--p-toast-ext-timer-track-warn);
   --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-warn);
   --extra-toast-close-color: var(--p-toast-ext-warn-close-button-color);
@@ -248,6 +258,7 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-error) {
   --extra-toast-accent-color: var(--p-toast-ext-error-color);
+  --extra-toast-message-border-color: var(--p-toast-error-border-color);
   --extra-toast-timer-track: var(--p-toast-ext-timer-track-error);
   --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-error);
   --extra-toast-close-color: var(--p-toast-ext-error-close-button-color);

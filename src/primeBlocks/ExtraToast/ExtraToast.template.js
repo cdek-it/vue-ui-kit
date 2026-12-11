@@ -132,7 +132,7 @@ export const Template = (args) => ({
                 <div class="p-toast-detail">Дополнительная информация</div>
               </div>
             </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -196,7 +196,7 @@ export const TemplateCloseButton = (args) => ({
                 <i class="ti ti-x"></i>
               </button>
             </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -268,7 +268,7 @@ export const TemplateWithContent = (args) => ({
             <div class="p-toast-footer">
               <div class="text-sm">Футер уведомления</div>
             </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -326,7 +326,7 @@ export const TemplateSize = (args) => ({
               <span class="p-toast-summary">Заголовок сообщения</span>
               <div class="p-toast-detail">Размер {{ key }}: {{ width }}</div>
             </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -372,7 +372,7 @@ export const TemplateBasic = (args) => ({
             <span class="p-toast-summary">Заголовок сообщения</span>
             <div class="p-toast-detail">Дополнительная информация</div>
           </div>
-          <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
+          <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
         </div>
       </div>
       <div class="flex flex-wrap gap-2 mt-6">
