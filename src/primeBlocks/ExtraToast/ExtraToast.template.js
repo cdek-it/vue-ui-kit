@@ -126,7 +126,7 @@ export const Template = (args) => ({
         <div v-for="({ cls, icon }, index) in severities" :key="index">
           <div :class="'p-toast-message p-toast-message-' + cls">
             <div class="p-toast-message-content">
-              <i :class="'p-toast-message-icon ti ' + icon"></i>
+              <span class="extra-toast__media"><i :class="'p-toast-message-icon ti ' + icon"></i></span>
               <div class="p-toast-message-text">
                 <span class="p-toast-summary">Заголовок сообщения</span>
                 <div class="p-toast-detail">Дополнительная информация</div>
@@ -187,7 +187,7 @@ export const TemplateCloseButton = (args) => ({
         <div v-for="({ cls, icon }, index) in severities" :key="index">
           <div :class="'p-toast-message p-toast-message-' + cls">
             <div class="p-toast-message-content">
-              <i :class="'p-toast-message-icon ti ' + icon"></i>
+              <span class="extra-toast__media"><i :class="'p-toast-message-icon ti ' + icon"></i></span>
               <div class="p-toast-message-text">
                 <span class="p-toast-summary">Заголовок сообщения</span>
                 <div class="p-toast-detail">Дополнительная информация</div>
@@ -254,7 +254,7 @@ export const TemplateWithContent = (args) => ({
       <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
         <div class="p-toast-message-content">
           
-          <i class="p-toast-message-icon ti ti-info-circle"></i>
+          <span class="extra-toast__media"><i class="p-toast-message-icon ti ti-info-circle"></i></span>
           <div class="p-toast-message-text">
             <span class="p-toast-summary">Заголовок сообщения</span>
             <div class="p-toast-detail">Дополнительная информация</div>
@@ -321,7 +321,7 @@ export const TemplateSize = (args) => ({
         >
           <div class="p-toast-message-content">
             
-            <i class="p-toast-message-icon ti ti-info-circle"></i>
+            <span class="extra-toast__media"><i class="p-toast-message-icon ti ti-info-circle"></i></span>
             <div class="p-toast-message-text">
               <span class="p-toast-summary">Заголовок сообщения</span>
               <div class="p-toast-detail">Размер {{ key }}: {{ width }}</div>
@@ -367,7 +367,7 @@ export const TemplateBasic = (args) => ({
       <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
         <div class="p-toast-message-content">
           
-          <i class="p-toast-message-icon ti ti-info-circle"></i>
+          <span class="extra-toast__media"><i class="p-toast-message-icon ti ti-info-circle"></i></span>
           <div class="p-toast-message-text">
             <span class="p-toast-summary">Заголовок сообщения</span>
             <div class="p-toast-detail">Дополнительная информация</div>

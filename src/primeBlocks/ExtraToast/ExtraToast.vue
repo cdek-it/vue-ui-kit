@@ -73,7 +73,10 @@ const onClose = (event: ToastEvent) => {
       <slot name="message" v-bind="slotProps" />
     </template>
     <template v-else #message="slotProps">
-      <template v-if="slotProps.message.showIcon !== false">
+      <span
+        v-if="slotProps.message.showIcon !== false"
+        class="extra-toast__media"
+      >
         <img
           v-if="slotProps.message.image"
           :src="slotProps.message.image"
@@ -105,7 +108,7 @@ const onClose = (event: ToastEvent) => {
             :class="`p-icon p-toast-message-icon ti ${slotProps.message.icon}`"
           />
         </slot>
-      </template>
+      </span>
       <div class="p-toast-message-text">
         <span class="p-toast-summary">
           {{ slotProps.message.summary }}
@@ -189,11 +192,6 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message) {
   display: flex;
-  /* DTC-TOAST-004: тень по макету — elevation/200 (0 0 2px subtle +
-     0 4px 8px default), а токен toast.colorScheme.*.shadow привязан
-     к elevation.300. Цвета тени в CSS-переменные не экспортируются —
-     значения литералами из переменных color/shadow/{subtle,default}. */
-  box-shadow: 0 0 2px 0 #0000000d, 0 4px 8px 0 #0000001a;
   /* Secondary (макет): нейтральные fg-цвета иконки/крестика; фон, бордер
      и тексты приходят из toast.colorScheme.*.secondary токенов Prime.
      extSecondary-блока в экспорте нет — цвета ведём через fg-токены. */
@@ -271,14 +269,20 @@ const onClose = (event: ToastEvent) => {
 :global(.extra-toast .p-toast-message-icon) {
   color: var(--extra-toast-accent-color);
 }
-// DTC-TOAST-002: токен toast.icon.size (dimension.size.1000 = 36px) не совпадает
-// с макетом (иконка 24×24 внутри медиа-слота 32×32) — локальная адаптация.
-:global(.extra-toast .p-toast-message-icon) {
-  font-size: var(--p-dimension-size-700);
-  width: var(--p-dimension-size-700);
-  height: var(--p-dimension-size-700);
-}
 // Медиа-слот 32×32 (иконка или изображение, по макету).
+:global(.extra-toast .extra-toast__media) {
+  --extra-toast-media-size: var(--p-dimension-size-900);
+  // Макет: media 32×32 и gap 8px до текста; у PrimeVue content gap 14px.
+  margin-inline-end: calc(
+    var(--p-dimension-space-200) - var(--p-toast-content-gap)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--extra-toast-media-size);
+  block-size: var(--extra-toast-media-size);
+}
 :global(.extra-toast .p-toast-message-icon),
 :global(.extra-toast .extra-toast__image) {
   flex-shrink: 0;
@@ -293,18 +297,12 @@ const onClose = (event: ToastEvent) => {
 :global(.extra-toast .p-toast-message-text) {
   padding-top: var(--p-dimension-space-150);
 }
-// DTC-TOAST-001: токен toast.closeButton.width/height (dimension.size.900 = 32px)
-// и borderRadius (литерал 8px) не совпадают с макетом (кнопка 24×24,
-// иконка 16×16, radius 4px) — локальная адаптация.
 :global(.extra-toast .p-toast-close-button) {
   color: var(--extra-toast-close-color);
   border: var(--p-toast-ext-close-button-width) solid
     var(--extra-toast-close-border-color);
   margin: 0;
   right: 0;
-  width: var(--p-dimension-size-700);
-  height: var(--p-dimension-size-700);
-  border-radius: var(--p-dimension-border-radius-100);
   flex-shrink: 0;
   // 1px: space-ступени в 1px нет — используем border-width (0.0625rem).
   padding: var(--p-dimension-border-width-100);

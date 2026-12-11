@@ -378,6 +378,9 @@ describe('ExtraToast макет 2026-12: полоса таймера, медиа
     expect(wrapper.find('img.extra-toast__image').attributes('src')).toBe(
       'https://example.com/pic.png'
     );
+    expect(
+      wrapper.find('.extra-toast__media img.extra-toast__image').exists()
+    ).toBe(true);
     expect(wrapper.find('.p-toast-message-icon').exists()).toBe(false);
 
     wrapper.vm.toast.add({
