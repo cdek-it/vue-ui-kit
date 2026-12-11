@@ -118,13 +118,13 @@ export const Template = (args) => ({
         <div v-for="({ cls, icon }, index) in severities" :key="index">
           <div :class="'p-toast-message p-toast-message-' + cls">
             <div class="p-toast-message-content">
-              <div class="extra-toast__accent-line"></div>
               <i :class="'p-toast-message-icon ti ' + icon"></i>
               <div class="p-toast-message-text">
                 <span class="p-toast-summary">Заголовок сообщения</span>
                 <div class="p-toast-detail">Дополнительная информация</div>
               </div>
             </div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -179,7 +179,6 @@ export const TemplateCloseButton = (args) => ({
         <div v-for="({ cls, icon }, index) in severities" :key="index">
           <div :class="'p-toast-message p-toast-message-' + cls">
             <div class="p-toast-message-content">
-              <div class="extra-toast__accent-line"></div>
               <i :class="'p-toast-message-icon ti ' + icon"></i>
               <div class="p-toast-message-text">
                 <span class="p-toast-summary">Заголовок сообщения</span>
@@ -189,6 +188,7 @@ export const TemplateCloseButton = (args) => ({
                 <i class="ti ti-x"></i>
               </button>
             </div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -245,7 +245,7 @@ export const TemplateWithContent = (args) => ({
       </ExtraToast>
       <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
         <div class="p-toast-message-content">
-          <div class="extra-toast__accent-line"></div>
+          
           <i class="p-toast-message-icon ti ti-info-circle"></i>
           <div class="p-toast-message-text">
             <span class="p-toast-summary">Заголовок сообщения</span>
@@ -260,6 +260,7 @@ export const TemplateWithContent = (args) => ({
             <div class="p-toast-footer">
               <div class="text-sm">Футер уведомления</div>
             </div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -311,12 +312,13 @@ export const TemplateWidth = (args) => ({
           :style="{ width, maxWidth: '100%' }"
         >
           <div class="p-toast-message-content">
-            <div class="extra-toast__accent-line"></div>
+            
             <i class="p-toast-message-icon ti ti-info-circle"></i>
             <div class="p-toast-message-text">
               <span class="p-toast-summary">Заголовок сообщения</span>
               <div class="p-toast-detail">Ширина {{ key }}: {{ width }}</div>
             </div>
+            <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
           </div>
         </div>
       </div>
@@ -353,15 +355,16 @@ export const TemplateBasic = (args) => ({
   },
   template: `
     <div class="extra-toast">
-      <ExtraToast :group="args.group || 'basic'" :life="args.life" :width="args.width" style="z-index:1" />
+      <ExtraToast :group="args.group || 'basic'" :life="args.life" :width="args.width" :fluid="args.fluid" style="z-index:1" />
       <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
         <div class="p-toast-message-content">
-          <div class="extra-toast__accent-line"></div>
+          
           <i class="p-toast-message-icon ti ti-info-circle"></i>
           <div class="p-toast-message-text">
             <span class="p-toast-summary">Заголовок сообщения</span>
             <div class="p-toast-detail">Дополнительная информация</div>
           </div>
+          <div class="extra-toast__timer"><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
         </div>
       </div>
       <div class="flex flex-wrap gap-2 mt-6">

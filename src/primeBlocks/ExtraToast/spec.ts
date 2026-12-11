@@ -2,10 +2,10 @@ import type { ExtraStorySpec } from '../storybook/storyMeta';
 
 export const extraToastSpec: ExtraStorySpec = {
   description:
-    '`Toast` используется для отображения всплывающих уведомлений поверх интерфейса. Требует подключения плагина `ExtraToastService` при инициализации приложения. `<ExtraToast>` задаёт дефолт таймера пропом `life` (5000). Сообщение с `showTimer: false` не получает таймер автозакрытия (sticky) и остаётся на экране до закрытия пользователем. Свойства сообщения (`severity`/`message`/`caption`/`showClose`/`showTimer`) и событие `onClose` передаются в объекте `useExtraToast().add({...})`; контент и футер — слоты `content`/`footer` контейнера (scoped, получают `message`). Для программного скрытия — `removeGroup(group)` / `removeAllGroups()` / `remove(message)`. Слот messageicon заменяет иконку стандартного сообщения; message и container полностью заменяют соответствующее содержимое и имеют приоритет.',
+    '`Toast` используется для отображения всплывающих уведомлений поверх интерфейса. Требует подключения плагина `ExtraToastService` при инициализации приложения. `<ExtraToast>` задаёт дефолт таймера пропом `life` (5000) и растягивается на всю ширину контейнера пропом `fluid`. Сообщение с `showTimer: false` не получает таймер автозакрытия (sticky) и остаётся на экране до закрытия пользователем; при заданном `life` внизу сообщения рисуется полоса таймера. Свойства сообщения (`severity`/`message`/`caption`/`showClose`/`showTimer`/`showIcon`/`image`) и событие `onClose` передаются в объекте `useExtraToast().add({...})`; `image` (URL) показывает изображение 32×32 вместо иконки, `showIcon: false` скрывает медиа-слот. Контент и футер — слоты `content`/`footer` контейнера (scoped, получают `message`). Для программного скрытия — `removeGroup(group)` / `removeAllGroups()` / `remove(message)`. Слот messageicon заменяет иконку стандартного сообщения; message и container полностью заменяют соответствующее содержимое и имеют приоритет.',
   importName: 'ExtraToast',
   figmaUrl:
-    'https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=15953-4475&m=dev',
+    'https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-?node-id=27697-170415&m=dev',
   designTokensPrefix: '--p-toast',
   usageSnippet: `import { createApp } from 'vue';
 import { ExtraToastService } from '@cdek-it/vue-ui-kit';

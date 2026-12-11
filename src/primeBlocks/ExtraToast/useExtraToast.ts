@@ -35,6 +35,10 @@ export interface ExtraToastMessageOptions {
   caption?: string;
   /** Класс иконки tabler; по умолчанию подбирается по severity. */
   icon?: string;
+  /** URL изображения 32×32 (object-cover) вместо иконки (макет). */
+  image?: string;
+  /** Показывать иконку/изображение, по умолчанию `true` (макет: show-icon). */
+  showIcon?: boolean;
   /** Кнопка закрытия, по умолчанию `false`. */
   showClose?: boolean;
   /** Таймер автоскрытия, по умолчанию `true`; `false` — несгораемое (sticky). */
@@ -57,6 +61,8 @@ interface ExtraToastMessageData {
 
 type ExtraToastPayload = ToastMessageOptions & {
   icon?: string;
+  image?: string;
+  showIcon?: boolean;
   data?: ExtraToastMessageData;
 };
 
@@ -78,6 +84,8 @@ export function useExtraToast() {
       // Иначе life не задаём: контейнер подставит свой дефолт в адаптации add().
       life: showTimer ? config.life : 0,
       icon: config.icon || severity,
+      image: config.image,
+      showIcon: config.showIcon ?? true,
       styleClass: config.styleClass,
       contentStyleClass: config.contentStyleClass,
       data: {

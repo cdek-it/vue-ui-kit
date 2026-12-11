@@ -52,7 +52,7 @@ describe('ExtraToast template precedence', () => {
     await nextTick();
     expect(wrapper.get('[data-custom-icon]').text()).toBe('★');
     expect(wrapper.get('.p-toast-summary').text()).toBe('Saved');
-    expect(wrapper.find('.extra-toast__accent-line').exists()).toBe(true);
+    expect(wrapper.find('.extra-toast__timer').exists()).toBe(true);
     wrapper.unmount();
 
     custom.vm.$.appContext.config.globalProperties.$toast.add({
@@ -279,6 +279,77 @@ describe('ExtraToast спека: слоты content/footer', () => {
     await nextTick();
     expect(wrapper.get('.p-toast-summary').text()).toBe('M');
     expect(wrapper.find('.p-toast-footer').exists()).toBe(false);
+    wrapper.unmount();
+  });
+});
+
+describe('ExtraToast макет 2026-12: полоса таймера, медиа, fluid', () => {
+  test('полоса таймера рендерится для сообщения с life и отсутствует у sticky', async () => {
+    const wrapper = mountHost('timer-bar');
+    wrapper.vm.toast.add({
+      group: 'timer-bar',
+      severity: 'info',
+      message: 'M',
+      life: 1_000,
+    });
+    await nextTick();
+    const bar = wrapper.find('.extra-toast__timer');
+    expect(bar.exists()).toBe(true);
+    expect(bar.find('.extra-toast__timer-fill').attributes('style')).toContain(
+      '1000ms'
+    );
+
+    wrapper.vm.toast.add({
+      group: 'timer-bar',
+      severity: 'success',
+      message: 'S',
+      showTimer: false,
+    });
+    await nextTick();
+    const bars = wrapper.findAll('.extra-toast__timer');
+    expect(bars).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  test('image рендерится вместо иконки; showIcon: false скрывает медиа', async () => {
+    const wrapper = mountHost('media');
+    wrapper.vm.toast.add({
+      group: 'media',
+      severity: 'info',
+      message: 'M',
+      image: 'https://example.com/pic.png',
+    });
+    await nextTick();
+    expect(wrapper.find('img.extra-toast__image').attributes('src')).toBe(
+      'https://example.com/pic.png'
+    );
+    expect(wrapper.find('.p-toast-message-icon').exists()).toBe(false);
+
+    wrapper.vm.toast.add({
+      group: 'media',
+      severity: 'info',
+      message: 'No icon',
+      showIcon: false,
+    });
+    await nextTick();
+    const icons = wrapper.findAll('.p-toast-message-icon');
+    const images = wrapper.findAll('img.extra-toast__image');
+    expect(icons).toHaveLength(0);
+    expect(images).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  test('проп fluid добавляет модификатор extra-toast--fluid', async () => {
+    const wrapper = mount(ExtraToast, {
+      props: { group: 'fluid', fluid: true },
+      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
+    });
+    wrapper.vm.$.appContext.config.globalProperties.$toast.add({
+      group: 'fluid',
+      summary: 'F',
+    });
+    await nextTick();
+    expect(wrapper.find('.extra-toast--fluid').exists()).toBe(true);
     wrapper.unmount();
   });
 });

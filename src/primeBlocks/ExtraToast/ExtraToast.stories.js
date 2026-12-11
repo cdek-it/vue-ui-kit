@@ -60,6 +60,16 @@ const meta = {
         type: { summary: 'number' },
       },
     },
+    fluid: {
+      control: 'boolean',
+      description:
+        'Растянуть уведомление на всю ширину контейнера (макет: fluid).',
+      table: {
+        category: 'Props',
+        type: { summary: 'boolean' },
+        defaultValue: { summary: 'false' },
+      },
+    },
     width: {
       control: 'select',
       options: ['sm', 'md', 'lg', 'xlg'],

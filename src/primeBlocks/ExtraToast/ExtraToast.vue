@@ -15,6 +15,7 @@ import {
 const props = withDefaults(defineProps<ExtraToastProps>(), {
   width: 'md',
   life: 5_000,
+  fluid: false,
 });
 
 const emit = defineEmits<{
@@ -57,7 +58,11 @@ const onClose = (event: ToastEvent) => {
     v-bind="$attrs"
     :group="group"
     :position="position"
-    :class="['extra-toast', `extra-toast--${width}`]"
+    :class="[
+      'extra-toast',
+      `extra-toast--${width}`,
+      { 'extra-toast--fluid': fluid },
+    ]"
     @close="onClose"
     @life-end="emit('life-end', $event)"
   >
@@ -68,29 +73,36 @@ const onClose = (event: ToastEvent) => {
       <slot name="message" v-bind="slotProps" />
     </template>
     <template v-else #message="slotProps">
-      <div class="extra-toast__accent-line"></div>
-      <slot name="messageicon" class="p-toast-message-icon">
-        <IconCircleCheck
-          v-if="slotProps.message.icon === ExtraToastMessageIcon.success"
-          class="p-toast-message-icon"
+      <template v-if="slotProps.message.showIcon !== false">
+        <img
+          v-if="slotProps.message.image"
+          :src="slotProps.message.image"
+          class="extra-toast__image"
+          alt=""
         />
-        <IconInfoCircle
-          v-else-if="slotProps.message.icon === ExtraToastMessageIcon.info"
-          class="p-toast-message-icon"
-        />
-        <IconAlertTriangle
-          v-else-if="slotProps.message.icon === ExtraToastMessageIcon.warn"
-          class="p-toast-message-icon"
-        />
-        <IconAlertCircle
-          v-else-if="slotProps.message.icon === ExtraToastMessageIcon.error"
-          class="p-toast-message-icon"
-        />
-        <i
-          v-else
-          :class="`p-icon p-toast-message-icon ti ${slotProps.message.icon}`"
-        />
-      </slot>
+        <slot v-else name="messageicon" class="p-toast-message-icon">
+          <IconCircleCheck
+            v-if="slotProps.message.icon === ExtraToastMessageIcon.success"
+            class="p-toast-message-icon"
+          />
+          <IconInfoCircle
+            v-else-if="slotProps.message.icon === ExtraToastMessageIcon.info"
+            class="p-toast-message-icon"
+          />
+          <IconAlertTriangle
+            v-else-if="slotProps.message.icon === ExtraToastMessageIcon.warn"
+            class="p-toast-message-icon"
+          />
+          <IconAlertCircle
+            v-else-if="slotProps.message.icon === ExtraToastMessageIcon.error"
+            class="p-toast-message-icon"
+          />
+          <i
+            v-else
+            :class="`p-icon p-toast-message-icon ti ${slotProps.message.icon}`"
+          />
+        </slot>
+      </template>
       <div class="p-toast-message-text">
         <span class="p-toast-summary">
           {{ slotProps.message.summary }}
@@ -102,6 +114,17 @@ const onClose = (event: ToastEvent) => {
         <div v-if="$slots.footer" class="p-toast-footer">
           <slot name="footer" v-bind="slotProps" />
         </div>
+      </div>
+      <!-- Полоса таймера: absolute низ карточки, сжимается за life мс. -->
+      <div
+        v-if="slotProps.message.life"
+        class="extra-toast__timer"
+        aria-hidden="true"
+      >
+        <div
+          class="extra-toast__timer-fill"
+          :style="{ animationDuration: `${slotProps.message.life}ms` }"
+        ></div>
       </div>
     </template>
     <template #closeicon="slotProps">
@@ -125,6 +148,10 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.p-toast.extra-toast--xlg) {
   width: var(--p-sizing-315x);
+}
+// fluid (макет): ширина по контейнеру вместо фиксированной.
+:global(.p-toast.extra-toast--fluid) {
+  width: 100%;
 }
 // Teleported Toast does not retain the wrapper scoped context. Limit all
 // viewport/scroll deltas to its own extra-toast root; keep Prime transitions.
@@ -151,9 +178,14 @@ const onClose = (event: ToastEvent) => {
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  // Макет: паддинги 14/14/10 (снизу меньше — над полосой таймера).
+  padding-bottom: var(--p-dimension-space-300);
 }
 :global(.extra-toast .p-toast-message) {
   display: flex;
+  /* DTC-TOAST-003: secondary-полоса — zinc 100/300 из макета. */
+  --extra-toast-timer-track: #f0f0f1;
+  --extra-toast-timer-fill: #cecfd2;
   flex-direction: column;
   flex: 0 1 auto;
   min-block-size: 0;
@@ -165,6 +197,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-info) {
   --extra-toast-accent-color: var(--p-toast-ext-info-color);
+  --extra-toast-timer-track: #d4ecfe;
+  --extra-toast-timer-fill: #aad7fb;
   --extra-toast-close-color: var(--p-toast-ext-info-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-info-close-button-focus-background
@@ -175,6 +209,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-success) {
   --extra-toast-accent-color: var(--p-toast-ext-success-color);
+  --extra-toast-timer-track: #d4fedc;
+  --extra-toast-timer-fill: #aafbb7;
   --extra-toast-close-color: var(--p-toast-ext-success-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-success-close-button-focus-background
@@ -185,6 +221,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-warn) {
   --extra-toast-accent-color: var(--p-toast-ext-warn-color);
+  --extra-toast-timer-track: #ffeed4;
+  --extra-toast-timer-fill: #fddeaa;
   --extra-toast-close-color: var(--p-toast-ext-warn-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-warn-close-button-focus-background
@@ -195,6 +233,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-error) {
   --extra-toast-accent-color: var(--p-toast-ext-error-color);
+  --extra-toast-timer-track: #fed4d4;
+  --extra-toast-timer-fill: #fbacaa;
   --extra-toast-close-color: var(--p-toast-ext-error-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-error-close-button-focus-background
@@ -214,16 +254,48 @@ const onClose = (event: ToastEvent) => {
 :global(.extra-toast .p-toast-message-icon) {
   color: var(--extra-toast-accent-color);
 }
+// DTC-TOAST-002: токен toast.icon.size (dimension.size.1000 = 36px) не совпадает
+// с макетом (иконка 24×24 внутри медиа-слота 32×32) — локальная адаптация.
+:global(.extra-toast .p-toast-message-icon) {
+  font-size: var(--p-dimension-size-700);
+  width: var(--p-dimension-size-700);
+  height: var(--p-dimension-size-700);
+}
+// Медиа-слот 32×32 (иконка или изображение, по макету).
+:global(.extra-toast .p-toast-message-icon),
+:global(.extra-toast .extra-toast__image) {
+  flex-shrink: 0;
+}
+:global(.extra-toast .extra-toast__image) {
+  width: var(--p-dimension-size-600);
+  height: var(--p-dimension-size-600);
+  object-fit: cover;
+  border-radius: var(--p-dimension-border-radius-200);
+}
+// Текстовая группа выровнена по медиа (по макету: padding-top 6px).
+:global(.extra-toast .p-toast-message-text) {
+  padding-top: var(--p-dimension-space-150);
+}
+// DTC-TOAST-001: токен toast.closeButton.width/height (dimension.size.900 = 32px)
+// не совпадает с макетом (кнопка 18×18, иконка 16×16, padding 1px) — локальная адаптация.
 :global(.extra-toast .p-toast-close-button) {
   color: var(--extra-toast-close-color);
   border: var(--p-toast-ext-close-button-width) solid
     var(--extra-toast-close-border-color);
   margin: 0;
   right: 0;
+  width: var(--p-dimension-size-500);
+  height: var(--p-dimension-size-500);
+  flex-shrink: 0;
+  // 1px: space-ступени в 1px нет — используем border-width (0.0625rem).
+  padding: var(--p-dimension-border-width-100);
+}
+:global(.extra-toast .p-toast-close-icon) {
+  font-size: var(--p-toast-close-icon-size);
 }
 
 // The four design severities replace the normal stroke with the focus ring.
-// Keep its layout width so the icon remains centered in the same 32px button.
+// Keep its layout width so the icon remains centered in the same 18px button.
 :global(
     .extra-toast
       :is(
@@ -237,11 +309,38 @@ const onClose = (event: ToastEvent) => {
   border-color: transparent;
   background: var(--extra-toast-close-focus-background);
 }
-:global(.extra-toast .extra-toast__accent-line) {
-  background: var(--extra-toast-accent-color);
-  border-radius: var(--p-toast-border-radius) 0 0 var(--p-toast-border-radius);
-  inset: 0 auto 0 0;
+// Полоса таймера (макет): 4px высота, отступы 14px по бокам,
+// верхние скругления 8px; трек/заливка — solid 200/300 по severity.
+// DTC-TOAST-003: компонентных токенов для цветов трека/заливки в экспорте нет —
+// значения из макета, снять адаптацию после появления токенов.
+:global(.extra-toast .extra-toast__timer) {
+  background: var(--extra-toast-timer-track);
+  border-radius: var(--p-dimension-border-radius-200)
+    var(--p-dimension-border-radius-200) 0 0;
+  bottom: 0;
+  height: var(--p-dimension-space-100);
+  left: var(--p-toast-content-padding);
   position: absolute;
-  width: var(--p-toast-ext-accent-line-width);
+  right: var(--p-toast-content-padding);
+}
+:global(.extra-toast .extra-toast__timer-fill) {
+  animation-name: extra-toast-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  background: var(--extra-toast-timer-fill);
+  border-radius: var(--p-dimension-border-radius-100);
+  height: 100%;
+}
+</style>
+<style lang="scss">
+// Keyframes вынесены в глобальный блок: scoped-компилятор Vue
+// переименовывает @keyframes, а animation-name внутри :global() — нет.
+@keyframes extra-toast-timer {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0;
+  }
 }
 </style>
