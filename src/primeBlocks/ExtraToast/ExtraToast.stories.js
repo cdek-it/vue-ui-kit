@@ -404,4 +404,40 @@ export const MessageIconSlot = {
       </ExtraToast>
     `,
   }),
+  parameters: {
+    docs: {
+      source: {
+        language: 'html',
+        code: `
+<script setup lang="ts">
+import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
+
+const toast = useExtraToast();
+
+const show = () => {
+  toast.removeGroup('custom-message-icon');
+  toast.add({
+    group: 'custom-message-icon',
+    severity: 'success',
+    message: 'Сохранено',
+    caption: 'Пользовательская иконка со стандартным содержимым',
+    showClose: true,
+    life: 60000, // переопределение дефолта таймера
+  });
+};
+</script>
+
+<template>
+  <button @click="show">Показать Toast</button>
+  <!-- messageicon заменяет иконку стандартного сообщения -->
+  <ExtraToast group="custom-message-icon">
+    <template #messageicon="iconProps">
+      <span v-bind="iconProps" class="ti ti-star" />
+    </template>
+  </ExtraToast>
+</template>
+        `,
+      },
+    },
+  },
 };
