@@ -11,7 +11,7 @@ const MessageIcons = {
 };
 
 // severity — значения макета (secondary | info | success | warning | danger);
-// cls — внутреннее PrimeVue-имя для превью и severity кнопки.
+// cls — внутреннее PrimeVue-имя для severity кнопки.
 const SEVERITIES = [
   {
     severity: 'secondary',
@@ -122,22 +122,6 @@ export const Template = (args) => ({
         style="z-index:1"
       />
 
-      <div class="grid grid-cols-2 gap-4">
-        <div v-for="({ cls, icon }, index) in severities" :key="index">
-          <div :class="'p-toast-message p-toast-message-' + cls">
-            <div class="p-toast-message-content">
-              <span class="extra-toast__media"><i :class="'p-toast-message-icon ti ' + icon"></i></span>
-              <div class="p-toast-message-text">
-                <span class="p-toast-summary">Заголовок сообщения</span>
-                <div class="p-toast-detail">Дополнительная информация</div>
-              </div>
-            </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
-          </div>
-        </div>
-      </div>
-      <br>
-      <hr>
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton
           v-for="({ severity, cls, icon, label }, index) in severities"
@@ -183,25 +167,6 @@ export const TemplateCloseButton = (args) => ({
         style="z-index:1"
       />
 
-      <div class="grid grid-cols-2 gap-4">
-        <div v-for="({ cls, icon }, index) in severities" :key="index">
-          <div :class="'p-toast-message p-toast-message-' + cls">
-            <div class="p-toast-message-content">
-              <span class="extra-toast__media"><i :class="'p-toast-message-icon ti ' + icon"></i></span>
-              <div class="p-toast-message-text">
-                <span class="p-toast-summary">Заголовок сообщения</span>
-                <div class="p-toast-detail">Дополнительная информация</div>
-              </div>
-              <button class="p-toast-close-button" type="button">
-                <i class="ti ti-x"></i>
-              </button>
-            </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
-          </div>
-        </div>
-      </div>
-      <br>
-      <hr>
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton
           v-for="({ severity, cls, icon, label }, index) in severities"
@@ -251,27 +216,6 @@ export const TemplateWithContent = (args) => ({
           <div class="text-sm">Футер уведомления</div>
         </template>
       </ExtraToast>
-      <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
-        <div class="p-toast-message-content">
-          
-          <span class="extra-toast__media"><i class="p-toast-message-icon ti ti-info-circle"></i></span>
-          <div class="p-toast-message-text">
-            <span class="p-toast-summary">Заголовок сообщения</span>
-            <div class="p-toast-detail">Дополнительная информация</div>
-            <div class="flex flex-col gap-2 mt-2">
-              <div class="text-sm">Дополнительный контент</div>
-              <div class="flex gap-2">
-                <div class="text-sm">Ячейка 1</div>
-                <div class="text-sm">Ячейка 2</div>
-              </div>
-            </div>
-            <div class="p-toast-footer">
-              <div class="text-sm">Футер уведомления</div>
-            </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
-          </div>
-        </div>
-      </div>
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton label="Показать toast с контентом и футером" @click="showToast" />
       </div>
@@ -312,24 +256,6 @@ export const TemplateSize = (args) => ({
         :size="currentSize.key"
         style="z-index:1"
       />
-      <div class="flex flex-col gap-4">
-        <div
-          v-for="({ key, width }, index) in sizes"
-          :key="index"
-          class="p-toast-message p-toast-message-info"
-          :style="{ width, maxWidth: '100%' }"
-        >
-          <div class="p-toast-message-content">
-            
-            <span class="extra-toast__media"><i class="p-toast-message-icon ti ti-info-circle"></i></span>
-            <div class="p-toast-message-text">
-              <span class="p-toast-summary">Заголовок сообщения</span>
-              <div class="p-toast-detail">Размер {{ key }}: {{ width }}</div>
-            </div>
-            <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
-          </div>
-        </div>
-      </div>
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton
           v-for="(size) in sizes"
@@ -363,18 +289,7 @@ export const TemplateBasic = (args) => ({
   },
   template: `
     <div class="extra-toast">
-      <ExtraToast :group="args.group || 'basic'" :life="args.life" :size="args.size" :fluid="args.fluid" style="z-index:1" />
-      <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
-        <div class="p-toast-message-content">
-          
-          <span class="extra-toast__media"><i class="p-toast-message-icon ti ti-info-circle"></i></span>
-          <div class="p-toast-message-text">
-            <span class="p-toast-summary">Заголовок сообщения</span>
-            <div class="p-toast-detail">Дополнительная информация</div>
-          </div>
-          <div class="extra-toast__timer"><div class="extra-toast__timer-track"></div><div class="extra-toast__timer-fill" style="animation: none; width: 75%"></div></div>
-        </div>
-      </div>
+      <ExtraToast :group="args.group || 'basic'" :life="args.life" :size="args.size" style="z-index:1" />
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton label="Показать toast" @click="showToast" />
       </div>

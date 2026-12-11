@@ -27,9 +27,4 @@ export interface ExtraToastProps {
    * small 272px, base 304px (токен toast.root.width), large 336px, xlarge 400px.
    */
   size?: ExtraToastSize;
-  /**
-   * Растянуть уведомление на всю ширину экрана (вьюпорта, минус отступы
-   * позиции) вместо фиксированной ширины (макет: fluid; в т.ч. мобильный режим).
-   */
-  fluid?: boolean;
 }

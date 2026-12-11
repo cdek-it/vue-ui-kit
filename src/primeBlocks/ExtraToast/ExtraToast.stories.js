@@ -60,15 +60,6 @@ const meta = {
         type: { summary: 'number' },
       },
     },
-    fluid: {
-      control: 'boolean',
-      description: 'Растянуть уведомление на всю ширину экрана (макет: fluid).',
-      table: {
-        category: 'Props',
-        type: { summary: 'boolean' },
-        defaultValue: { summary: 'false' },
-      },
-    },
     size: {
       control: 'select',
       options: ['small', 'base', 'large', 'xlarge'],

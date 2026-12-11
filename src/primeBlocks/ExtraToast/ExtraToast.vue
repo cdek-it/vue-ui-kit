@@ -15,7 +15,6 @@ import {
 const props = withDefaults(defineProps<ExtraToastProps>(), {
   size: 'base',
   life: 5_000,
-  fluid: false,
 });
 
 const emit = defineEmits<{
@@ -58,11 +57,7 @@ const onClose = (event: ToastEvent) => {
     v-bind="$attrs"
     :group="group"
     :position="position"
-    :class="[
-      'extra-toast',
-      `extra-toast--${size}`,
-      { 'extra-toast--fluid': fluid },
-    ]"
+    :class="['extra-toast', `extra-toast--${size}`]"
     @close="onClose"
     @life-end="emit('life-end', $event)"
   >
@@ -157,11 +152,6 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.p-toast.extra-toast--xlarge) {
   width: var(--p-dimension-size-2000);
-}
-// fluid (макет): тост position: fixed и телепортируется в body,
-// поэтому width: 100% = ширина вьюпорта (минус отступы позиции из max-width).
-:global(.p-toast.extra-toast--fluid) {
-  width: 100%;
 }
 // Teleported Toast does not retain the wrapper scoped context. Limit all
 // viewport/scroll deltas to its own extra-toast root; keep Prime transitions.

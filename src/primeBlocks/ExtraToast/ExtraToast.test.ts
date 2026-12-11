@@ -397,18 +397,4 @@ describe('ExtraToast макет 2026-12: полоса таймера, медиа
     expect(images).toHaveLength(1);
     wrapper.unmount();
   });
-
-  test('проп fluid добавляет модификатор extra-toast--fluid', async () => {
-    const wrapper = mount(ExtraToast, {
-      props: { group: 'fluid', fluid: true },
-      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
-    });
-    wrapper.vm.$.appContext.config.globalProperties.$toast.add({
-      group: 'fluid',
-      summary: 'F',
-    });
-    await nextTick();
-    expect(wrapper.find('.extra-toast--fluid').exists()).toBe(true);
-    wrapper.unmount();
-  });
 });
