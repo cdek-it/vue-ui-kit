@@ -189,6 +189,11 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message) {
   display: flex;
+  /* DTC-TOAST-004: тень по макету — elevation/200 (0 0 2px subtle +
+     0 4px 8px default), а токен toast.colorScheme.*.shadow привязан
+     к elevation.300. Цвета тени в CSS-переменные не экспортируются —
+     значения литералами из переменных color/shadow/{subtle,default}. */
+  box-shadow: 0 0 2px 0 #0000000d, 0 4px 8px 0 #0000001a;
   /* Secondary (макет): нейтральные fg-цвета иконки/крестика; фон, бордер
      и тексты приходят из toast.colorScheme.*.secondary токенов Prime.
      extSecondary-блока в экспорте нет — цвета ведём через fg-токены. */
