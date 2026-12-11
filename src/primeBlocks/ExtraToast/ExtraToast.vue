@@ -139,7 +139,7 @@ const onClose = (event: ToastEvent) => {
   width: var(--p-dimension-size-1900);
 }
 :global(.p-toast.extra-toast--lg) {
-  width: var(--p-toast-width);
+  width: var(--p-dimension-size-2000);
 }
 :global(.p-toast.extra-toast--xlg) {
   width: var(--p-sizing-315x);
@@ -183,6 +183,7 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-info) {
   --extra-toast-accent-color: var(--p-toast-ext-info-color);
+  --extra-toast-close-color: var(--p-toast-ext-info-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-info-close-button-focus-background
   );
@@ -192,6 +193,7 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-success) {
   --extra-toast-accent-color: var(--p-toast-ext-success-color);
+  --extra-toast-close-color: var(--p-toast-ext-success-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-success-close-button-focus-background
   );
@@ -201,6 +203,7 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-warn) {
   --extra-toast-accent-color: var(--p-toast-ext-warn-color);
+  --extra-toast-close-color: var(--p-toast-ext-warn-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-warn-close-button-focus-background
   );
@@ -210,6 +213,7 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-error) {
   --extra-toast-accent-color: var(--p-toast-ext-error-color);
+  --extra-toast-close-color: var(--p-toast-ext-error-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-error-close-button-focus-background
   );
@@ -229,7 +233,7 @@ const onClose = (event: ToastEvent) => {
   color: var(--extra-toast-accent-color);
 }
 :global(.extra-toast .p-toast-close-button) {
-  color: var(--extra-toast-accent-color);
+  color: var(--extra-toast-close-color);
   border: var(--p-toast-ext-close-button-width) solid
     var(--extra-toast-close-border-color);
   margin: 0;
