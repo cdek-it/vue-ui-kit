@@ -1,8 +1,7 @@
-import { ExtraToast } from '@/primeBlocks';
+import { ExtraToast, ExtraButton } from '@/primeBlocks';
 import { extraToastSpec } from './spec';
 import { buildStoryParameters } from '../storybook/storyMeta';
 import { useExtraToast } from './useExtraToast';
-import { liveToastVisualAudit } from './visualAudit';
 
 import {
   Template,
@@ -81,8 +80,6 @@ const meta = {
 };
 
 export default meta;
-
-export const VisualAudit = { ...liveToastVisualAudit, tags: ['!autodocs'] };
 
 export const Default = {
   name: 'ExtraToast',
@@ -382,7 +379,7 @@ const showToast = (position) => {
 
 export const MessageIconSlot = {
   render: () => ({
-    components: { ExtraToast },
+    components: { ExtraToast, ExtraButton },
     setup() {
       const toast = useExtraToast();
       const show = () => {
@@ -400,7 +397,7 @@ export const MessageIconSlot = {
       return { show };
     },
     template: `
-      <button @click="show" data-message-icon-trigger>Показать Toast</button>
+      <ExtraButton label="Показать Toast" @click="show" />
       <ExtraToast group="custom-message-icon">
         <template #messageicon="iconProps"><span v-bind="iconProps" class="ti ti-star" data-message-icon /></template>
       </ExtraToast>
