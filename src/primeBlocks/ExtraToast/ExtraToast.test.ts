@@ -350,6 +350,7 @@ describe('ExtraToast макет 2026-12: полоса таймера, медиа
     await nextTick();
     const bar = wrapper.find('.extra-toast__timer');
     expect(bar.exists()).toBe(true);
+    expect(bar.find('.extra-toast__timer-track').exists()).toBe(true);
     expect(bar.find('.extra-toast__timer-fill').attributes('style')).toContain(
       '1000ms'
     );

@@ -127,6 +127,7 @@ const onClose = (event: ToastEvent) => {
         class="extra-toast__timer"
         aria-hidden="true"
       >
+        <div class="extra-toast__timer-track"></div>
         <div
           class="extra-toast__timer-fill"
           :style="{ animationDuration: `${slotProps.message.life}ms` }"
@@ -198,9 +199,8 @@ const onClose = (event: ToastEvent) => {
   --extra-toast-accent-color: var(--p-color-fg-default);
   --extra-toast-close-color: var(--p-color-fg-default);
   --extra-toast-close-border-color: transparent;
-  /* DTC-TOAST-003: secondary-полоса — zinc 100/300 из макета. */
-  --extra-toast-timer-track: #f0f0f1;
-  --extra-toast-timer-fill: #cecfd2;
+  --extra-toast-timer-track: var(--p-toast-ext-timer-track-secondary);
+  --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-secondary);
   flex-direction: column;
   flex: 0 1 auto;
   min-block-size: 0;
@@ -212,8 +212,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-info) {
   --extra-toast-accent-color: var(--p-toast-ext-info-color);
-  --extra-toast-timer-track: #d4ecfe;
-  --extra-toast-timer-fill: #aad7fb;
+  --extra-toast-timer-track: var(--p-toast-ext-timer-track-info);
+  --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-info);
   --extra-toast-close-color: var(--p-toast-ext-info-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-info-close-button-focus-background
@@ -224,8 +224,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-success) {
   --extra-toast-accent-color: var(--p-toast-ext-success-color);
-  --extra-toast-timer-track: #d4fedc;
-  --extra-toast-timer-fill: #aafbb7;
+  --extra-toast-timer-track: var(--p-toast-ext-timer-track-success);
+  --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-success);
   --extra-toast-close-color: var(--p-toast-ext-success-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-success-close-button-focus-background
@@ -236,8 +236,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-warn) {
   --extra-toast-accent-color: var(--p-toast-ext-warn-color);
-  --extra-toast-timer-track: #ffeed4;
-  --extra-toast-timer-fill: #fddeaa;
+  --extra-toast-timer-track: var(--p-toast-ext-timer-track-warn);
+  --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-warn);
   --extra-toast-close-color: var(--p-toast-ext-warn-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-warn-close-button-focus-background
@@ -248,8 +248,8 @@ const onClose = (event: ToastEvent) => {
 }
 :global(.extra-toast .p-toast-message-error) {
   --extra-toast-accent-color: var(--p-toast-ext-error-color);
-  --extra-toast-timer-track: #fed4d4;
-  --extra-toast-timer-fill: #fbacaa;
+  --extra-toast-timer-track: var(--p-toast-ext-timer-track-error);
+  --extra-toast-timer-fill: var(--p-toast-ext-timer-fill-error);
   --extra-toast-close-color: var(--p-toast-ext-error-close-button-color);
   --extra-toast-close-focus-background: var(
     --p-toast-ext-error-close-button-focus-background
@@ -326,27 +326,33 @@ const onClose = (event: ToastEvent) => {
   border-color: transparent;
   background: var(--extra-toast-close-focus-background);
 }
-// Полоса таймера (макет): 4px высота, отступы 14px по бокам,
-// верхние скругления 8px; трек/заливка — solid 200/300 по severity.
-// DTC-TOAST-003: компонентных токенов для цветов трека/заливки в экспорте нет —
-// значения из макета, снять адаптацию после появления токенов.
+// Полоса таймера по макету: контейнер 4px, трек/заливка 8px и обрезаются.
 :global(.extra-toast .extra-toast__timer) {
-  background: var(--extra-toast-timer-track);
-  border-radius: var(--p-dimension-border-radius-200)
-    var(--p-dimension-border-radius-200) 0 0;
+  border-radius: var(--p-toast-ext-timer-clip-border-radius)
+    var(--p-toast-ext-timer-clip-border-radius) 0 0;
   bottom: 0;
-  height: var(--p-dimension-space-100);
-  left: var(--p-toast-content-padding);
+  block-size: var(--p-toast-ext-timer-height);
+  inset-inline: var(--p-toast-ext-timer-inset);
+  overflow: hidden;
   position: absolute;
-  right: var(--p-toast-content-padding);
+}
+:global(.extra-toast .extra-toast__timer-track) {
+  background: var(--extra-toast-timer-track);
+  border-radius: var(--p-toast-ext-timer-track-border-radius);
+  block-size: calc(2 * var(--p-toast-ext-timer-height));
+  inset: 0 0 auto;
+  position: absolute;
 }
 :global(.extra-toast .extra-toast__timer-fill) {
   animation-name: extra-toast-timer;
   animation-timing-function: linear;
   animation-fill-mode: both;
   background: var(--extra-toast-timer-fill);
-  border-radius: var(--p-dimension-border-radius-100);
-  height: 100%;
+  border-radius: var(--p-toast-ext-timer-fill-border-radius);
+  block-size: calc(2 * var(--p-toast-ext-timer-height));
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  position: absolute;
 }
 </style>
 <style lang="scss">
