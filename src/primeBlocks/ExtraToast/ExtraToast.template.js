@@ -1,4 +1,4 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import { ExtraToast, useExtraToast } from '@/primeBlocks';
 import { ExtraButton } from '@/primeBlocks';
 
@@ -221,14 +221,7 @@ export const TemplateWithContent = (args) => ({
         message: 'Заголовок сообщения',
         caption: 'Дополнительная информация',
         showClose: true,
-        content: h('div', { class: 'flex flex-col gap-2 mt-2' }, [
-          h('div', { class: 'text-sm' }, 'Дополнительный контент'),
-          h('div', { class: 'flex gap-2' }, [
-            h('div', { class: 'text-sm' }, 'Ячейка 1'),
-            h('div', { class: 'text-sm' }, 'Ячейка 2'),
-          ]),
-        ]),
-        footer: h('div', { class: 'text-sm' }, 'Футер уведомления'),
+        showTimer: true,
       });
     };
 
@@ -236,7 +229,20 @@ export const TemplateWithContent = (args) => ({
   },
   template: `
     <div class="extra-toast">
-      <ExtraToast :group="args.group || 'content'" :width="args.width" style="z-index:1" />
+      <ExtraToast :group="args.group || 'content'" :width="args.width" style="z-index:1">
+        <template #content="{ message }">
+          <div class="flex flex-col gap-2 mt-2">
+            <div class="text-sm">Дополнительный контент</div>
+            <div class="flex gap-2">
+              <div class="text-sm">Ячейка 1</div>
+              <div class="text-sm">Ячейка 2</div>
+            </div>
+          </div>
+        </template>
+        <template #footer>
+          <div class="text-sm">Футер уведомления</div>
+        </template>
+      </ExtraToast>
       <div class="p-toast-message p-toast-message-info" style="max-width: var(--p-toast-width)">
         <div class="p-toast-message-content">
           <div class="extra-toast__accent-line"></div>

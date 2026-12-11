@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineComponent, onMounted, ref, type VNode } from 'vue';
+import { onMounted, ref } from 'vue';
 import { Toast, type ToastEvent } from 'primevue';
 import { ExtraToastMessageIcon } from './useExtraToast';
 import type { ExtraToastProps } from './types';
@@ -39,21 +39,6 @@ onMounted(() => {
   toast.add = (message) => {
     originalAdd({ ...message, life: message.life ?? props.life });
   };
-});
-
-// Рендерит VNode/функцию-VNode из полей content/footer сообщения (спека).
-const ExtraToastSlot = defineComponent({
-  name: 'ExtraToastSlot',
-  props: {
-    node: { type: null, default: null },
-  },
-  render() {
-    const node =
-      typeof this.node === 'function'
-        ? (this.node as () => VNode)()
-        : (this.node as VNode);
-    return node ?? null;
-  },
 });
 
 // Диспетчеризует пользовательский onClose конкретного сообщения (крестик или таймер).
@@ -113,12 +98,9 @@ const onClose = (event: ToastEvent) => {
         <div class="p-toast-detail">
           {{ slotProps.message.detail }}
         </div>
-        <ExtraToastSlot
-          v-if="slotProps.message.data?.content"
-          :node="slotProps.message.data.content"
-        />
-        <div v-if="slotProps.message.data?.footer" class="p-toast-footer">
-          <ExtraToastSlot :node="slotProps.message.data.footer" />
+        <slot v-if="$slots.content" name="content" v-bind="slotProps" />
+        <div v-if="$slots.footer" class="p-toast-footer">
+          <slot name="footer" v-bind="slotProps" />
         </div>
       </div>
     </template>

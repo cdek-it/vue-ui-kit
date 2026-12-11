@@ -1,6 +1,5 @@
 import { useToast } from 'primevue/usetoast';
 import type { ToastMessageOptions } from 'primevue/toast';
-import type { VNode } from 'vue';
 
 export const ExtraToastMessageIcon = {
   success: 'success',
@@ -27,9 +26,6 @@ const PRIME_SEVERITY: Record<ExtraToastMessageSeverity, string> = {
   danger: 'error',
 };
 
-/** Слоты content/footer сообщения: VNode или функция, возвращающая VNode. */
-export type ExtraToastContent = VNode | (() => VNode);
-
 export interface ExtraToastMessageOptions {
   /** Тип сообщения: 'info' | 'success' | 'warning' | 'danger'. */
   severity?: ExtraToastMessageSeverity;
@@ -49,10 +45,6 @@ export interface ExtraToastMessageOptions {
   group?: string;
   /** Событие close этого сообщения: срабатывает при закрытии крестиком или по таймеру. */
   onClose?: () => void;
-  /** Слот content — контент после caption. */
-  content?: ExtraToastContent;
-  /** Слот footer — контент футера. */
-  footer?: ExtraToastContent;
   /** CSS-класс сообщения (вне спеки, стилевой хук обёртки). */
   styleClass?: string;
   /** CSS-класс контента сообщения (вне спеки, стилевой хук обёртки). */
@@ -61,8 +53,6 @@ export interface ExtraToastMessageOptions {
 
 interface ExtraToastMessageData {
   onClose?: () => void;
-  content?: ExtraToastContent;
-  footer?: ExtraToastContent;
 }
 
 type ExtraToastPayload = ToastMessageOptions & {
@@ -92,8 +82,6 @@ export function useExtraToast() {
       contentStyleClass: config.contentStyleClass,
       data: {
         onClose: config.onClose,
-        content: config.content,
-        footer: config.footer,
       },
     };
 

@@ -261,7 +261,6 @@ export const WithContent = {
         language: 'html',
         code: `
 <script setup lang="ts">
-import { h } from 'vue';
 import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
 
 const toast = useExtraToast();
@@ -272,15 +271,21 @@ const showToast = () => {
     message: 'Заголовок сообщения',
     caption: 'Дополнительная информация',
     showClose: true,
-    content: h('div', 'Дополнительный контент'), // VNode или () => VNode
-    footer: h('div', 'Футер уведомления'),
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
 
 <template>
   <div>
-    <ExtraToast />
+    <ExtraToast>
+      <template #content>
+        <div>Дополнительный контент</div>
+      </template>
+      <template #footer>
+        <div>Футер уведомления</div>
+      </template>
+    </ExtraToast>
     <ExtraButton label="Показать toast" @click="showToast" />
   </div>
 </template>

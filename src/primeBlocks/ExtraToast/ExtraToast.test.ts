@@ -245,34 +245,39 @@ describe('ExtraToast спека: showTimer/showClose/onClose', () => {
   });
 });
 
-describe('ExtraToast спека: content/footer', () => {
-  test('content и footer (VNode) рендерятся в сообщении', async () => {
-    const wrapper = mountHost('content');
-    wrapper.vm.toast.add({
+describe('ExtraToast спека: слоты content/footer', () => {
+  test('слоты content и footer рендерятся в сообщении', async () => {
+    const wrapper = mount(ExtraToast, {
+      props: { group: 'content' },
+      slots: {
+        content: ({ message }: { message: { summary?: string } }) =>
+          h('div', { 'data-content': true }, `Контент: ${message.summary}`),
+        footer: () => h('div', { 'data-footer': true }, 'Футер'),
+      },
+      global: { plugins: [PrimeVue, ToastService], stubs: { teleport: true } },
+    });
+    wrapper.vm.$.appContext.config.globalProperties.$toast.add({
       group: 'content',
       severity: 'info',
-      message: 'M',
-      caption: 'C',
-      content: h('div', { 'data-content': true }, 'Контент'),
-      footer: h('div', { 'data-footer': true }, 'Футер'),
+      summary: 'Заголовок',
+      detail: 'Подробности',
     });
     await nextTick();
-    expect(wrapper.get('[data-content]').text()).toBe('Контент');
+    expect(wrapper.get('[data-content]').text()).toBe('Контент: Заголовок');
     const footer = wrapper.get('.p-toast-footer');
     expect(footer.find('[data-footer]').text()).toBe('Футер');
     wrapper.unmount();
   });
 
-  test('content и footer принимают функцию, возвращающую VNode', async () => {
-    const wrapper = mountHost('content-fn');
+  test('без слотов content/footer в сообщении нет их контейнеров', async () => {
+    const wrapper = mountHost('no-slots');
     wrapper.vm.toast.add({
-      group: 'content-fn',
+      group: 'no-slots',
       severity: 'info',
       message: 'M',
-      content: () => h('span', { 'data-content-fn': true }, 'Из функции'),
     });
     await nextTick();
-    expect(wrapper.get('[data-content-fn]').text()).toBe('Из функции');
+    expect(wrapper.get('.p-toast-summary').text()).toBe('M');
     expect(wrapper.find('.p-toast-footer').exists()).toBe(false);
     wrapper.unmount();
   });
