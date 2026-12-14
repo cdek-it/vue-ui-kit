@@ -466,7 +466,7 @@ Storybook использует базовый размер шрифта из н�
 
 - для `skin/state/size` Prime-компонента использовать component-level токены `--p-<component>-*`;
 - для собственной разметки wrapper-слоя использовать semantic-токены (`--p-color-*`, `--p-dimension-*`, `--p-effects-*`, `--p-fonts-*`);
-- не использовать напрямую primitive `--p-colors-*`;
+- primitive `--p-colors-*` — последний уровень лестницы (component → semantic → primitive): только при отсутствии component/semantic-токена и с комментарием-обоснованием;
 - не менять базу токенов, приходящую из Figma, под локальную wrapper-задачу.
 
 ```javascript

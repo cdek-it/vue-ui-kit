@@ -65,7 +65,6 @@ watch(
 <template>
   <Message
     v-if="!closed"
-    :pt="{ root: { 'data-extra-message': '' } }"
     :class="[
       'extra-message',
       `extra-message--${size}`,

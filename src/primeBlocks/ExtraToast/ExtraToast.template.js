@@ -3,17 +3,46 @@ import { ExtraToast, useExtraToast } from '@/primeBlocks';
 import { ExtraButton } from '@/primeBlocks';
 
 const MessageIcons = {
+  secondary: 'ti-info-circle',
   success: 'ti-circle-check',
   info: 'ti-info-circle',
   warn: 'ti-alert-triangle',
   error: 'ti-alert-circle',
 };
 
+// severity — значения макета (secondary | info | success | warning | danger);
+// cls — внутреннее PrimeVue-имя для severity кнопки.
 const SEVERITIES = [
-  { type: 'success', icon: MessageIcons.success, label: 'Успех' },
-  { type: 'info', icon: MessageIcons.info, label: 'Информация' },
-  { type: 'warn', icon: MessageIcons.warn, label: 'Предупреждение' },
-  { type: 'error', icon: MessageIcons.error, label: 'Ошибка' },
+  {
+    severity: 'secondary',
+    cls: 'secondary',
+    icon: MessageIcons.secondary,
+    label: 'Нейтральное',
+  },
+  {
+    severity: 'success',
+    cls: 'success',
+    icon: MessageIcons.success,
+    label: 'Успех',
+  },
+  {
+    severity: 'info',
+    cls: 'info',
+    icon: MessageIcons.info,
+    label: 'Информация',
+  },
+  {
+    severity: 'warning',
+    cls: 'warn',
+    icon: MessageIcons.warn,
+    label: 'Предупреждение',
+  },
+  {
+    severity: 'danger',
+    cls: 'error',
+    icon: MessageIcons.error,
+    label: 'Ошибка',
+  },
 ];
 
 const POSITIONS = [
@@ -29,36 +58,37 @@ const POSITIONS = [
   { position: 'bottom-right', label: 'Вниз справа', group: 'pos-bottom-right' },
 ];
 
+// Размеры макета (узел sizes 27722:152848): small 272 / base 304 / large 336 / xlarge 400.
 const SIZES = [
   {
-    key: 'sm',
-    label: 'Small (17rem)',
+    key: 'small',
+    label: 'Small (272px)',
     width: '17rem',
-    group: 'width-sm',
+    group: 'size-small',
   },
   {
-    key: 'md',
-    label: 'Medium (21rem)',
+    key: 'base',
+    label: 'Base (304px)',
+    width: '19rem',
+    group: 'size-base',
+  },
+  {
+    key: 'large',
+    label: 'Large (336px)',
     width: '21rem',
-    group: 'width-md',
+    group: 'size-large',
   },
   {
-    key: 'lg',
-    label: 'Large (25rem)',
+    key: 'xlarge',
+    label: 'X-Large (400px)',
     width: '25rem',
-    group: 'width-lg',
-  },
-  {
-    key: 'xlg',
-    label: 'X-Large (39.375rem)',
-    width: '39.375rem',
-    group: 'width-xlg',
+    group: 'size-xlarge',
   },
 ];
 
 const commonToastConfig = {
-  summary: 'Заголовок сообщения',
-  detail: 'Дополнительная информация',
+  message: 'Заголовок сообщения',
+  caption: 'Дополнительная информация',
 };
 
 export const Template = (args) => ({
@@ -70,7 +100,7 @@ export const Template = (args) => ({
       toast.add({
         severity,
         ...commonToastConfig,
-        life: args.life ?? 5_000,
+        showTimer: true,
         icon,
         group: args.group || `story_${Date.now()}`,
       });
@@ -87,33 +117,18 @@ export const Template = (args) => ({
       <ExtraToast
         :position="args.position"
         :group="args.group"
-        :width="args.width"
+        :life="args.life"
+        :size="args.size"
         style="z-index:1"
       />
 
-      <div class="grid grid-cols-2 gap-4">
-        <div v-for="({ type, icon }, index) in severities" :key="index">
-          <div :class="'p-toast-message p-toast-message-' + type">
-            <div class="p-toast-message-content">
-              <div class="extra-toast__accent-line"></div>
-              <i :class="'p-toast-message-icon ti ' + icon"></i>
-              <div class="p-toast-message-text">
-                <span class="p-toast-summary">Заголовок сообщения</span>
-                <div class="p-toast-detail">Дополнительная информация</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <br>
-      <hr>
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton
-          v-for="({ type, icon, label }, index) in severities"
+          v-for="({ severity, cls, icon, label }, index) in severities"
           :key="index"
           :label="'Показать Toast: ' + label"
-          :severity="type === 'error' ? 'danger' : type"
-          @click="showToast(type, icon)"
+          :severity="cls === 'error' ? 'danger' : cls"
+          @click="showToast(severity, icon)"
         />
       </div>
     </div>
@@ -129,10 +144,10 @@ export const TemplateCloseButton = (args) => ({
       toast.add({
         severity,
         ...commonToastConfig,
-        life: args.life ?? 5_000,
+        showTimer: true,
         icon,
         group: args.group || `story_${Date.now()}`,
-        closable: true,
+        showClose: true,
       });
     };
 
@@ -147,36 +162,18 @@ export const TemplateCloseButton = (args) => ({
       <ExtraToast
         :position="args.position"
         :group="args.group"
-        :width="args.width"
+        :life="args.life"
+        :size="args.size"
         style="z-index:1"
       />
 
-      <div class="grid grid-cols-2 gap-4">
-        <div v-for="({ type, icon }, index) in severities" :key="index">
-          <div :class="'p-toast-message p-toast-message-' + type">
-            <div class="p-toast-message-content">
-              <div class="extra-toast__accent-line"></div>
-              <i :class="'p-toast-message-icon ti ' + icon"></i>
-              <div class="p-toast-message-text">
-                <span class="p-toast-summary">Заголовок сообщения</span>
-                <div class="p-toast-detail">Дополнительная информация</div>
-              </div>
-              <button class="p-toast-close-button" type="button">
-                <i class="ti ti-x"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <br>
-      <hr>
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton
-          v-for="({ type, icon, label }, index) in severities"
+          v-for="({ severity, cls, icon, label }, index) in severities"
           :key="index"
           :label="'Показать Toast: ' + label"
-          :severity="type === 'error' ? 'danger' : type"
-          @click="showToast(type, icon)"
+          :severity="cls === 'error' ? 'danger' : cls"
+          @click="showToast(severity, icon)"
         />
       </div>
     </div>
@@ -187,177 +184,51 @@ export const TemplateWithContent = (args) => ({
   components: { ExtraToast, ExtraButton },
   setup() {
     const toast = useExtraToast();
+    const group = args.group || 'content';
 
-    const showToast = (severity, icon) => {
+    const showToast = () => {
+      toast.removeGroup(group);
       toast.add({
-        severity,
-        ...commonToastConfig,
-        life: args.life ?? 5_000,
-        icon,
-        group: args.group || `story_${Date.now()}`,
+        group,
+        severity: 'info',
+        message: 'Заголовок сообщения',
+        caption: 'Дополнительная информация',
+        showClose: true,
+        showTimer: true,
       });
     };
 
-    return {
-      args,
-      severities: SEVERITIES,
-      showToast,
-    };
+    return { args, showToast };
   },
   template: `
     <div class="extra-toast">
-      <ExtraToast :group="args.group" :width="args.width" style="z-index:1">
-        <template #container="{ message }">
-          <div class="p-toast-message-content">
-            <div class="extra-toast__accent-line"></div>
-            <i :class="'p-toast-message-icon ti ' + message.icon"></i>
-            <div class="p-toast-message-text">
-              <span class="p-toast-summary">{{ message.summary }}</span>
-              <div class="p-toast-detail">{{ message.detail }}</div>
-              <div class="mt-4">
-                <div class="text-sm">Дополнительный контент</div>
-              </div>
-              <div class="flex gap-2 mt-2">
-                <div class="text-sm">Ячейка 1</div>
-                <div class="text-sm">Ячейка 2</div>
-              </div>
+      <ExtraToast :group="args.group || 'content'" :size="args.size" style="z-index:1">
+        <template #content="{ message }">
+          <div class="flex flex-col gap-2 mt-2">
+            <div class="text-sm">Дополнительный контент</div>
+            <div class="flex gap-2">
+              <div class="text-sm">Ячейка 1</div>
+              <div class="text-sm">Ячейка 2</div>
             </div>
           </div>
         </template>
+        <template #footer>
+          <div class="text-sm">Футер уведомления</div>
+        </template>
       </ExtraToast>
-      <div class="grid grid-cols-2 gap-4">
-        <div v-for="({ type, icon }, idx) in severities" :key="idx">
-          <div :class="'p-toast-message p-toast-message-' + type">
-            <div class="p-toast-message-content">
-              <div class="extra-toast__accent-line"></div>
-              <i :class="'p-toast-message-icon ti ' + icon"></i>
-              <div class="p-toast-message-text">
-                <span class="p-toast-summary">Заголовок сообщения</span>
-                <div class="p-toast-detail">Дополнительная информация</div>
-                <div class="mt-4">
-                  <div class="text-sm">Дополнительный контент</div>
-                </div>
-                <div class="flex gap-2 mt-2">
-                  <div class="text-sm">Ячейка 1</div>
-                  <div class="text-sm">Ячейка 2</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <br>
-      <hr>
       <div class="flex flex-wrap gap-2 mt-6">
-        <ExtraButton
-          v-for="({ type, icon, label }, index) in severities"
-          :key="index"
-          :label="'Показать Toast: ' + label"
-          :severity="type === 'error' ? 'danger' : type"
-          @click="showToast(type, icon)"
-        />
+        <ExtraButton label="Показать toast с контентом и футером" @click="showToast" />
       </div>
     </div>
   `,
 });
 
-export const TemplateCustomContentWithCloseButton = (args) => ({
-  components: { ExtraToast, ExtraButton },
-  setup() {
-    const toast = useExtraToast();
-
-    const showToast = (severity, icon) => {
-      toast.add({
-        severity,
-        ...commonToastConfig,
-        life: args.life ?? 5_000,
-        icon,
-        group: args.group,
-      });
-    };
-
-    return {
-      args,
-      showToast,
-      severities: SEVERITIES,
-    };
-  },
-  template: `
-    <div class="extra-toast">
-      <ExtraToast :group="args.group" :width="args.width" style="z-index:1">
-        <template #container="{ message, closeCallback }">
-          <div class="p-toast-message-content">
-            <div class="extra-toast__accent-line"></div>
-            <i :class="'p-toast-message-icon ti ' + message.icon"></i>
-            <div class="p-toast-message-text">
-              <span class="p-toast-summary">{{ message.summary }}</span>
-              <div class="p-toast-detail">{{ message.detail }}</div>
-              <div class="mt-4">
-                <div class="text-sm">Дополнительный контент</div>
-              </div>
-              <div class="flex gap-2 mt-2">
-                <div class="text-sm">Ячейка 1</div>
-                <div class="text-sm">Ячейка 2</div>
-              </div>
-            </div>
-            <button
-              class="p-button p-component p-button-text p-toast-close-button"
-              type="button"
-              @click="closeCallback"
-            >
-              <span class="p-button-icon ti ti-x"></span>
-            </button>
-          </div>
-        </template>
-      </ExtraToast>
-      <div class="grid grid-cols-2 gap-4">
-        <div
-          v-for="({ type, icon }, index) in severities"
-          :key="index"
-        >
-          <div :class="'p-toast-message p-toast-message-' + type">
-            <div class="p-toast-message-content">
-              <div class="extra-toast__accent-line"></div>
-              <i :class="'p-toast-message-icon ti ' + icon"></i>
-              <div class="p-toast-message-text">
-                <span class="p-toast-summary">Заголовок сообщения</span>
-                <div class="p-toast-detail">Дополнительная информация</div>
-                <div class="mt-4">
-                  <div class="text-sm">Дополнительный контент</div>
-                </div>
-                <div class="flex gap-2 mt-2">
-                  <div class="text-sm">Ячейка 1</div>
-                  <div class="text-sm">Ячейка 2</div>
-                </div>
-              </div>
-              <button class="p-toast-close-button" type="button">
-                <i class="ti ti-x"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <br>
-      <hr>
-      <div class="flex flex-wrap gap-2 mt-6">
-        <ExtraButton
-          v-for="({ type, icon, label }, index) in severities"
-          :key="index"
-          :label="'Показать Toast: ' + label"
-          :severity="type === 'error' ? 'danger' : type"
-          @click="showToast(type, icon)"
-        />
-      </div>
-    </div>
-  `,
-});
-
-export const TemplateWidth = (args) => ({
+export const TemplateSize = (args) => ({
   components: { ExtraToast, ExtraButton },
   setup() {
     const toast = useExtraToast();
     const currentSize = ref(SIZES[1]);
-    const group = args?.group || 'width-preview';
+    const group = args?.group || 'size-preview';
 
     const showToast = (size) => {
       toast.removeGroup(group);
@@ -366,8 +237,8 @@ export const TemplateWidth = (args) => ({
       toast.add({
         severity: 'info',
         ...commonToastConfig,
-        detail: 'Ширина: ' + size.width,
-        life: args.life ?? 5_000,
+        caption: 'Размер: ' + size.key + ' (' + size.width + ')',
+        showTimer: true,
         group,
       });
     };
@@ -381,27 +252,10 @@ export const TemplateWidth = (args) => ({
   template: `
     <div class="extra-toast">
       <ExtraToast
-        group="width-preview"
-        :width="currentSize.key"
+        group="size-preview"
+        :size="currentSize.key"
         style="z-index:1"
       />
-      <div class="flex flex-col gap-4">
-        <div
-          v-for="({ key, width }, index) in sizes"
-          :key="index"
-          class="p-toast-message p-toast-message-info"
-          :style="{ width, maxWidth: '100%' }"
-        >
-          <div class="p-toast-message-content">
-            <div class="extra-toast__accent-line"></div>
-            <i class="p-toast-message-icon ti ti-info-circle"></i>
-            <div class="p-toast-message-text">
-              <span class="p-toast-summary">Заголовок сообщения</span>
-              <div class="p-toast-detail">Ширина {{ key }}: {{ width }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
       <div class="flex flex-wrap gap-2 mt-6">
         <ExtraButton
           v-for="(size) in sizes"
@@ -409,6 +263,90 @@ export const TemplateWidth = (args) => ({
           :label="size.label"
           @click="showToast(size)"
         />
+      </div>
+    </div>
+  `,
+});
+
+export const TemplateBasic = (args) => ({
+  components: { ExtraToast, ExtraButton },
+  setup() {
+    const toast = useExtraToast();
+    const group = args.group || 'basic';
+
+    const showToast = () => {
+      toast.removeGroup(group);
+      toast.add({
+        group,
+        severity: 'info',
+        ...commonToastConfig,
+        showTimer: true,
+        showClose: true,
+      });
+    };
+
+    return { args, showToast };
+  },
+  template: `
+    <div class="extra-toast">
+      <ExtraToast :group="args.group || 'basic'" :life="args.life" :size="args.size" style="z-index:1" />
+      <div class="flex flex-wrap gap-2 mt-6">
+        <ExtraButton label="Показать toast" @click="showToast" />
+      </div>
+    </div>
+  `,
+});
+
+export const TemplateSticky = (args) => ({
+  components: { ExtraToast, ExtraButton },
+  setup() {
+    const toast = useExtraToast();
+    const group = args.group || 'sticky';
+
+    const showSticky = () => {
+      toast.removeGroup(group);
+      // showTimer: false — сообщение не получает таймер автозакрытия (sticky):
+      // закрывается только кнопкой закрытия, поэтому передаём showClose: true.
+      toast.add({
+        group,
+        severity: 'success',
+        message: 'Несгораемое уведомление',
+        caption: 'Не закроется само — закройте кнопкой справа',
+        showClose: true,
+        showTimer: false,
+      });
+    };
+
+    const showAuto = () => {
+      toast.removeGroup(group);
+      toast.add({
+        group,
+        severity: 'info',
+        message: 'Обычное уведомление',
+        caption: 'Закроется само через 3 секунды',
+        showClose: true,
+        showTimer: true,
+        life: 3_000,
+      });
+    };
+
+    return { args, showSticky, showAuto };
+  },
+  template: `
+    <div class="extra-toast">
+      <ExtraToast
+        :group="args.group || 'sticky'"
+        :size="args.size"
+        style="z-index:1"
+      />
+      <p class="text-sm mb-4">
+        Sticky-уведомление задаётся полем <code>showTimer: false</code> — оно не получает
+        таймер автозакрытия и остаётся на экране до закрытия пользователем. Кнопка закрытия
+        обязательна, иначе уведомление нельзя убрать.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <ExtraButton label="Показать несгораемый toast" severity="success" @click="showSticky" />
+        <ExtraButton label="Показать сгораемый toast (3 с)" @click="showAuto" />
       </div>
     </div>
   `,
@@ -424,7 +362,7 @@ export const TemplatePosition = (args) => ({
         group,
         severity: 'info',
         ...commonToastConfig,
-        detail: 'Позиция: ' + position,
+        caption: 'Позиция: ' + position,
         life: 5_000,
       });
     };
@@ -442,7 +380,7 @@ export const TemplatePosition = (args) => ({
         :key="group"
         :position="position"
         :group="group"
-        :width="args.width"
+        :size="args.size"
         style="z-index:1"
       />
       <div class="grid grid-cols-3 gap-2">

@@ -1,16 +1,16 @@
-import { ExtraToast } from '@/primeBlocks';
+import { ExtraToast, ExtraButton } from '@/primeBlocks';
 import { extraToastSpec } from './spec';
 import { buildStoryParameters } from '../storybook/storyMeta';
 import { useExtraToast } from './useExtraToast';
-import { liveToastVisualAudit } from './visualAudit';
 
 import {
   Template,
+  TemplateBasic,
   TemplateCloseButton,
-  TemplateCustomContentWithCloseButton,
   TemplateWithContent,
-  TemplateWidth,
+  TemplateSize,
   TemplatePosition,
+  TemplateSticky,
 } from './ExtraToast.template';
 
 const meta = {
@@ -51,19 +51,23 @@ const meta = {
     },
     life: {
       control: 'number',
-      description: 'Время (мс) до автоматического закрытия тоста.',
+      description:
+        'Дефолтная длительность таймера (мс) для сообщений без явного life. Переопределяется полем life при показе.',
       table: {
         category: 'Props',
+        defaultValue: { summary: '5000' },
         type: { summary: 'number' },
       },
     },
-    width: {
+    size: {
       control: 'select',
-      options: ['sm', 'md', 'lg', 'xlg'],
-      description: 'Ширина тоста на экране.',
+      options: ['small', 'base', 'large', 'xlarge'],
+      description:
+        'Размер (ширина) тоста: small 272, base 304, large 336, xlarge 400 (макет: sizes).',
       table: {
         category: 'Props',
-        type: { summary: "'sm' | 'md' | 'lg' | 'xlg'" },
+        type: { summary: "'small' | 'base' | 'large' | 'xlarge'" },
+        defaultValue: { summary: 'base' },
       },
     },
   },
@@ -71,17 +75,15 @@ const meta = {
     position: 'top-right',
     group: 'basic',
     life: 5000,
-    width: 'md',
+    size: 'base',
   },
 };
 
 export default meta;
 
-export const VisualAudit = liveToastVisualAudit;
-
 export const Default = {
   name: 'ExtraToast',
-  render: Template,
+  render: TemplateBasic,
   args: {
     group: 'basic',
     position: 'top-right',
@@ -100,9 +102,52 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    life: 5_000, // мс
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true,
+    showTimer: true, // по умолчанию
+    // life можно задать здесь — переопределяет дефолт <ExtraToast :life="5000">
+  });
+};
+</script>
+
+<template>
+  <div>
+    <ExtraToast :life="5000" />
+    <ExtraButton label="Показать toast" @click="showToast" />
+  </div>
+</template>
+        `,
+      },
+    },
+  },
+};
+
+export const Severity = {
+  render: Template,
+  args: {
+    group: 'severity',
+    position: 'top-right',
+    life: 5_000,
+  },
+  parameters: {
+    docs: {
+      source: {
+        language: 'html',
+        code: `
+<script setup lang="ts">
+import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
+
+const toast = useExtraToast();
+
+// severity: 'secondary' | 'info' | 'success' | 'warning' | 'danger' (по умолчанию secondary)
+const showToast = (severity) => {
+  toast.add({
+    severity,
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true,
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
@@ -110,7 +155,49 @@ const showToast = () => {
 <template>
   <div>
     <ExtraToast />
-    <ExtraButton label="Показать toast" @click="showToast" />
+    <ExtraButton label="Показать toast: Успех" @click="showToast('success')" />
+    <ExtraButton label="Показать toast: Информация" @click="showToast('info')" />
+    <ExtraButton label="Показать toast: Предупреждение" @click="showToast('warning')" />
+    <ExtraButton label="Показать toast: Ошибка" @click="showToast('danger')" />
+  </div>
+</template>
+        `,
+      },
+    },
+  },
+};
+
+export const Sticky = {
+  render: TemplateSticky,
+  args: {
+    group: 'sticky',
+    position: 'top-right',
+  },
+  parameters: {
+    docs: {
+      source: {
+        language: 'html',
+        code: `
+<script setup lang="ts">
+import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
+
+const toast = useExtraToast();
+
+const showToast = () => {
+  toast.add({
+    severity: 'success',
+    message: 'Несгораемое уведомление',
+    caption: 'Не закроется само — закройте кнопкой справа',
+    showClose: true, // обязательно: иначе sticky-уведомление нельзя закрыть
+    showTimer: false, // sticky: сообщение остаётся до закрытия пользователем
+  });
+};
+</script>
+
+<template>
+  <div>
+    <ExtraToast />
+    <ExtraButton label="Показать несгораемый toast" @click="showToast" />
   </div>
 </template>
         `,
@@ -140,10 +227,10 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    life: 5_000,
-    closable: true, // по умолчанию false
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true, // по умолчанию false
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
@@ -174,17 +261,16 @@ export const WithContent = {
         code: `
 <script setup lang="ts">
 import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
-import { IconCircleCheck } from '@tabler/icons-vue'; // Указано для примера.
 
 const toast = useExtraToast();
 
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    icon: 'ti-circle-info',
-    life: 5_000,
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showClose: true,
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
@@ -192,24 +278,11 @@ const showToast = () => {
 <template>
   <div>
     <ExtraToast>
-      <template #container="{ message }">
-        <div class="p-toast-message-content">
-          <div class="extra-toast__accent-line"></div>
-          <!-- Можно указать через icon или через как IconCircleCheck. -->
-          <!-- В случае использования иконки как IconCircleCheck, то icon в конфиге не указываем. -->
-          <i :class="'p-toast-message-icon ti ' + message.icon"></i>
-          <div class="p-toast-message-text">
-            <span class="p-toast-summary">{{ message.summary }}</span>
-            <div class="p-toast-detail">{{ message.detail }}</div>
-            <div class="mt-4">
-              <div class="text-sm">Дополнительный контент</div>
-            </div>
-            <div class="flex gap-2 mt-2">
-              <div class="text-sm">Ячейка 1</div>
-              <div class="text-sm">Ячейка 2</div>
-            </div>
-          </div>
-        </div>
+      <template #content>
+        <div>Дополнительный контент</div>
+      </template>
+      <template #footer>
+        <div>Футер уведомления</div>
       </template>
     </ExtraToast>
     <ExtraButton label="Показать toast" @click="showToast" />
@@ -221,67 +294,10 @@ const showToast = () => {
   },
 };
 
-export const WithContentAndCloseButton = {
-  render: TemplateCustomContentWithCloseButton,
+export const Size = {
+  render: TemplateSize,
   args: {
-    group: 'content-close-button',
-    life: 5_000,
-  },
-  parameters: {
-    docs: {
-      source: {
-        language: 'html',
-        code: `
-<script setup lang="ts">
-import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
-
-const toast = useExtraToast();
-
-const showToast = () => {
-  toast.add({
-    severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    icon: 'ti-circle-info',
-    life: 5_000,
-  });
-};
-</script>
-
-<template>
-  <div>
-     <ExtraToast>
-      <template #container="{ message, closeCallback }">
-        <div class="p-toast-message-content">
-          <div class="extra-toast__accent-line"></div>
-          <i :class="'p-toast-message-icon ti ' + message.icon"></i>
-          <div class="p-toast-message-text">
-            <span class="p-toast-summary">{{ message.summary }}</span>
-            <div class="p-toast-detail">{{ message.detail }}</div>
-          </div>
-          <button
-            class="p-button p-component p-button-text p-toast-close-button"
-            type="button"
-            @click="closeCallback"
-            >
-              <span class="p-button-icon ti ti-x"></span>
-          </button>
-        </div>
-      </template>
-    </ExtraToast>
-    <ExtraButton label="Показать toast" @click="showToast" />
-  </div>
-</template>
-        `,
-      },
-    },
-  },
-};
-
-export const Width = {
-  render: TemplateWidth,
-  args: {
-    group: 'width-preview',
+    group: 'size-preview',
     position: 'top-right',
     life: 5_000,
   },
@@ -298,16 +314,16 @@ const toast = useExtraToast();
 const showToast = () => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Дополнительная информация',
-    life: 5_000,
+    message: 'Заголовок сообщения',
+    caption: 'Дополнительная информация',
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
   });
 };
 </script>
 
 <template>
   <div>
-    <ExtraToast width="sm" />
+    <ExtraToast size="small" />
     <ExtraButton label="Показать уведомление" @click="showToast" />
   </div>
 </template>
@@ -332,9 +348,9 @@ const toast = useExtraToast();
 const showToast = (position) => {
   toast.add({
     severity: 'info',
-    summary: 'Заголовок сообщения',
-    detail: 'Позиция: ' + position,
-    life: 5_000,
+    message: 'Заголовок сообщения',
+    caption: 'Позиция: ' + position,
+    showTimer: true, // по умолчанию; life при показе переопределяет дефолт пропа life
     group: position,
   });
 };
@@ -363,7 +379,7 @@ const showToast = (position) => {
 
 export const MessageIconSlot = {
   render: () => ({
-    components: { ExtraToast },
+    components: { ExtraToast, ExtraButton },
     setup() {
       const toast = useExtraToast();
       const show = () => {
@@ -371,19 +387,56 @@ export const MessageIconSlot = {
         toast.add({
           group: 'custom-message-icon',
           severity: 'success',
-          summary: 'Сохранено',
-          detail: 'Пользовательская иконка со стандартным содержимым',
-          closable: true,
+          message: 'Сохранено',
+          caption: 'Пользовательская иконка со стандартным содержимым',
+          showClose: true,
+          showTimer: true,
           life: 60000,
         });
       };
       return { show };
     },
     template: `
-      <button @click="show" data-message-icon-trigger>Показать Toast</button>
+      <ExtraButton label="Показать Toast" @click="show" />
       <ExtraToast group="custom-message-icon">
         <template #messageicon="iconProps"><span v-bind="iconProps" class="ti ti-star" data-message-icon /></template>
       </ExtraToast>
     `,
   }),
+  parameters: {
+    docs: {
+      source: {
+        language: 'html',
+        code: `
+<script setup lang="ts">
+import { ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
+
+const toast = useExtraToast();
+
+const show = () => {
+  toast.removeGroup('custom-message-icon');
+  toast.add({
+    group: 'custom-message-icon',
+    severity: 'success',
+    message: 'Сохранено',
+    caption: 'Пользовательская иконка со стандартным содержимым',
+    showClose: true,
+    life: 60000, // переопределение дефолта таймера
+  });
+};
+</script>
+
+<template>
+  <button @click="show">Показать Toast</button>
+  <!-- messageicon заменяет иконку стандартного сообщения -->
+  <ExtraToast group="custom-message-icon">
+    <template #messageicon="iconProps">
+      <span v-bind="iconProps" class="ti ti-star" />
+    </template>
+  </ExtraToast>
+</template>
+        `,
+      },
+    },
+  },
 };
