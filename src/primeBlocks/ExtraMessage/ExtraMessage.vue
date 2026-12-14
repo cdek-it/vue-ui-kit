@@ -65,6 +65,7 @@ watch(
 <template>
   <Message
     v-if="!closed"
+    :pt="{ root: { 'data-extra-message': '' } }"
     :class="[
       'extra-message',
       `extra-message--${size}`,
@@ -107,7 +108,7 @@ watch(
 
 <style scoped>
 .extra-message {
-  /* Актуальный базовый вариант макета — 304px при 16px, старый message.width — 272px. */
+  /* Актуальный базовый вариант макета — 304px при 16px. */
   inline-size: var(--p-dimension-size-1800);
   max-inline-size: 100%;
   position: relative;
@@ -115,7 +116,7 @@ watch(
   outline-color: transparent;
 }
 .extra-message--small {
-  inline-size: var(--p-message-width);
+  inline-size: var(--p-dimension-size-1700);
 }
 .extra-message--large {
   inline-size: var(--p-dimension-size-1900);

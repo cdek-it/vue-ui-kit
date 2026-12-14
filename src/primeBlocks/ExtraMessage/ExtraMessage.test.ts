@@ -28,6 +28,7 @@ it('экспортируется из пакета и показывает ин�
   const wrapper = mountMessage({ message: 'Готово' });
   const alert = wrapper.get('[role="alert"]');
   expect(alert.classes()).toContain('p-message-info');
+  expect(alert.attributes('data-extra-message')).toBe('');
   expect(alert.attributes('aria-atomic')).toBe('true');
   expect(alert.text()).toBe('Готово');
   expect(alert.get('.ti-info-circle').attributes('aria-hidden')).toBe('true');
