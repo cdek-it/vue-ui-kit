@@ -2,9 +2,84 @@ import ExtraButton from './ExtraButton.vue';
 import {
   Template,
   TemplateBadge,
-  TemplateSeverity,
-  TemplateSeverityDisabled,
+  TemplateCustomIcon,
+  TemplateIconOnly,
 } from './ExtraButton.template';
+import { buttonStoryArgs, extraButtonSpec } from './spec';
+
+const escapeAttribute = (value) =>
+  String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;');
+
+const DEFAULTS = {
+  iconPosition: 'left',
+  variant: 'primary',
+  severity: 'base',
+  size: 'base',
+};
+
+const buttonAttributes = (args, { omitIcon = false } = {}) => {
+  const attrs = [];
+  if (args.label) {
+    attrs.push(`label="${escapeAttribute(args.label)}"`);
+  }
+  if (!omitIcon && args.icon) {
+    attrs.push(`icon="${escapeAttribute(args.icon)}"`);
+  }
+  for (const name of ['iconPosition', 'variant', 'severity', 'size']) {
+    const value = args[name];
+    if (value !== undefined && value !== null && value !== DEFAULTS[name]) {
+      attrs.push(`${name}="${escapeAttribute(value)}"`);
+    }
+  }
+  for (const flag of ['rounded', 'fluid', 'disabled', 'loading']) {
+    if (args[flag]) {
+      attrs.push(flag);
+    }
+  }
+  return attrs;
+};
+
+const renderSource = (_, { args }) => {
+  const attrs = buttonAttributes(args);
+  return `<ExtraButton${attrs.length ? ` ${attrs.join(' ')}` : ''} />`;
+};
+
+const renderIconOnlySource = (_, { args }) => {
+  const attrs = ['aria-label="Подтвердить"', ...buttonAttributes(args)];
+  return `<ExtraButton ${attrs.join(' ')} />`;
+};
+
+const renderBadgeSource = (_, { args }) => {
+  const value = args.value ?? '8';
+  const severity = args.severity ?? 'danger';
+  const attrs = buttonAttributes({ ...args, severity });
+  return `<OverlayBadge value="${escapeAttribute(
+    value
+  )}" severity="${escapeAttribute(severity)}" style="width: max-content">
+  <ExtraButton${attrs.length ? ` ${attrs.join(' ')}` : ''} />
+</OverlayBadge>`;
+};
+
+const renderCustomIconSource = (_, { args }) => {
+  const attrs = buttonAttributes(args, { omitIcon: true });
+  return `<ExtraButton${attrs.length ? ` ${attrs.join(' ')}` : ''}>
+  <template #icon="{ class: iconClass }">
+    <i :class="[iconClass, 'ti ti-check']" aria-hidden="true" />
+  </template>
+</ExtraButton>`;
+};
+
+const storyDocs = (story, source) => ({
+  docs: {
+    description: {
+      story,
+    },
+    ...(source ? { source } : {}),
+  },
+});
 
 const meta = {
   title: 'Extra/ExtraButton',
@@ -12,17 +87,19 @@ const meta = {
   component: ExtraButton,
   tags: ['autodocs'],
   parameters: {
+    controls: { expanded: true },
     docs: {
       description: {
         component:
-          'Кнопка — базовый интерактивный элемент. [PrimeVue Button](https://primevue.org/button), [Figma Design](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24040-56)',
+          'Кнопка — базовый интерактивный элемент.\n\n<div style="margin-bottom: 1rem;"><i class="ti ti-brand-figma" aria-hidden="true"></i> <a href="https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=24040-56">Figma Design</a></div>',
       },
+      source: { type: 'dynamic', transform: renderSource },
     },
     designToken: { disable: false },
-    designTokens: { prefix: '--p-button' },
+    designTokens: { prefix: extraButtonSpec.designTokensPrefix },
+    design: { type: 'figma', url: extraButtonSpec.figmaUrl },
   },
   argTypes: {
-    // ── Props ────────────────────────────────────────────────
     label: {
       control: 'text',
       description: 'Текст кнопки',
@@ -35,13 +112,48 @@ const meta = {
     severity: {
       control: 'select',
       options: ['base', 'danger', 'warning', 'success', 'info'],
+      description: 'Семантический акцент кнопки',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'base' },
+        type: {
+          summary: "'base' | 'danger' | 'warning' | 'success' | 'info'",
+        },
+      },
     },
     variant: {
       control: 'select',
       options: ['primary', 'secondary', 'tertiary', 'text', 'link'],
+      description: 'Вариант отображения кнопки',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'primary' },
+        type: {
+          summary: "'primary' | 'secondary' | 'tertiary' | 'text' | 'link'",
+        },
+      },
     },
-    size: { control: 'select', options: ['small', 'base', 'large', 'xlarge'] },
-    fluid: { control: 'boolean' },
+    size: {
+      control: 'select',
+      options: ['small', 'base', 'large', 'xlarge'],
+      description: 'Размер кнопки',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'base' },
+        type: {
+          summary: "'small' | 'base' | 'large' | 'xlarge'",
+        },
+      },
+    },
+    fluid: {
+      control: 'boolean',
+      description: 'Растягивает кнопку на всю ширину контейнера',
+      table: {
+        category: 'Props',
+        defaultValue: { summary: 'undefined' },
+        type: { summary: 'boolean' },
+      },
+    },
     icon: {
       control: 'text',
       description: 'CSS-класс иконки (например: ti ti-check)',
@@ -88,72 +200,39 @@ const meta = {
         type: { summary: 'boolean' },
       },
     },
-    // ── Events ───────────────────────────────────────────────
     onClick: {
       action: 'clicked',
+      description: 'Вызывается при нажатии на кнопку',
       table: { category: 'Events' },
     },
   },
+  args: buttonStoryArgs.Default,
 };
 
 export default meta;
 
-// ── Default ──────────────────────────────────────────────────────────────────
-
 export const ButtonDefault = {
   name: 'Button',
-  render: (args) => ({
-    components: { ExtraButton },
-    setup() {
-      return { args };
-    },
-    template: '<ExtraButton v-bind="args" />',
-  }),
-  args: {
-    label: 'Button',
-  },
+  render: Template,
+  args: buttonStoryArgs.Default,
   parameters: {
     docs: {
       description: {
         story:
           'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.',
       },
-      source: {
-        code: `
-<template>
-  <ExtraButton label="Button" />
-</template>
-        `,
-      },
     },
     designToken: { disable: false },
   },
 };
 
-// ── Stories ──────────────────────────────────────────────────────────────────
-
 export const Icons = {
   render: Template,
-  args: {
-    label: 'Button',
-    icon: 'ti ti-check',
-  },
+  args: buttonStoryArgs.Icons,
   parameters: {
     docs: {
       description: {
         story: 'Кнопки с иконками (префикс по умолчанию).',
-      },
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-4">
-    <ExtraButton label="Button" icon="ti ti-check" size="small" />
-    <ExtraButton label="Button" icon="ti ti-check" />
-    <ExtraButton label="Button" icon="ti ti-check" size="large" />
-    <ExtraButton label="Button" icon="ti ti-check" size="xlarge" />
-  </div>
-</template>
-        `,
       },
     },
   },
@@ -161,26 +240,11 @@ export const Icons = {
 
 export const Loading = {
   render: Template,
-  args: {
-    label: 'Button',
-    loading: true,
-  },
+  args: buttonStoryArgs.Loading,
   parameters: {
     docs: {
       description: {
         story: 'Состояние загрузки с индикатором.',
-      },
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-4">
-    <ExtraButton label="Button" loading size="small" />
-    <ExtraButton label="Button" loading />
-    <ExtraButton label="Button" loading size="large" />
-    <ExtraButton label="Button" loading size="xlarge" />
-  </div>
-</template>
-        `,
       },
     },
   },
@@ -188,101 +252,43 @@ export const Loading = {
 
 export const Link = {
   render: Template,
-  args: {
-    label: 'Link Button',
-    variant: 'link',
-  },
+  args: buttonStoryArgs.Link,
   parameters: {
     docs: {
       description: {
         story: 'Кнопка в виде ссылки.',
-      },
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-4">
-    <ExtraButton label="Button" variant="link" size="small" />
-    <ExtraButton label="Button" variant="link" />
-    <ExtraButton label="Button" variant="link" size="large" />
-    <ExtraButton label="Button" variant="link" size="xlarge" />
-  </div>
-</template>
-        `,
       },
     },
   },
 };
 
 export const Severity = {
-  render: TemplateSeverity,
-  args: {
-    variant: 'primary',
-  },
-  parameters: {
-    docs: {
-      source: {
-        code: `
-<template>
-  <!-- Пример для Success. Аналогично для info, warn, danger -->
-  <div class="flex items-center gap-4">
-    <ExtraButton label="Button" severity="success" size="small" />
-    <ExtraButton label="Button" severity="success" />
-    <ExtraButton label="Button" severity="success" size="large" />
-    <ExtraButton label="Button" severity="success" size="xlarge" />
-  </div>
-</template>
-        `,
-      },
-    },
-  },
+  render: Template,
+  args: buttonStoryArgs.Severity,
+  parameters: storyDocs(
+    'Кнопка с семантическим акцентом success; остальные значения severity доступны в Controls.'
+  ),
 };
 
 export const SeverityText = {
-  render: TemplateSeverity,
-  args: {
-    variant: 'text',
-    disabled: false,
-    loading: false,
-  },
+  render: Template,
+  args: buttonStoryArgs.SeverityText,
+  parameters: storyDocs('Текстовая кнопка с семантическим акцентом success.'),
 };
 
 export const Disabled = {
-  render: TemplateSeverityDisabled,
-  parameters: {
-    docs: {
-      source: {
-        code: `
-<template>
-  <ExtraButton label="Button" disabled />
-</template>
-        `,
-      },
-    },
-  },
+  render: Template,
+  args: buttonStoryArgs.Disabled,
+  parameters: storyDocs('Кнопка в отключённом состоянии.'),
 };
 
 export const Rounded = {
   render: Template,
-  args: {
-    label: 'Button',
-    rounded: true,
-  },
+  args: buttonStoryArgs.Rounded,
   parameters: {
     docs: {
       description: {
         story: 'Скруглённая форма кнопок.',
-      },
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-4">
-    <ExtraButton label="Button" rounded size="small" />
-    <ExtraButton label="Button" rounded />
-    <ExtraButton label="Button" rounded size="large" />
-    <ExtraButton label="Button" rounded size="xlarge" />
-  </div>
-</template>
-        `,
       },
     },
   },
@@ -290,151 +296,55 @@ export const Rounded = {
 
 export const Text = {
   render: Template,
-  args: {
-    label: 'Button',
-    variant: 'text',
-  },
+  args: buttonStoryArgs.Text,
   parameters: {
     docs: {
       description: {
         story: 'Текстовый вариант кнопки (без заливки и границ).',
-      },
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-4">
-    <ExtraButton label="Button" variant="text" size="small" />
-    <ExtraButton label="Button" variant="text" />
-    <ExtraButton label="Button" variant="text" size="large" />
-    <ExtraButton label="Button" variant="text" size="xlarge" />
-  </div>
-</template>
-        `,
       },
     },
   },
 };
 
 export const IconOnly = {
-  render: Template,
-  args: {
-    icon: 'ti ti-check',
-  },
+  render: TemplateIconOnly,
+  args: buttonStoryArgs.IconOnly,
   parameters: {
     docs: {
       description: {
         story: 'Кнопки без текста, только с иконкой.',
       },
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-4">
-    <ExtraButton aria-label="Подтвердить" icon="ti ti-check" size="small" />
-    <ExtraButton aria-label="Подтвердить" icon="ti ti-check" />
-    <ExtraButton aria-label="Подтвердить" icon="ti ti-check" size="large" />
-    <ExtraButton aria-label="Подтвердить" icon="ti ti-check" size="xlarge" />
-  </div>
-</template>
-        `,
-      },
+      source: { type: 'dynamic', transform: renderIconOnlySource },
     },
   },
 };
 
 export const Badge = {
   render: TemplateBadge,
-  args: {
-    value: '8',
-    severity: 'danger',
-  },
-  parameters: {
-    docs: {
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-8">
-    <OverlayBadge value="8" severity="danger">
-      <ExtraButton label="Button" size="small" />
-    </OverlayBadge>
-
-    <OverlayBadge value="8" severity="danger">
-      <ExtraButton label="Button" />
-    </OverlayBadge>
-
-    <OverlayBadge value="8" severity="danger">
-      <ExtraButton label="Button" size="large" />
-    </OverlayBadge>
-
-    <OverlayBadge value="8" severity="danger">
-      <ExtraButton label="Button" size="xlarge" />
-    </OverlayBadge>
-  </div>
-</template>
-        `,
-      },
-    },
-  },
+  args: { ...buttonStoryArgs.Badge, value: '532' },
+  parameters: storyDocs('Кнопка с числовым индикатором OverlayBadge.', {
+    type: 'dynamic',
+    transform: renderBadgeSource,
+  }),
 };
 
 export const Sizes = {
   render: Template,
-  args: {
-    label: 'Button',
-  },
+  args: buttonStoryArgs.Sizes,
   parameters: {
     docs: {
       description: {
         story: 'Все доступные размеры: small, base, large, xlg.',
-      },
-      source: {
-        code: `
-<template>
-  <div class="flex items-center gap-4">
-    <ExtraButton label="Button" size="small" />
-    <ExtraButton label="Button" />
-    <ExtraButton label="Button" size="large" />
-    <ExtraButton label="Button" size="xlarge" />
-  </div>
-</template>
-        `,
       },
     },
   },
 };
 
 export const CustomIcon = {
-  render: () => ({
-    components: { ExtraButton },
-    template: `
-      <ExtraButton label="Сохранить" icon-position="right">
-        <template #icon="{ class: iconClass }">
-          <i :class="[iconClass, 'ti ti-check']" aria-hidden="true" />
-        </template>
-      </ExtraButton>
-    `,
-  }),
-};
-
-export const Variants = {
-  render: () => ({
-    components: { ExtraButton },
-    setup: () => ({
-      variants: ['primary', 'secondary', 'tertiary', 'text', 'link'],
-      sizes: ['small', 'base', 'large', 'xlarge'],
-    }),
-    template: `
-      <div style="display: grid; gap: 1rem">
-        <section v-for="variant in variants" :key="variant">
-          <h3>{{ variant }}</h3>
-          <div style="display: flex; flex-wrap: wrap; gap: 1rem">
-            <ExtraButton v-for="size in sizes" :key="size" :variant="variant"
-              :size="size" label="Button" />
-            <ExtraButton :variant="variant" label="Button" disabled />
-            <ExtraButton :variant="variant" label="Button" loading />
-            <ExtraButton :variant="variant" icon="ti ti-check" aria-label="Подтвердить" />
-          </div>
-        </section>
-      </div>
-    `,
+  render: TemplateCustomIcon,
+  args: buttonStoryArgs.CustomIcon,
+  parameters: storyDocs('Кнопка с собственной иконкой через слот icon.', {
+    type: 'dynamic',
+    transform: renderCustomIconSource,
   }),
 };
